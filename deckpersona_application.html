@@ -6,7 +6,9 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.11.27.1">
+<meta name="dp-page-version" content="2026.11.30.1">
+<meta name="dp-contact" content="mil.applications@hotmail.com">
+<meta name="dp-store-id" content="">
 <script>
   // Apply the saved theme before first paint (light / dark; nothing = follow the system)
   (function () { try { var t = localStorage.getItem('pptxTheme'); if (t !== 'auto') document.documentElement.dataset.theme = (t === 'light' ? 'light' : 'dark'); } catch (e) {} })();
@@ -1146,6 +1148,25 @@
   .s3final-side a { text-decoration: none; }
   .s3final-side #downloadLink { display: inline-block !important; }
   @media (max-width: 760px) { .s3final { grid-template-columns: 1fr; } }
+  /* rate / report / feedback under a finished video, and the "Enjoying DeckPersona?" bar */
+  .fbrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fbrow .rate-btn .ic, .setcard .rate-btn .ic { color: #f5b301; }
+  .rate-btn.done .ic { fill: #f5b301; }
+  .rd-final .fbrow { margin-top: 10px; }
+  .enjoy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid color-mix(in srgb, #f5b301 45%, var(--border)); background: color-mix(in srgb, #f5b301 10%, var(--surface)); }
+  .enjoy[hidden] { display: none; }
+  .enjoy > .ic { color: #f5b301; flex: none; }
+  .enjoy b { font-weight: 600; }
+  .enjoy .spacer { flex: 1; }
+  .rd-final .enjoy { margin-top: 10px; }
+  .s3final-side .enjoy { width: 100%; box-sizing: border-box; }
+  .fbnote { font-size: 12.5px; }
+  .idea-report { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; }
+  .idea-report .ic { width: 14px; height: 14px; }
+  .helpcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .helpcards a.setcard { text-decoration: none; color: inherit; }
+  .helpcards a.setcard:hover { border-color: var(--accent); }
 
   /* ═════════ quick video wizard ═════════ */
   .qwiz { width: min(1180px, 96vw); }
@@ -1691,6 +1712,9 @@
     <symbol id="i-howto" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/><path d="M8 8h8M8 11.5h6"/></symbol>
     <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
     <symbol id="i-contact" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6-5.35-2.8-5.35 2.8 1-6L3.3 9.6l6-.9z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-1.8 4L16 12H5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
     <symbol id="i-trash2" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
   </defs>
 </svg>
@@ -2149,7 +2173,8 @@
           <div class="idea-sum" id="ideaSum"></div>
           <div class="idea-scenes" id="ideaScenes" hidden></div>
           <ul class="idea-warn" id="ideaWarn"></ul>
-          <div class="idea-check" id="ideaCheck" hidden>Read it through before you create: assistants sometimes add details that are not true for you – prices, times, a website. Change them here, or ask the assistant.</div>
+          <div class="idea-check" id="ideaCheck" hidden>Read it through before you create: assistants sometimes add details that are not true for you – prices, times, a website. Change them here, or ask the assistant.
+            <br><a href="#" class="idea-report" id="ideaReport"><svg class="ic"><use href="#i-flag"/></svg>Report a problem with this AI-written script</a></div>
         </div>
       </div>
     </div>
@@ -2253,6 +2278,14 @@
       <div class="rd-view rd-final">
         <video id="rdVideo" controls playsinline></video>
         <div class="rd-final-meta"><span class="rd-badge">Final video</span><b id="rdFinalName"></b><span class="muted" id="rdFinalMeta"></span></div>
+        <div class="enjoy" data-enjoy hidden><svg class="ic"><use href="#i-star"/></svg><b>Enjoying DeckPersona?</b>
+          <span class="spacer"></span><button class="sm primary" data-rate>Rate it in the Store</button><button class="sm" data-fb="feedback">Send feedback</button><button class="sm icon-only" data-enjoy-close title="Not now">✕</button></div>
+        <div class="fbrow">
+          <button class="sm rate-btn" data-rate title="Rate DeckPersona on the Microsoft Store"><svg class="ic"><use href="#i-star"/></svg>Rate</button>
+          <button class="sm" data-fb="report" title="Report a problem with what the AI made in this video (voice, avatar or script) – opens an email to us"><svg class="ic"><use href="#i-flag"/></svg>Report AI content</button>
+          <button class="sm" data-fb="feedback" title="Ideas or problems – an email straight to the developers, not a Store review"><svg class="ic"><use href="#i-contact"/></svg>Send feedback</button>
+          <span class="muted fbnote" data-rate-note hidden></span>
+        </div>
       </div>
       <div class="rd-view rd-msg"><div class="rd-msgbox" id="rdMsg"></div></div>
     </div>
@@ -2383,6 +2416,14 @@
         <a id="downloadLink"><button class="primary"><svg class="ic"><use href="#i-down"/></svg>Download video</button></a>
         <button class="yt-btn" data-ytkit><svg class="ic"><use href="#i-film"/></svg>Download for YouTube (.zip)</button>
         <button id="s3OpenFinal"><svg class="ic"><use href="#i-eye"/></svg>Open the big view</button>
+        <div class="enjoy" data-enjoy hidden><svg class="ic"><use href="#i-star"/></svg><b>Enjoying DeckPersona?</b>
+          <span class="spacer"></span><button class="sm primary" data-rate>Rate it in the Store</button><button class="sm" data-fb="feedback">Send feedback</button><button class="sm icon-only" data-enjoy-close title="Not now">✕</button></div>
+        <div class="fbrow">
+          <button class="sm rate-btn" data-rate title="Rate DeckPersona on the Microsoft Store"><svg class="ic"><use href="#i-star"/></svg>Rate</button>
+          <button class="sm" data-fb="report" title="Report a problem with what the AI made in this video (voice, avatar or script) – opens an email to us"><svg class="ic"><use href="#i-flag"/></svg>Report AI content</button>
+          <button class="sm" data-fb="feedback" title="Ideas or problems – an email straight to the developers, not a Store review"><svg class="ic"><use href="#i-contact"/></svg>Send feedback</button>
+          <span class="muted fbnote" data-rate-note hidden></span>
+        </div>
       </div>
     </div>
   </section>
@@ -2430,13 +2471,29 @@
   </section>
 
   <section class="page" data-page="help">
-    <div class="pagehead"><h1>Help</h1><p>Answers to common questions.</p></div>
+    <div class="pagehead"><h1>Help</h1><p>Short answers here – the full guide, with pictures, is in the Help Center on mlapplications.com.</p></div>
     <div class="pagebody">
-      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Is my presentation uploaded anywhere?</summary><div>No. The file is opened, rendered and exported inside your browser. Only the voice models and the background videos are downloaded to your computer.</div></details>
-      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Speech generation is slow</summary><div>Voices run on your own computer. Piper is the fastest; Kokoro sounds more natural but needs more power. The first time, each voice is downloaded once and then kept by the browser.</div></details>
-      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Which browsers work?</summary><div>Recent Chrome, Edge and Opera work best. Firefox and Safari can make the video in real time when fast export is not available.</div></details>
-      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Some fonts look different from PowerPoint</summary><div>The browser uses the fonts installed on your computer. Install the presentation's fonts, or choose fonts that are common on Windows.</div></details>
-      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Where are my videos?</summary><div>Under History, until you close this tab. Use Download to save them.</div></details>
+      <div class="helpcards">
+        <a class="setcard" href="https://mlapplications.com/hlpdeckpersona_1.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-howto"/></svg><div class="st"><b>Help Center</b><span>Start here: what DeckPersona does</span></div></a>
+        <a class="setcard" href="https://mlapplications.com/hlpdeckpersona_2.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-create"/></svg><div class="st"><b>How to make a video</b><span>The 3 steps, from a PowerPoint or an idea</span></div></a>
+        <a class="setcard" href="https://mlapplications.com/hlpdeckpersona_3.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-help"/></svg><div class="st"><b>Questions &amp; tips</b><span>Voices, avatars, fonts, PC requirements</span></div></a>
+        <a class="setcard" href="https://mlapplications.com/hlpdeckpersona_4.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-shield"/></svg><div class="st"><b>About AI in DeckPersona</b><span>What the AI makes, and how to report it</span></div></a>
+        <a class="setcard" href="https://mlapplications.com/deckpersona_privacy.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-about"/></svg><div class="st"><b>Privacy</b><span>What stays on your PC, what goes online</span></div></a>
+        <a class="setcard" href="https://mlapplications.com/hlpdeckpersona_5.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-contact"/></svg><div class="st"><b>Contact &amp; report</b><span>E-mail the developers</span></div></a>
+      </div>
+      <details class="exp" open><summary><svg class="ic"><use href="#i-shield"/></svg>About AI in DeckPersona</summary><div>
+        Three parts of a video can be made by AI: the <b>narration voices</b> (Piper and Kokoro text-to-speech, running on your PC), the <b>AI presenter</b>
+        (a synthetic MetaHuman – not a real person – whose lips and head move with the voice) and, if you start from an idea, the <b>script</b> that your
+        own AI assistant writes. AI can make mistakes: listen to the narration and read the script before you publish a video.
+        If something the AI made is offensive, harmful or misleading, use <b>Report AI content</b> under the finished video, or the
+        flag button in History – it opens an email to us.
+        <div class="fbrow" style="margin-top:10px"><button class="sm" data-fb="report"><svg class="ic"><use href="#i-flag"/></svg>Report AI content</button>
+          <button class="sm" data-fb="feedback"><svg class="ic"><use href="#i-contact"/></svg>Send feedback</button></div></div></details>
+      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Is my presentation uploaded anywhere?</summary><div>No. The file is opened, rendered and exported on your own computer. Only the voice models, the background videos and the avatars you choose are downloaded to it.</div></details>
+      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Speech generation is slow</summary><div>Voices run on your own computer. Piper is the fastest; Kokoro sounds more natural but needs more power. The first time, each voice is downloaded once and then kept.</div></details>
+      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Which browsers work?</summary><div>The Windows app needs nothing else. On the website, recent Chrome, Edge and Opera work best; Firefox and Safari can make the video in real time when fast export is not available.</div></details>
+      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Some fonts look different from PowerPoint</summary><div>Slides use the fonts installed on your computer. Install the presentation's fonts, or use fonts that every Windows PC has, such as Calibri or Arial. Decks made from an idea use Calibri.</div></details>
+      <details class="exp"><summary><svg class="ic"><use href="#i-help"/></svg>Where are my videos?</summary><div>Under History, with everything you chose. In the Windows app they are also saved in your Videos\DeckPersona folder; on the website, use Download to keep them.</div></details>
     </div>
   </section>
 
@@ -2458,7 +2515,15 @@
   <section class="page" data-page="contact">
     <div class="pagehead"><h1>Contact</h1><p>Questions, ideas or a problem with a presentation? We'd like to hear from you.</p></div>
     <div class="pagebody linkrow">
-      <div class="setcard"><svg class="ic"><use href="#i-contact"/></svg><div class="st"><b>MLApplications</b><span>Free apps for Windows – <a href="https://mlapplications.com/" target="_blank" rel="noopener">mlapplications.com</a></span></div></div>
+      <div class="setcard"><svg class="ic"><use href="#i-contact"/></svg><div class="st"><b>E-mail support</b><span><span data-contact-text></span> – we answer every message</span></div>
+        <button class="sm primary" data-fb="feedback"><svg class="ic"><use href="#i-contact"/></svg>Send feedback</button></div>
+      <div class="setcard"><svg class="ic"><use href="#i-flag"/></svg><div class="st"><b>Report AI content</b><span>A voice, an avatar or a script made by AI that is offensive, harmful or misleading</span></div>
+        <button class="sm" data-fb="report"><svg class="ic"><use href="#i-flag"/></svg>Report</button></div>
+      <div class="setcard"><svg class="ic"><use href="#i-star"/></svg><div class="st"><b>Rate DeckPersona</b><span>An honest rating on the Microsoft Store helps us a lot – whether you like the app or not. <span class="muted fbnote" data-rate-note hidden></span></span></div>
+        <button class="sm rate-btn" data-rate><svg class="ic"><use href="#i-star"/></svg>Rate</button></div>
+      <div class="setcard"><svg class="ic"><use href="#i-about"/></svg><div class="st"><b>MLApplications</b><span>Free apps for Windows – <a href="https://mlapplications.com/" target="_blank" rel="noopener">mlapplications.com</a> ·
+        <a href="https://mlapplications.com/hlpdeckpersona_1.html" target="_blank" rel="noopener">Help Center</a> ·
+        <a href="https://mlapplications.com/deckpersona_privacy.html" target="_blank" rel="noopener">Privacy</a></span></div></div>
     </div>
   </section>
 
@@ -5175,12 +5240,108 @@
     });
     document.addEventListener('pointerdown', (e) => { if (!$('openWeb').contains(e.target)) $('openWeb').open = false; });
   }
+  // ── Rate / Report AI content / Send feedback ─────────────────────────────────
+  // Report and feedback are e-mails (mailto:) to the developers – the app attaches or uploads nothing.
+  // Rate = the Microsoft Store's own dialog, run by the app (Bridge\DpRateActions.cs). Every rating goes to the
+  // Store - the page never asks "do you like it?" first. On the website without the app: the Store page, once
+  // <meta name="dp-store-id"> has the product ID. "Enjoying DeckPersona?" bar: from the 2nd exported video, at most
+  // twice, never again once a rating was sent – the app keeps that count.
+  const FB = (() => {
+    const meta = (n) => document.querySelector(`meta[name="${n}"]`)?.content || '';
+    const MAIL = meta('dp-contact'), STORE_ID = meta('dp-store-id');
+    let appInfo = null, last = null, rated = false;
+    const ver = () => appInfo?.appVersion || APP.version || meta('dp-page-version');
+    const where = () => APP.inApp ? 'Windows app' : (APP.isDesktop ? 'website, linked to the Windows app' : 'website');
+    const mailto = (subject, body) => 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const go = (url) => { if (APP.isDesktop && APP.connected) APP.send('openUrl', { url }); else location.href = url; };
+    document.querySelectorAll('[data-contact-text]').forEach(n => { n.textContent = MAIL; });
+    function open(kind, ctx = {}) {
+      const c = { ...(last || {}), ...ctx };
+      const lines = [];
+      if (c.video) lines.push(`Video: ${c.video}${c.title && c.title !== c.video ? ` (${c.title})` : ''}`);
+      if (c.when) lines.push(`Made: ${new Date(c.when).toLocaleString()}`);
+      if (c.info) lines.push(`Details: ${c.info}`);
+      lines.push(`DeckPersona ${ver()} · ${where()}`);
+      if (kind === 'report') {
+        const body = [
+          'Please tell us what is wrong with the AI-made content. We read every report.', '',
+          'Which part? (keep the ones that apply)  narration voice · AI presenter (avatar) · script from the AI assistant · other', '',
+          'What is wrong? (keep the ones that apply)  offensive · harmful or unsafe · misleading or false · looks like a real person · other', '',
+          'Describe it (which slide, what was said or shown):', '', '',
+          ...(c.script ? ['--- The script (start) ---', c.script, '---', ''] : []),
+          ...lines, '',
+          'Nothing is attached automatically. You may attach the video or a screenshot if you want to.'].join('\n');
+        go(mailto('DeckPersona – report AI content', body));
+      } else {
+        const body = ['Hi,', '', '', '', '— — —', 'This goes to the DeckPersona developers (it is not a Store review).', ...lines].join('\n');
+        go(mailto('DeckPersona – feedback', body));
+      }
+    }
+    let noteTm = 0;
+    function note(text) {
+      clearTimeout(noteTm);
+      document.querySelectorAll('[data-rate-note]').forEach(n => { n.textContent = text; n.hidden = !text; });
+      if (text) noteTm = setTimeout(() => note(''), 9000);
+    }
+    function showBar(on) { document.querySelectorAll('[data-enjoy]').forEach(b => { b.hidden = !on; }); }
+    function setRated(on) {
+      rated = !!on;
+      document.querySelectorAll('.rate-btn').forEach(b => {
+        b.classList.toggle('done', rated);
+        b.title = rated ? 'Thank you for rating DeckPersona! You can change your rating any time' : 'Rate DeckPersona on the Microsoft Store';
+      });
+      if (rated) showBar(false);
+    }
+    function rate() {
+      showBar(false);
+      if (APP.isDesktop && APP.connected) { note('Opening the Microsoft Store rating…'); APP.send('rateApp'); return; }
+      if (STORE_ID) { location.href = `ms-windows-store://review/?ProductId=${STORE_ID}`; return; }
+      note('Rating works in the DeckPersona app from the Microsoft Store.');
+    }
+    function videoDone(ctx) {
+      last = { ...ctx, when: Date.now() };
+      showBar(false);
+      if (APP.isDesktop && APP.connected) APP.send('rateVideoDone');
+    }
+    function refresh() {
+      const can = APP.isDesktop || !!STORE_ID;
+      document.querySelectorAll('.rate-btn').forEach(b => { b.hidden = !can; });
+    }
+    APP.on('state', (s) => { appInfo = s; });
+    APP.on('rateInfo', (r) => {
+      setRated(r?.rated);
+      if (r?.show && !rated) { showBar(true); APP.send('rateShown'); }
+    });
+    APP.on('rateResult', (r) => {
+      const s = r?.status || '';
+      if (s === 'succeeded') { setRated(true); note('Thank you for rating DeckPersona!'); }
+      else if (s === 'unavailable') note('Rating works in the DeckPersona app installed from the Microsoft Store.');
+      else if (s === 'error') note('The Microsoft Store could not open the rating right now – please try again later.');
+      else note('');
+    });
+    APP.on('_status', (st) => { if (st.state === 'connected') APP.send('rateInfo'); });
+    document.addEventListener('click', (e) => {
+      const fb = e.target.closest('[data-fb]');
+      if (fb) { e.preventDefault(); open(fb.dataset.fb); return; }
+      if (e.target.closest('[data-rate]')) { e.preventDefault(); rate(); return; }
+      if (e.target.closest('[data-enjoy-close]')) { e.preventDefault(); showBar(false); APP.send('rateDismiss'); }
+    });
+    $('ideaReport')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const s = ($('ideaPaste')?.value || '').trim();
+      open('report', { video: '', when: 0, info: 'script from the AI assistant (Create from an idea)', script: s.length > 700 ? s.slice(0, 700) + ' …' : s });
+    });
+    refresh();
+    return { open, videoDone, rate, refresh };
+  })();
+
   /** everything that looks different with or without the app */
   function appUiRefresh() {
     try {
       slides.forEach((_, i) => updateThumbBadges(i));
       secUpdate(); avLoadUI(); renderAvatarPage();
       if ($('ideaPresField')) $('ideaPresField').style.display = APP.isDesktop ? '' : 'none';
+      FB.refresh();
       pptUi();
     } catch (err) { console.warn(err); }
   }
@@ -6711,9 +6872,11 @@ ${parts.join('\n\n')}
         <div class="hbtns">
           ${p.video ? `<button class="sm play"><svg class="ic"><use href="#i-play"/></svg>Play</button><a class="dl"><button class="sm"><svg class="ic"><use href="#i-down"/></svg>Download</button></a>` : ''}
           <button class="sm primary open" title="Open this presentation again with the same narration, backgrounds, avatar and settings"><svg class="ic"><use href="#i-restart"/></svg>Open again</button>
+          <button class="sm icon-only rep" title="Report a problem with the AI content of this video – opens an email to us"><svg class="ic"><use href="#i-flag"/></svg></button>
           <button class="sm icon-only del" title="Delete from History"><svg class="ic"><use href="#i-trash"/></svg></button>
         </div>`;
       el.querySelector('b').textContent = p.title || p.name;
+      el.querySelector('.rep').addEventListener('click', () => FB.open('report', { video: p.name, title: p.title, when: p.when, info: p.info }));
       el.querySelector('.st span').textContent = `${new Date(p.when).toLocaleString()} · ${p.name} · ${fmtSize(p.size)}${p.info ? ' · ' + p.info : ''}${p.video ? '' : ' · video not kept (no room) – open it again to make it'}`;
       if (p.video) {
         const url = URL.createObjectURL(p.video); urls.push(url);
@@ -7177,6 +7340,7 @@ ${parts.join('\n\n')}
     a.style.display = 'inline-block';
     setVStatus(`Done – ${fmtSize(blob.size)} ${ext.toUpperCase()}${extra}.`);
     addHistory(blob, a.download, ext, extra);
+    FB.videoDone({ video: a.download, info: String(extra || '').replace(/^\s*·\s*/, '') });
     saveProject(blob, a.download, ext, extra).catch(err => console.warn('History', err));
     const meta = `${fmtSize(blob.size)} · ${ext.toUpperCase()}${extra}`;
     R.last = { url: lastVideoUrl, name: a.download, base: fileBaseName, meta, plan: lastPlan };
