@@ -1,16 +1,27 @@
 {
-  "_comment": "MhTalk downloadable avatars. The app shows only avatars whose 'base' equals its own (the Unreal build the packs were packaged with). Upload the zip first, then publish this file.",
-  "avatars": [
-    {
-      "id": "maria",
-      "name": "Maria",
-      "gender": "female",
-      "chunk": 1001,
-      "base": "2026-11-20",
-      "preview": "https://mlapplications.com/aiavatars/maria.png",
-      "url": "https://avatars.mlapplications.com/maria.zip",
-      "size": 300644751,
-      "sha256": "6153dc3693d2c60ce16c53c2c68ee23dfc418b701c4526726d15a4d3b5b8c4db"
-    }
-  ]
+    "_comment":  "MhTalk downloadable avatars. The app shows only avatars whose \u0027base\u0027 equals its own (the Unreal build the packs were packaged with). Upload the zip first, then publish this file.",
+    "avatars":  [
+                    {
+                        "id":  "elena",
+                        "name":  "Elena",
+                        "gender":  "female",
+                        "chunk":  1002,
+                        "base":  "2026-11-26",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/elena.zip",
+                        "size":  301757439,
+                        "sha256":  "135a3dced8c7aa7a2a2cc12e7debd5b249cb9796ef88384609825c59a998f09c"
+                    },
+                    {
+                        "id":  "adam",
+                        "name":  "Adam",
+                        "gender":  "male",
+                        "chunk":  1003,
+                        "base":  "2026-11-26",
+                        "preview":  "https://mlapplications.com/aiavatars/adam.png",
+                        "url":  "https://avatars.mlapplications.com/adam.zip",
+                        "size":  264315864,
+                        "sha256":  "30bada8ee42c848c3cd54194a304f48d3ce2dda7638feadcfb10aefdd2eaa5e2"
+                    }
+                ]
 }
