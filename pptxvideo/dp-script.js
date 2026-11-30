@@ -9,6 +9,7 @@
  *   --- scene ---
  *   layout: bullets     heading: …        - bullet lines
  *   background: english keywords | none
+ *   category: one Pixabay category    alt: other english keywords   (both optional)
  *   say:
  *   narration … (up to the next scene)
  *
@@ -19,11 +20,31 @@
 export const LAYOUTS = ['title', 'bullets', 'statement', 'numbers', 'quote', 'compare', 'steps', 'closing'];
 
 const HEADER_KEYS = ['title', 'language', 'voice', 'presenter', 'presenter_style', 'presenter_position', 'theme', 'accent'];
-const SCENE_KEYS = ['layout', 'heading', 'subheading', 'background', 'presenter', 'presenter_style', 'presenter_position',
+const SCENE_KEYS = ['layout', 'heading', 'subheading', 'background', 'category', 'alt', 'presenter', 'presenter_style', 'presenter_position',
   'quote', 'author', 'contact', 'left_title', 'right_title', 'say'];
 const ALIASES = { narration: 'say', voiceover: 'say', voice_over: 'say', text: 'say', script: 'say', title_text: 'heading',
   subtitle: 'subheading', bg: 'background', video: 'background', position: 'presenter_position', style: 'presenter_style',
-  left: 'left_title', right: 'right_title', cta: 'subheading', website: 'contact' };
+  left: 'left_title', right: 'right_title', cta: 'subheading', website: 'contact',
+  bg_category: 'category', background_category: 'category', video_category: 'category', pixabay_category: 'category',
+  alt_background: 'alt', alternative: 'alt', alternate: 'alt', alt_keywords: 'alt', background_alt: 'alt' };
+
+/** Pixabay's video categories (the AI names one per scene; it ranks the clips, it never filters them out). */
+export const PIXABAY_CATEGORIES = ['backgrounds', 'fashion', 'nature', 'science', 'education', 'feelings', 'health', 'people', 'religion',
+  'places', 'animals', 'industry', 'computer', 'food', 'sports', 'transportation', 'travel', 'buildings', 'business', 'music'];
+const CAT_ALIAS = { technology: 'computer', tech: 'computer', computers: 'computer', digital: 'computer', internet: 'computer',
+  finance: 'business', office: 'business', work: 'business', money: 'business', economy: 'business', medical: 'health', medicine: 'health',
+  fitness: 'sports', sport: 'sports', city: 'places', cities: 'places', landscape: 'nature', animal: 'animals', building: 'buildings',
+  architecture: 'buildings', school: 'education', learning: 'education', emotions: 'feelings', emotion: 'feelings', transport: 'transportation',
+  cars: 'transportation', car: 'transportation', factory: 'industry', manufacturing: 'industry', abstract: 'backgrounds', background: 'backgrounds',
+  tourism: 'travel', cooking: 'food', person: 'people', lifestyle: 'people' };
+/** One of PIXABAY_CATEGORIES for whatever the AI wrote, or ''. */
+export function pixabayCategory(v) {
+  const w = (v || '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/)[0] || '';
+  if (PIXABAY_CATEGORIES.includes(w)) return w;
+  if (CAT_ALIAS[w]) return CAT_ALIAS[w];
+  const s = w.replace(/s$/, '');
+  return PIXABAY_CATEGORIES.find(c => c.replace(/s$/, '') === s) || '';
+}
 
 /** Speaking rate (words a minute) – languages with long words are read with fewer words a minute. */
 export const WORDS_PER_MINUTE = { el: 115, de: 120, fi: 105, hu: 110, ru: 120, pl: 120, nl: 130, default: 140 };
@@ -63,7 +84,7 @@ export function parseScript(text) {
 
   const newScene = () => {
     sc = { layout: '', heading: '', subheading: '', bullets: [], left: [], right: [], left_title: '', right_title: '',
-      quote: '', author: '', contact: '', background: '', presenter: '', presenter_style: '', presenter_position: '', say: '' };
+      quote: '', author: '', contact: '', background: '', category: '', alt: '', presenter: '', presenter_style: '', presenter_position: '', say: '' };
     scenes.push(sc);
     field = null; list = 'bullets';
   };
@@ -165,6 +186,20 @@ export function parseScript(text) {
     accent: /^#?[0-9a-f]{6}$/i.test((header.accent || '').trim()) ? '#' + header.accent.trim().replace('#', '').toUpperCase() : '',
   };
   for (const s of out) {
+    // "background: a b c | category: x | alt: d e" on one line works too
+    if (s.background.includes('|')) {
+      const parts = s.background.split('|').map(x => x.trim());
+      s.background = clean(parts.shift().replace(/^keywords?\s*:\s*/i, ''));
+      for (const p of parts) {
+        const m = /^([a-z_ ]+?)\s*[:=]\s*(.*)$/i.exec(p);
+        const k = m ? keyOf(m[1]) : '';
+        if (k === 'category') s.category ||= clean(m[2]);
+        else if (k === 'alt') s.alt ||= clean(m[2]);
+        else if (!m && !s.category && pixabayCategory(p)) s.category = p;
+      }
+    }
+    s.category = pixabayCategory(s.category);
+    if (!s.background) s.alt = '';
     s.presenterOn = s.presenter ? !/^(off|no|false|0)$/i.test(s.presenter) : h.presenter;
     s.place = s.presenter_position ? normPlace(s.presenter_position) : h.presenter_position;
     s.style = s.presenter_style ? normStyle(s.presenter_style) : '';
@@ -227,6 +262,8 @@ layout: <title, bullets, statement, numbers, quote, compare, steps or closing>
 heading: <short heading>
 (the fields for that layout, see below)
 background: <2 to 4 English keywords for a stock video behind the slide, or none>
+category: <the one Pixabay video category that fits that video best: ${PIXABAY_CATEGORIES.join(', ')}>
+alt: <2 to 4 other English keywords for a second-choice video>
 say:
 <what the presenter says on this slide>
 
@@ -247,7 +284,8 @@ WRITING RULES
 - Write for the ear: short sentences, everyday words, no abbreviations the voice would stumble on.
 - Use only facts I gave you. Do not invent numbers, prices, times, ingredients, awards or claims; where a detail would help, keep it general.
 - Use exclamation marks rarely: at most one in the whole narration of a scene, and not in every scene.
-- background keywords are always in English, concrete and calm enough to sit behind text (for example: office desk morning light, ocean waves aerial, bakery bread oven). Use none when the slide should stay plain.
+- background keywords are always in English, concrete and calm enough to sit behind text (for example: office desk morning light, ocean waves aerial, bakery bread oven). Put the main visible subject first, then the setting or mood. Use none when the slide should stay plain (then leave out category and alt).
+- category is exactly one word from the list (for example: business for an office, nature for a forest, computer for code on a screen). alt names a different subject that would also suit the slide (for example: laptop typing hands), so a second search has something new to find.
 - The presenter's face reacts by itself (smiles in pauses, raises the brows on questions). You may add at most one of these tags in a scene's narration where it truly helps: [smile] [serious] [surprised]. They are not spoken.
 - To switch the presenter off or move it for one slide, add presenter: off or presenter_position: left inside that scene.
 

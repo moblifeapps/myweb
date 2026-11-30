@@ -12,7 +12,7 @@
  */
 
 import { renderTransitionFrame } from '../pptxpackage/pptxsrc/index.js';
-import { TransitionGL, GL_TRANSITIONS } from './transitions.js';
+import { TransitionGL, GL_TRANSITIONS, multiScreens, multiMs, autoMulti, AUTO_MULTI } from './transitions.js';
 
 // ── Mediabunny (loaded only when the fast exporter is used) ──────────────────
 let mbPromise = null;
@@ -673,6 +673,11 @@ export class PptxVideo {
     const len = per ? per.ms : this.s.transition.ms;
     const LEGACY = { push: 'slideleft', wipe: 'wipeleft', cover: 'coverleft', uncover: 'uncoverleft', zoom: 'zoomin' };
     if (type === 'cut') return { type: 'cut', duration: 0 };
+    if (type === AUTO_MULTI) {                          // auto: 4, 3, 5 … screens in turn, each at its own timing
+      const id = autoMulti(i);
+      if (id) return { kind: 'gl', name: id, type: id, duration: multiMs(id) };
+      return { kind: 'gl', name: 'fade', type: 'fade', duration: len };
+    }
     if (type === 'file') {
       const t = this.r.getTransition(i);
       return t ? { ...t, duration: t.duration || len } : { kind: 'gl', name: 'fade', type: 'fade', duration: len };
@@ -682,6 +687,7 @@ export class PptxVideo {
         glow: per?.glow ?? 0, duration: len };
     }
     const name = LEGACY[type] || type;
+    if (multiMs(name)) return { kind: 'gl', name, type: name, duration: Math.max(len, Math.round(multiMs(name) * 0.6)) };   // never squeezed below 60 %
     if (GL_TRANSITIONS.some(t => t.id === name)) return { kind: 'gl', name, type: name, duration: len };
     return { type, duration: len, dir: 'l' };          // the package's own canvas transitions
   }
@@ -692,7 +698,12 @@ export class PptxVideo {
     for (let i = 0; i < this.r.slideCount; i++) {
       if (i > 0) {
         const t = this._transition(i);
-        if (t.duration > 0 && t.type !== 'cut') { segs.push({ kind: 'trans', from: i - 1, to: i, t, ms: t.duration, t0 }); t0 += t.duration; }
+        if (t.duration > 0 && t.type !== 'cut') {
+          const seg = { kind: 'trans', from: i - 1, to: i, t, ms: t.duration, t0 };
+          const n = t.kind === 'gl' ? multiScreens(t.name) : 0;
+          if (n > 2) seg.extra = this._extraVideos(i - 1, i, n - 2);
+          segs.push(seg); t0 += t.duration;
+        }
       }
       const animEnd = this.s.animate
         ? buildTimeline(parseSlideAnimations(this.r, i).groups, this.s.clickGapMs, this._clickAt(i)).end : 0;
@@ -709,6 +720,50 @@ export class PptxVideo {
       t0 += len;
     }
     return segs;
+  }
+
+  /** Multi-screen transitions: other slides whose background videos fill the extra screens (distinct clips,
+   *  nearest slides first). Fewer than needed → the renderer makes vignette / black & white / luma copies. */
+  _extraVideos(from, to, need) {
+    const used = new Set([this.bgs[from]?.source, this.bgs[to]?.source].filter(Boolean));
+    const order = [...Array(this.r.slideCount).keys()].filter(j => j !== from && j !== to)
+      .sort((a, b) => Math.abs(a - to) - Math.abs(b - to) || a - b);
+    const out = [];
+    for (const j of order) {
+      const src = this.bgs[j]?.source;
+      if (!src || used.has(src)) continue;
+      used.add(src); out.push(j);
+      if (out.length >= need) break;
+    }
+    return out;
+  }
+  /** Slides whose backgrounds a segment shows. */
+  _segIdx(seg) { return seg.kind === 'slide' ? [seg.i] : [seg.from, seg.to, ...(seg.extra || [])]; }
+  /** Background time of slide i inside segment seg: extra screens of a transition play from their start. */
+  _bgT(i, tg, seg) { return seg?.extra?.includes(i) ? Math.max(0, (tg - seg.t0) / 1000) : this.bgTime(i, tg); }
+  /** Extra screens of a multi-screen transition: [{ src, variant }] (cover-fitted frames of the other videos). */
+  _extras(seg, bgs) {
+    const n = seg.t.kind === 'gl' ? multiScreens(seg.t.name) : 0;
+    if (n <= 2) return null;
+    this.cX ||= [];
+    const vids = [];
+    for (const j of seg.extra || []) {
+      const b = bgs[j];
+      if (!b?.src) continue;
+      const k = vids.length;
+      this.cX[k] ||= makeCanvas(this.W, this.H);
+      const c = this.cX[k].getContext('2d');
+      c.fillStyle = '#000'; c.fillRect(0, 0, this.W, this.H);
+      drawCover(c, b.src, b.w, b.h, this.W, this.H);
+      vids.push(this.cX[k]);
+    }
+    const out = [];
+    for (let k = 0; k < n - 2; k++) {
+      if (k < vids.length) out.push({ src: vids[k], variant: 0 });
+      else if (vids.length) out.push({ src: vids[k % vids.length], variant: 1 + ((k - vids.length) % 3) });
+      else out.push({ src: this.cA, variant: 1 + (k % 3) });
+    }
+    return out;
   }
 
   /** Click times of slide i from slide start: settings.clickTimes[i] is relative to the start of its narration
@@ -821,7 +876,7 @@ export class PptxVideo {
       let done = false;
       if (seg.t.kind) {
         this._gl ||= new TransitionGL();
-        try { done = this._gl.render(out, this.cA, this.cB, seg.t, p, seg.t.kind === 'matte' ? this._matteFor(seg, t) : null); } catch (e) { console.warn(e); }
+        try { done = this._gl.render(out, this.cA, this.cB, seg.t, p, seg.t.kind === 'matte' ? this._matteFor(seg, t) : null, this._extras(seg, bgs)); } catch (e) { console.warn(e); }
       }
       if (!done) renderTransitionFrame(out, this.cA, this.cB, seg.t.kind ? { type: 'fade' } : seg.t, p);
     }
@@ -914,7 +969,8 @@ export class PptxVideo {
     const seg = this.segs.find(s => s.kind === 'trans' && s.to === to)
       || { kind: 'trans', from, to, t: { type: 'cut' }, ms: 0, t0: this.segs.find(s => s.kind === 'slide' && s.i === to)?.t0 || 0 };
     await this._ensure({ kind: 'trans', from, to, t: seg.t, ms: seg.ms, t0: seg.t0 });
-    await this._syncVideos([from, to], seg.t0, true);
+    const lidx = this._segIdx({ ...seg, kind: 'trans', from, to });
+    await this._syncVideos(lidx, seg.t0, true);
     await this._loadMatte(seg).catch(e => console.warn(e));
     const total = holdMs * 2 + seg.ms;
     try {
@@ -924,7 +980,7 @@ export class PptxVideo {
           if (signal?.aborted) return resolve();
           if (start === null) start = now;
           const t = (now - start) % total;
-          const frames = this._videoFrames([from, to]);
+          const frames = this._videoFrames(lidx);
           const out = this.out.getContext('2d');
           if (t < holdMs || !seg.ms) {
             this._composeSlide(out, from, this.tA, frames[from]);
@@ -983,7 +1039,7 @@ export class PptxVideo {
         this.pauseVideos();
         await this._ensure(seg);
         if (signal?.aborted) return false;
-        const idx = seg.kind === 'slide' ? [seg.i] : [seg.from, seg.to];
+        const idx = this._segIdx(seg);
         await this._syncVideos(idx, seg.t0, true);
         if (seg.kind === 'trans') await this._loadMatte(seg).catch(e => console.warn(e));
         this._compose(seg, 0, this._videoFrames(idx));
@@ -1087,7 +1143,7 @@ export class PptxVideo {
     try {
       for (const seg of this.segs) {
         await this._ensure(seg);
-        const idx = seg.kind === 'slide' ? [seg.i] : [seg.from, seg.to];
+        const idx = this._segIdx(seg);
         const segEnd = seg.t0 + seg.ms;
         while (n < totalFrames && (n * 1000 / fps) < segEnd) {
           if (signal?.aborted) { await pendingEnc?.catch(() => {}); for (const q of pre.values()) await q.p.catch(() => {}); await output.cancel(); return null; }
@@ -1096,7 +1152,7 @@ export class PptxVideo {
           for (const i of idx) {
             const cfg = this.bgs[i];
             if (!cfg) continue;
-            const key = cfg.source, t = this.bgTime(i, tGlobal);
+            const key = cfg.source, t = this._bgT(i, tGlobal, seg);
             const k2 = perSource.get(key);
             if (k2 && Math.abs(k2.t - t) < 1e-3) { bgs[i] = k2.bg; continue; }   // same clip, same time
             const t0 = performance.now();
@@ -1115,7 +1171,7 @@ export class PptxVideo {
           // ask for the next frame's backgrounds while the encoder runs
           const tNext = n * 1000 / fps;
           if (n < totalFrames && tNext < segEnd)
-            for (const i of idx) { const cfg = this.bgs[i]; if (cfg) prefetch(cfg.source, this.bgTime(i, tNext)); }
+            for (const i of idx) { const cfg = this.bgs[i]; if (cfg) prefetch(cfg.source, this._bgT(i, tNext, seg)); }
           if (n % 5 === 0) onProgress?.(n, totalFrames, seg.kind === 'slide' ? seg.i : seg.to);
         }
       }

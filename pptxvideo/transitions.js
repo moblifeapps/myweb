@@ -11,6 +11,8 @@
 
 // Each body returns the output colour for uv (0,0 = top-left). Helpers: A(uv), B(uv), p, res, aspect, soft, rand(), wipe(),
 // and for the ShutterStudio ones: PI, rand2(x, y), vnoise(x, y), mirror2(uv), sst(a, b, x) = smoothstep that also allows a > b (as HLSL).
+import { MULTI_SCREEN } from './multiscreen-data.js';
+
 export const GL_TRANSITIONS = [
   { id: 'fade',        label: 'Fade',            group: 'Basic',  body: 'return mix(A(uv), B(uv), p);' },
   { id: 'fadeblack',   label: 'Fade to black',   group: 'Basic',  body: 'return p < .5 ? mix(A(uv), vec4(0.,0.,0.,1.), p*2.) : mix(vec4(0.,0.,0.,1.), B(uv), p*2.-1.);' },
@@ -72,6 +74,78 @@ export const GL_TRANSITIONS = [
   { id: "fx_tilezoom", label: "Tile zoom", group: "Reveals", body: "vec2 tile = floor(uv*vec2(16., 9.)), f = fract(uv*vec2(16., 9.)); float rv = rand2(tile.x, tile.y); float tt = sst(rv*.5, rv*.5+.5, p); float fr = tt*1.35; float d = max(abs(f.x-.5), abs(f.y-.5))*2.; float m = sst(fr, fr-.12, d); float z = sin(p*PI)*.03; vec2 c = uv-.5; return mix(A(.5+c*(1.+z)), B(.5+c*(1.-z)), m);" },  // ShutterStudio 032
 ];
 
+// Multi-screen transitions: several videos in moving panels (rectangles, slanted quads, rounded cards, circles,
+// diamonds) that end with the next slide full screen. Each one is keyframe data (30 fps) traced from a reference
+// animation, played by TransitionGL.renderMulti(). Media 1 = the next slide, media 2 = the current slide,
+// media 3+ = other videos of the deck (or a vignette / black & white / luma-shifted copy when there are none).
+const MULTI = new Map(MULTI_SCREEN.items.map(t => [t.id, t]));
+for (const t of MULTI_SCREEN.items)
+  GL_TRANSITIONS.push({ id: t.id, label: t.label, group: `Multi-screen · ${t.n}`, multi: t.n, ms: Math.round(t.f.length / MULTI_SCREEN.fps * 1000) });
+/** Number of screens of a multi-screen transition (0 = not one). */
+export function multiScreens(id) { return MULTI.get(id)?.n || 0; }
+/** "Auto multi-screen": the screen counts used in turn between slides (counts without transitions are skipped). */
+export const AUTO_MULTI = 'auto-ms';
+const AUTO_PATTERN = [4, 3, 5];
+/** The multi-screen transition auto mode uses into slide `to` (1 = between the first two slides). */
+export function autoMulti(to) {
+  const counts = AUTO_PATTERN.filter(n => MULTI_SCREEN.items.some(t => t.n === n));
+  if (!counts.length) return null;
+  const k = Math.max(0, to - 1), n = counts[k % counts.length];
+  const ids = MULTI_SCREEN.items.filter(t => t.n === n).map(t => t.id);
+  return ids[Math.floor(k / counts.length) % ids.length];   // a different one of that count each time round
+}
+/** Natural length (ms) of a multi-screen transition. */
+export function multiMs(id) { const t = MULTI.get(id); return t ? Math.round(t.f.length / MULTI_SCREEN.fps * 1000) : 0; }
+
+const MS_FRAG = `precision highp float;
+varying vec2 uv;
+uniform sampler2D tS;
+uniform vec2 res;
+uniform int kind;            // 0 = convex polygon (eroded by rad, then rounded), 1 = ellipse, 2 = full frame
+uniform vec2 V[9];           // polygon vertices in pixels, V[nv] = V[0]
+uniform int nv;
+uniform float orient, rad;
+uniform vec4 E;              // ellipse: centre (px), radii (px)
+uniform float eAng;
+uniform vec2 C;              // media centre (px)
+uniform float K, ang;        // media scale and rotation
+uniform int variant;         // 0 none, 1 vignette, 2 black & white, 3 luma shift
+uniform float bright;
+float sdPoly(vec2 P) {
+  float hmax = -1e9, dmin = 1e9;
+  for (int i = 0; i < 8; i++) {
+    if (i >= nv) break;
+    vec2 a = V[i], b = V[i+1], e = b-a;
+    float L = max(length(e), 1e-4);
+    vec2 n = vec2(e.y, -e.x)/L*orient;
+    hmax = max(hmax, dot(P-a, n));
+    float t = clamp(dot(P-a, e)/(L*L), 0., 1.);
+    dmin = min(dmin, length(P-(a+e*t)));
+  }
+  return (hmax > 0. ? dmin : hmax) - rad;
+}
+float sdEll(vec2 P) {
+  vec2 d = P-E.xy; float c = cos(eAng), s = sin(eAng);
+  vec2 q = vec2(c*d.x+s*d.y, -s*d.x+c*d.y);
+  vec2 ab = max(E.zw, vec2(1e-3));
+  float k0 = length(q/ab), k1 = length(q/(ab*ab));
+  return k1 > 0. ? k0*(k0-1.)/k1 : -min(ab.x, ab.y);
+}
+void main() {
+  vec2 P = uv*res;
+  float sd = kind == 0 ? sdPoly(P) : kind == 1 ? sdEll(P) : -1e3;
+  float a = clamp(.5-sd, 0., 1.);
+  if (a <= 0.) discard;
+  vec2 d = P-C; float c = cos(ang), s = sin(ang);
+  vec2 m = vec2(c*d.x+s*d.y, -s*d.x+c*d.y)/K + res*.5;
+  vec2 tuv = m/res;
+  vec3 col = texture2D(tS, clamp(tuv, 0., 1.)).rgb;
+  if (variant == 1) col *= mix(1., smoothstep(.95, .25, length((tuv-.5)*vec2(1.15, 1.))), .9);
+  else if (variant == 2) col = vec3(dot(col, vec3(.299, .587, .114)));
+  else if (variant == 3) { float l = dot(col, vec3(.299, .587, .114)); col = clamp(col*.55 + vec3(pow(l, .6))*.6 + vec3(.05, .02, -.02), 0., 1.); }
+  gl_FragColor = vec4(col*bright, a);
+}`;
+
 const VERT = `attribute vec2 pos; varying vec2 uv;
 void main() { uv = vec2(pos.x*.5+.5, .5-pos.y*.5); gl_Position = vec4(pos, 0., 1.); }`;
 
@@ -119,7 +193,7 @@ export class TransitionGL {
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    this.tex = [0, 1, 2].map(() => {
+    this.tex = [0, 1, 2, 3, 4, 5, 6, 7].map(() => {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -165,8 +239,9 @@ export class TransitionGL {
    * def: { kind: 'gl', name } | { kind: 'matte', soft?, glow?, glowColor? };  matte: canvas/image/video for 'matte'
    * Returns false when WebGL is unavailable (caller should fall back).
    */
-  render(ctx, A, B, def, p, matte = null) {
+  render(ctx, A, B, def, p, matte = null, extras = null) {
     if (!this.gl) return false;
+    if (def.kind === 'gl' && MULTI.has(def.name)) return this.renderMulti(ctx, A, B, extras, def.name, p);
     const gl = this.gl;
     const W = A.width, H = A.height;
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
@@ -196,6 +271,132 @@ export class TransitionGL {
     ctx.drawImage(this.canvas, 0, 0, W, H);
     return true;
   }
+}
+
+// ── multi-screen ──────────────────────────────────────────────────────────────
+/** Interpolated panels at progress p: [{m, t, c:[x,y], k, a, r, g:[...]}] in draw order (normalised 0..1). */
+function multiPanels(T, p) {
+  const F = T.f.length, x = Math.max(0, Math.min(1, p))*(F-1);
+  const i0 = Math.floor(x), i1 = Math.min(F-1, i0+1), w = x-i0;
+  const P0 = T.f[i0], P1 = T.f[i1];
+  const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a.length === b.length;
+  return P0.map((a, j) => {
+    let b = P1[j];
+    if (!same(a, b)) b = P1.find(q => same(a, q)) || a;
+    const v = a.map((x, k) => k < 2 ? x : x + (b[k]-x)*w);
+    return { m: v[0], t: v[1], c: [v[2], v[3]], k: v[4], a: v[5], r: v[6], g: v.slice(7) };
+  });
+}
+TransitionGL.prototype._msProgram = function () {
+  if (this._ms) return this._ms;
+  const gl = this.gl;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Multi-screen shader: ' + gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, MS_FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('Multi-screen program: ' + gl.getProgramInfoLog(prog));
+  const u = {};
+  for (const n of ['tS', 'res', 'kind', 'V', 'nv', 'orient', 'rad', 'E', 'eAng', 'C', 'K', 'ang', 'variant', 'bright']) u[n] = gl.getUniformLocation(prog, n);
+  return (this._ms = { prog, pos: gl.getAttribLocation(prog, 'pos'), u });
+};
+/**
+ * Draw multi-screen transition `id` at progress p. A = current slide (media 2), B = next slide (media 1),
+ * extras = [{ src, variant }] for media 3, 4, … (variant 0 none, 1 vignette, 2 black & white, 3 luma shift).
+ * Missing extras are made from A.
+ */
+TransitionGL.prototype.renderMulti = function (ctx, A, B, extras, id, p) {
+  const T = MULTI.get(id);
+  if (!this.gl || !T) return false;
+  const gl = this.gl;
+  const W = A.width, H = A.height;
+  if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
+  const pr = this._msProgram(), u = pr.u;
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(pr.prog);
+  gl.enableVertexAttribArray(pr.pos);
+  gl.vertexAttribPointer(pr.pos, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform2f(u.res, W, H);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  // media → texture unit (+ variant); every source uploaded once per frame
+  const units = new Map();
+  const unitOf = (src) => {
+    if (units.has(src)) return units.get(src);
+    const k = units.size;
+    if (k >= this.tex.length) return 0;
+    this._upload(k, src); units.set(src, k); return k;
+  };
+  const media = (m) => {
+    if (m === 1) return { src: B, v: 0 };
+    if (m === 2) return { src: A, v: 0 };
+    const x = extras?.[m-3];
+    return x?.src ? { src: x.src, v: x.variant || 0 } : { src: A, v: 1 + ((m-3) % 3) };
+  };
+  const set = (src, v, bright = 1) => {
+    gl.activeTexture(gl.TEXTURE0 + unitOf(src));
+    gl.uniform1i(u.tS, unitOf(src));
+    gl.uniform1i(u.variant, v);
+    gl.uniform1f(u.bright, bright);
+  };
+  // the current slide dims to black under the panels as they fly in
+  const secs = p * T.f.length / MULTI_SCREEN.fps;
+  const dim = 1 - Math.min(1, secs / 0.25);
+  if (dim > 0) {
+    set(A, 0, dim); gl.uniform1i(u.kind, 2);
+    gl.uniform2f(u.C, W/2, H/2); gl.uniform1f(u.K, 1); gl.uniform1f(u.ang, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  for (const q of multiPanels(T, p)) {
+    const { src, v } = media(q.m);
+    set(src, v);
+    gl.uniform2f(u.C, q.c[0]*W, q.c[1]*H);
+    gl.uniform1f(u.K, q.k); gl.uniform1f(u.ang, q.a);
+    if (q.t === 1) {
+      gl.uniform1i(u.kind, 1);
+      gl.uniform4f(u.E, q.g[0]*W, q.g[1]*H, q.g[2]*H, q.g[3]*H);
+      gl.uniform1f(u.eAng, q.g[4]);
+    } else {
+      let pts = [];
+      for (let i = 0; i + 1 < q.g.length; i += 2) pts.push([q.g[i]*W, q.g[i+1]*H]);
+      let area = 0;
+      for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i+1) % pts.length]; area += a[0]*b[1] - b[0]*a[1]; }
+      const orient = area > 0 ? 1 : -1;
+      const r = q.r * H;
+      if (r > 0.5) pts = erode(pts, r, orient);
+      const n = Math.min(8, pts.length);
+      const flat = new Float32Array(18);
+      for (let i = 0; i <= n; i++) { const pt = pts[i % n]; flat[i*2] = pt[0]; flat[i*2+1] = pt[1]; }
+      gl.uniform1i(u.kind, 0);
+      gl.uniform2fv(u.V, flat); gl.uniform1i(u.nv, n);
+      gl.uniform1f(u.orient, orient); gl.uniform1f(u.rad, r > 0.5 ? r : 0);
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  gl.disable(gl.BLEND);
+  ctx.drawImage(this.canvas, 0, 0, W, H);
+  return true;
+};
+/** Move every edge of a convex polygon inwards by r (for rounded corners: the shader adds r back). */
+function erode(pts, r, orient) {
+  const n = pts.length, lines = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i+1) % n], ex = b[0]-a[0], ey = b[1]-a[1], L = Math.hypot(ex, ey) || 1;
+    const nx = ey/L*orient, ny = -ex/L*orient;          // outward normal (as in the shader)
+    lines.push({ px: a[0]-nx*r, py: a[1]-ny*r, dx: ex/L, dy: ey/L });
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const l1 = lines[(i+n-1) % n], l2 = lines[i];
+    const det = l1.dx*(-l2.dy) - l1.dy*(-l2.dx);
+    if (Math.abs(det) < 1e-6) { out.push([l2.px, l2.py]); continue; }
+    const t = ((l2.px-l1.px)*(-l2.dy) - (l2.py-l1.py)*(-l2.dx)) / det;
+    out.push([l1.px + l1.dx*t, l1.py + l1.dy*t]);
+  }
+  return out;
 }
 
 /** Two little sample frames (A: blue, B: orange) for picker thumbnails. */

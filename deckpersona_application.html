@@ -6,7 +6,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.11.30.2">
+<meta name="dp-page-version" content="2026.11.30.5">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="">
 <script>
@@ -1852,7 +1852,7 @@
           </div>
           <div class="tc-row">
             <label class="tc-dur" title="How long the transition takes">Duration
-              <input type="range" id="transDur" min="0.2" max="3" step="0.1" value="0.7"><span id="transDurVal">0.7 s</span></label>
+              <input type="range" id="transDur" min="0.2" max="4" step="0.1" value="0.7"><span id="transDurVal">0.7 s</span></label>
             <label class="check" id="glowField"><input type="checkbox" id="transGlow"> Glow on the matte edge</label>
           </div>
           <div class="tlist" id="transList"></div>
@@ -2554,8 +2554,8 @@
   import { PptxRenderer } from './pptxpackage/pptxsrc/index.js';
   import { PptxVideo, parseSlideAnimations, clickTargets, webCodecsAvailable, loadMediabunny } from './pptxvideo/pptx-video.js';
   import { TtsClient, cleanForSpeech, slideNotes, slideText } from './pptxvideo/tts.js';
-  import { parseScript, buildPrompt, ASSISTANTS } from './pptxvideo/dp-script.js';
-  import { TransitionGL, GL_TRANSITIONS, QUICK_GL, sampleFrames } from './pptxvideo/transitions.js';
+  import { parseScript, buildPrompt, ASSISTANTS, PIXABAY_CATEGORIES } from './pptxvideo/dp-script.js';
+  import { TransitionGL, GL_TRANSITIONS, QUICK_GL, sampleFrames, multiMs, autoMulti, AUTO_MULTI } from './pptxvideo/transitions.js';
 
   const $ = (id) => document.getElementById(id);
   const icon = (n, f = false) => `<svg class="ic${f ? ' f' : ''}"><use href="#i-${n}"/></svg>`;
@@ -2773,7 +2773,7 @@
       }
       notesAtLoad = slides.map(s => s.text);
       await mattesReady;
-      randomizeTransitions();                            // default: a random matte or cinematic transition between every two slides
+      // transitions: every pair of slides uses the default (Auto multi-screen unless the user picks another one)
       $('editor').style.display = 'block';
       $('videoPanel').style.display = 'block';
       await buildThumbnails();
@@ -3310,23 +3310,28 @@
   // ── Live search of all of Pixabay through the Worker (results join the gallery; 24 h cache on the Worker)
   const pxLiveDone = new Map();          // query -> Promise<number of new clips>
   let pxLiveTimer = 0;
-  /** One live Pixabay search through the Worker (each query once); its clips are added to the gallery. */
-  function pxQuery(q) {
+  /** One live Pixabay search through the Worker (each query once); its clips are added to the gallery.
+   *  cat (optional): search inside that Pixabay category – its clips then know their category. */
+  function pxQuery(q, cat = '') {
     q = (q || '').trim().toLowerCase();
+    cat = PIXABAY_CATEGORIES.includes(cat) ? cat : '';
+    const key = cat ? q + '|' + cat : q;
     if (!pxProxy() || q.length < 3) return Promise.resolve({ added: 0, total: 0 });
-    if (!pxLiveDone.has(q)) pxLiveDone.set(q, (async () => {
-      const r = await fetch(`${pxProxy()}/videos?q=${encodeURIComponent(q)}&per_page=200`, { credentials: 'omit' });
+    if (!pxLiveDone.has(key)) pxLiveDone.set(key, (async () => {
+      const r = await fetch(`${pxProxy()}/videos?q=${encodeURIComponent(q)}&per_page=${cat ? 100 : 200}${cat ? '&category=' + cat : ''}`, { credentials: 'omit' });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `Proxy answered ${r.status}`);
       let added = 0;
       for (const x of d.items || []) {
-        if (!x?.i || !x.m || galleryByFile.has('px-' + x.i)) continue;
+        const had = x?.i && galleryByFile.get('px-' + x.i);
+        if (had && cat && !had.category) had.category = cat;
+        if (!x?.i || !x.m || had) continue;
         const v = { ...pxEntry(x), live: true };
         gallery.push(v); galleryByFile.set(v.file, v); added++;
       }
       return { added, total: d.total || 0 };
-    })().catch((err) => { pxLiveDone.delete(q); throw err; }));
-    return pxLiveDone.get(q);
+    })().catch((err) => { pxLiveDone.delete(key); throw err; }));
+    return pxLiveDone.get(key);
   }
   function pxLiveSearch(q, rerender, statusEl) {
     q = (q || '').trim().toLowerCase();
@@ -5587,17 +5592,63 @@
     ideaParse();
   });
 
-  /** The best clip for a slide's keywords: the site list plus a live Pixabay search, never the same clip twice. */
-  async function pickBackground(keywords, used) {
-    const q = plain((keywords || '').trim());
+  /** Where each word first appears in a clip's tags (Pixabay lists the main subject first): stem → tag index. */
+  const tagPosCache = new WeakMap();
+  function tagPositions(v) {
+    let m = tagPosCache.get(v);
+    if (m) return m;
+    m = new Map();
+    (v.tags || []).forEach((t, j) => { for (const w of plain(t).split(/\s+/)) if (w.length > 2 && !m.has(stem(w))) m.set(stem(w), j); });
+    if (!v.tags?.length) for (const w of plain(v.title || '').split(/[\s&,·]+/)) if (w.length > 2 && !m.has(stem(w))) m.set(stem(w), 5);
+    tagPosCache.set(v, m);
+    return m;
+  }
+  /** How well clip v fits a background search: words in its first tags count most, every extra matched word
+   *  more, the AI's category adds a bonus (it ranks, it never excludes). 0 = no word matched. */
+  function bgScore(v, words, cat) {
+    const tp = tagPositions(v);
+    let s = 0, hits = 0;
+    words.forEach((t, k) => {
+      let j = tp.get(t), syn = false;
+      if (j == null) { const x = (SYN[t] || []).map(stem).find(y => tp.has(y)); if (x) { j = tp.get(x); syn = true; } }
+      if (j == null) return;
+      hits++;
+      s += (j < 3 ? 3 : j < 8 ? 2 : 1) * (k === 0 ? 1.5 : 1) * (syn ? 0.5 : 1);   // the first keyword is the subject
+    });
+    if (!hits) return 0;
+    return s + hits * hits * 0.5 + (cat && v.category === cat ? 2 : 0);
+  }
+  /**
+   * The best clip for a scene of an AI script: spec = { q: keywords, cat: Pixabay category, alt: second-choice keywords }.
+   * Searches the site list plus live Pixabay (inside the category and without it), tries alt when q finds little,
+   * never the same clip twice.
+   */
+  async function pickBackground(spec, used) {
+    if (typeof spec === 'string') spec = { q: spec };
+    const q = plain((spec?.q || '').trim()), alt = plain((spec?.alt || '').trim());
+    const cat = PIXABAY_CATEGORIES.includes(spec?.cat) ? spec.cat : '';
     if (!q) return null;
     if (!gallery.length) await buildGallery();
-    try { await pxQuery(q); } catch {}
-    const terms = searchTerms(q);
-    const list = bySearch(gallery.filter(v => searchHit(v, q, terms)), q);
-    const v = list.find(x => !used.has(x.file)) || list[0];
-    if (v) used.add(v.file);
-    return v || null;
+    const best = async (kw) => {
+      if (!kw) return null;
+      await Promise.all([cat ? pxQuery(kw, cat).catch(() => {}) : null, pxQuery(kw).catch(() => {})]);
+      const words = [...termsOf(kw).keys()];
+      if (!words.length) return null;
+      let top = null;
+      for (const v of gallery) {
+        if (used.has(v.file)) continue;
+        const sc = bgScore(v, words, cat);
+        if (sc > 0 && (!top || sc > top.sc)) top = { v, sc, of: words.length };
+      }
+      return top;
+    };
+    let r = await best(q);
+    // little found (not even the main subject in a clip's first tags): try the second choice too
+    if (alt && (!r || r.sc < 5)) { const r2 = await best(alt); if (r2 && (!r || r2.sc > r.sc)) r = r2; }
+    if (!r && cat) { const v = gallery.find(x => x.category === cat && !used.has(x.file)); if (v) r = { v }; }
+    if (!r) return null;
+    used.add(r.v.file);
+    return r.v;
   }
 
   /** A voice for the script's language and gender: the user's own voice when it already speaks that language. */
@@ -5670,7 +5721,8 @@
     const used = new Set();
     for (let i = 0; i < sc.scenes.length; i++) {
       setStatus(`Finding background videos… ${i + 1}/${sc.scenes.length}`);
-      const v = await pickBackground(sc.scenes[i].background, used).catch(() => null);
+      const scn = sc.scenes[i];
+      const v = await pickBackground({ q: scn.background, cat: scn.category, alt: scn.alt }, used).catch(() => null);
       if (v) { slides[i].bg = bgFromEntry(v); slides[i].mode = 'transparent'; updateThumbBadges(i); }
     }
     loadBgUI(); buildBgMini(); refreshLive();
@@ -6532,11 +6584,19 @@ ${parts.join('\n\n')}
   const transLabel = (type) => {
     if (!type || type === 'file') return 'From PPTX';
     if (type === 'cut') return 'Cut';
+    if (type === AUTO_MULTI) return 'Auto multi-screen';
     if (type.startsWith('matte:')) return 'Matte ' + type.slice(11);
     return GL_TRANSITIONS.find(t => t.id === type)?.label || type;
   };
   const defaultTrans = () => ({ type: $('transitionSel').value, ms: Math.max(0, +$('transMs').value || 0) });
 
+  /** Order of the transition groups in the picker and the drop-down: the most eye-catching first. */
+  const TRANS_GROUP_ORDER = ['Multi-screen · 2', 'Multi-screen · 3', 'Multi-screen · 4', 'Light & flare', 'Glitch & distort', 'Motion & blur', 'Reveals', 'Shapes', 'Wipe & slide', 'Basic'];
+  const transGroups = () => {
+    const all = [...new Set(GL_TRANSITIONS.map(t => t.group))];
+    const rank = (g) => { const i = TRANS_GROUP_ORDER.indexOf(g); return i < 0 ? TRANS_GROUP_ORDER.length : i; };
+    return all.sort((a, b) => rank(a) - rank(b));
+  };
   async function loadMattes() {
     try { mattes = (await (await fetch(MATTE_DIR + 'mattes.json', { cache: 'no-cache' })).json()).mattes || []; } catch { mattes = []; }
     const sel = $('transitionSel');
@@ -6545,10 +6605,11 @@ ${parts.join('\n\n')}
       items.forEach(([v, t]) => g.append(new Option(t, v)));
       sel.append(g);
     };
+    sel.append(new Option('Auto multi-screen (4 · 3 · 5 screens in turn)', AUTO_MULTI));
     sel.append(new Option('Cut (no transition)', 'cut'));
-    for (const grp of [...new Set(GL_TRANSITIONS.map(t => t.group))]) add(grp, GL_TRANSITIONS.filter(t => t.group === grp).map(t => [t.id, t.label]));
+    for (const grp of transGroups()) add(grp, GL_TRANSITIONS.filter(t => t.group === grp).map(t => [t.id, t.label]));
     if (mattes.length) add('Mattes', mattes.map(m => ['matte:' + m.id, 'Matte ' + m.id.slice(5)]));
-    sel.value = 'fade';
+    sel.value = AUTO_MULTI;                              // default: the multi-screen transitions, 4, 3, 5 … screens in turn
   }
   const mattesReady = loadMattes();
 
@@ -6585,11 +6646,12 @@ ${parts.join('\n\n')}
     if (!pill || !slides[i]) return;
     const t = slides[i].trans;
     const type = t ? t.type : $('transitionSel').value;
-    const ms = t ? t.ms : defaultTrans().ms;
+    const auto = type === AUTO_MULTI ? autoMulti(i) : null;      // the one auto mode uses here
+    const ms = auto ? multiMs(auto) : t ? t.ms : defaultTrans().ms;
     pill.classList.toggle('custom', !!t);
-    const pic = transThumb(type === 'default' || type === 'file' ? defaultTrans().type : type);
+    const pic = transThumb(auto || (type === 'default' || type === 'file' ? defaultTrans().type : type));
     pill.innerHTML = `${pic ? `<img class="tthumb" alt="" src="${pic}">` : '<svg class="ic"><use href="#i-film"/></svg>'}<span>${transLabel(type)}${type === 'cut' ? '' : ' · ' + (ms / 1000).toFixed(1) + 's'}</span><svg class="ic tedit"><use href="#i-swap"/></svg>`;
-    pill.title = `Transition into slide ${i + 1}: ${transLabel(type)} – click to change it`;
+    pill.title = `Transition into slide ${i + 1}: ${transLabel(type)}${auto ? ' (' + transLabel(auto) + ')' : ''} – click to change it`;
   }
   /** A small picture of a transition for its button in the slide list (made once per kind). */
   const transThumbs = new Map();
@@ -6649,23 +6711,24 @@ ${parts.join('\n\n')}
       return b;
     };
     const half = (ctx) => { ctx.drawImage(A, 0, 0, 96, 108, 0, 0, 96, 108); ctx.drawImage(B, 96, 0, 96, 108, 96, 0, 96, 108); };
+    for (const grp of transGroups()) {
+      const g = group(grp);
+      for (const t of GL_TRANSITIONS.filter(x => x.group === grp))
+        tile(g, t.id, t.label, (ctx) => { if (!trans.gl.render(ctx, A, B, { kind: 'gl', name: t.id }, 0.45)) half(ctx); });
+    }
+    const g0 = group('General');
+    tile(g0, AUTO_MULTI, 'Auto multi-screen', (ctx) => { if (!trans.gl.render(ctx, A, B, { kind: 'gl', name: autoMulti(1) }, 0.45)) half(ctx); });
+    tile(g0, 'default', 'Use default', (ctx) => { half(ctx); });
+    tile(g0, 'file', 'From PowerPoint', (ctx) => { half(ctx); });
+    tile(g0, 'cut', 'Cut', (ctx) => { ctx.drawImage(B, 0, 0); });
     if (mattes.length) {
-      const g = group('Mattes – from Desktop Live Wallpaper+');
+      const g = group('Matte');
       for (const m of mattes) {
         const b = tile(g, 'matte:' + m.id, 'Matte ' + m.id.slice(5), () => {});
         const img = new Image();
         img.onload = () => { const ctx = b.querySelector('canvas').getContext('2d'); if (!trans.gl.render(ctx, A, B, { kind: 'matte', soft: 0.04 }, 0.5, img)) ctx.drawImage(img, 0, 0, 192, 108); };
         img.src = MATTE_DIR + m.poster;
       }
-    }
-    const g0 = group('General');
-    tile(g0, 'default', 'Use default', (ctx) => { half(ctx); });
-    tile(g0, 'file', 'From PowerPoint', (ctx) => { half(ctx); });
-    tile(g0, 'cut', 'Cut', (ctx) => { ctx.drawImage(B, 0, 0); });
-    for (const grp of [...new Set(GL_TRANSITIONS.map(t => t.group))]) {
-      const g = group(grp);
-      for (const t of GL_TRANSITIONS.filter(x => x.group === grp))
-        tile(g, t.id, t.label, (ctx) => { if (!trans.gl.render(ctx, A, B, { kind: 'gl', name: t.id }, 0.45)) half(ctx); });
     }
   }
 
@@ -6698,14 +6761,15 @@ ${parts.join('\n\n')}
     const t = slides[trans.to]?.trans;
     const type = t ? t.type : null;
     document.querySelectorAll('#transList .ttile').forEach(b => b.classList.toggle('sel', t ? b.dataset.value === type : b.dataset.value === 'default'));
-    const ms = t ? t.ms : defaultTrans().ms;
+    const eff = type || $('transitionSel').value;
+    const ms = eff === AUTO_MULTI ? multiMs(autoMulti(trans.to)) : t ? t.ms : defaultTrans().ms;
     $('transDur').value = (ms / 1000).toFixed(1);
     $('transDurVal').textContent = (ms / 1000).toFixed(1) + ' s';
     $('transNow').textContent = t ? '' : `(default: ${transLabel($('transitionSel').value)})`;
     const isMatte = (type || $('transitionSel').value).startsWith('matte:');
     $('glowField').style.display = isMatte ? '' : 'none';
     $('transGlow').checked = !!t?.glow;
-    $('transDur').disabled = (type || $('transitionSel').value) === 'cut';
+    $('transDur').disabled = ['cut', AUTO_MULTI].includes(type || $('transitionSel').value);
   }
 
   function chooseTransition(value) {
@@ -6715,7 +6779,9 @@ ${parts.join('\n\n')}
     else if (value.startsWith('matte:')) {
       const m = mattes.find(x => 'matte:' + x.id === value);
       s.trans = { ...matteDef(m), glow: $('transGlow').checked ? 0.7 : 0 };
-    } else s.trans = { type: value, ms: value === 'cut' ? 0 : Math.round((+$('transDur').value || 0.7) * 1000) };
+    } else if (value === AUTO_MULTI) s.trans = { type: AUTO_MULTI, ms: multiMs(autoMulti(trans.to)) };
+    else if (multiMs(value)) s.trans = { type: value, ms: multiMs(value) };   // multi-screen: its own timing
+    else s.trans = { type: value, ms: value === 'cut' ? 0 : Math.round((+$('transDur').value || 0.7) * 1000) };
     updatePill(trans.to);
     syncTransUI();
     restartTransPreview();
