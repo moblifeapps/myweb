@@ -6,7 +6,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.11.30.1">
+<meta name="dp-page-version" content="2026.11.30.2">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="">
 <script>
@@ -1847,7 +1847,7 @@
             <b id="transTitle">Transition</b>
             <span class="muted" id="transNow"></span>
             <span class="spacer"></span>
-            <button id="transRandomAll" class="sm" title="Give every pair of slides a random matte transition"><svg class="ic"><use href="#i-spark"/></svg>Random mattes</button>
+            <button id="transRandomAll" class="sm" title="Give every pair of slides a random transition – a matte or a cinematic one"><svg class="ic"><use href="#i-spark"/></svg>Random for all</button>
             <button id="transDone" class="sm icon-only tc-x" title="Close (Esc)" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
           </div>
           <div class="tc-row">
@@ -2555,7 +2555,7 @@
   import { PptxVideo, parseSlideAnimations, clickTargets, webCodecsAvailable, loadMediabunny } from './pptxvideo/pptx-video.js';
   import { TtsClient, cleanForSpeech, slideNotes, slideText } from './pptxvideo/tts.js';
   import { parseScript, buildPrompt, ASSISTANTS } from './pptxvideo/dp-script.js';
-  import { TransitionGL, GL_TRANSITIONS, sampleFrames } from './pptxvideo/transitions.js';
+  import { TransitionGL, GL_TRANSITIONS, QUICK_GL, sampleFrames } from './pptxvideo/transitions.js';
 
   const $ = (id) => document.getElementById(id);
   const icon = (n, f = false) => `<svg class="ic${f ? ' f' : ''}"><use href="#i-${n}"/></svg>`;
@@ -2773,7 +2773,7 @@
       }
       notesAtLoad = slides.map(s => s.text);
       await mattesReady;
-      randomizeTransitions();                            // default: a random matte between every two slides
+      randomizeTransitions();                            // default: a random matte or cinematic transition between every two slides
       $('editor').style.display = 'block';
       $('videoPanel').style.display = 'block';
       await buildThumbnails();
@@ -6559,11 +6559,20 @@ ${parts.join('\n\n')}
     do { m = mattes[Math.floor(Math.random() * mattes.length)]; } while ('matte:' + m.id === avoid && mattes.length > 1 && ++tries < 10);
     return matteDef(m);
   }
-  /** Give every pair of slides a random matte transition (no two in a row the same). */
+  /** A random transition for the wizard: a matte one, or (about every third) one of the cinematic GL ones. */
+  function randomQuickTrans(avoid = null) {
+    if (QUICK_GL.length && (!mattes.length || Math.random() < 0.35)) {
+      let id, tries = 0;
+      do { id = QUICK_GL[Math.floor(Math.random() * QUICK_GL.length)]; } while (id === avoid && ++tries < 10);
+      return { type: id, ms: 900 };
+    }
+    return randomMatteTrans(avoid);
+  }
+  /** Give every pair of slides a random transition (no two in a row the same). */
   function randomizeTransitions() {
     let prev = null;
     for (let i = 1; i < slides.length; i++) {
-      const t = randomMatteTrans(prev);
+      const t = randomQuickTrans(prev);
       if (!t) return;
       slides[i].trans = t; prev = t.type;
       updatePill(i);
