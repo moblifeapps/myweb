@@ -6,9 +6,9 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.01.5">
+<meta name="dp-page-version" content="2026.12.01.7">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
-<meta name="dp-store-id" content="">
+<meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
   // Apply the saved theme before first paint (light / dark; nothing = follow the system)
   (function () { try { var t = localStorage.getItem('pptxTheme'); if (t !== 'auto') document.documentElement.dataset.theme = (t === 'light' ? 'light' : 'dark'); } catch (e) {} })();
@@ -488,6 +488,23 @@
   .tgroup { margin-top: 12px; }
   .tgroup h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  /* DeckPersona Pro */
+  svg.crown { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+  .pro-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; font-weight: 600;
+    border: 1px solid #f0c24b; background: linear-gradient(180deg, #fff8dc, #ffe9a6); color: #7a4d00; cursor: pointer; }
+  .pro-chip:hover { filter: brightness(1.04); box-shadow: 0 2px 8px rgba(217, 138, 0, .25); }
+  .pro-chip.on { background: linear-gradient(135deg, #3a86e8, #5b2bd6); color: #fff; border-color: transparent; cursor: default; }
+  .pro-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .pro-list li { display: flex; gap: 9px; align-items: flex-start; line-height: 1.4; }
+  .pro-list li svg.crown { width: 16px; height: 16px; margin-top: 1px; }
+  .pro-list li.used { font-weight: 600; }
+  .pro-buy { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f5b70a, #e07b00) !important; border-color: #d98a00 !important; color: #fff !important; }
+  .ttile.locked { position: relative; }
+  .ttile.locked::after { content: ''; position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255, 255, 255, .92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.3H4.9z' fill='%23f5b70a' stroke='%23b86e00' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='4.9' y='18.5' width='14.2' height='2.4' rx='.8' fill='%23e8a300'/%3E%3Ccircle cx='12' cy='14.6' r='1.6' fill='%23e5304f'/%3E%3C/svg%3E") center / 16px no-repeat;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+  .avr-pro { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 11px; font-weight: 600; color: #a06400; }
+  .avr-pro svg.crown { width: 14px; height: 14px; }
   .ttile { padding: 0; min-height: 0; border-radius: 8px; flex-direction: column; gap: 0; overflow: hidden; font-weight: 500;
     font-size: 12px; align-items: stretch; border: 2px solid transparent; background: var(--panel); box-shadow: 0 1px 2px var(--shadow); }
   .ttile canvas, .ttile .tt-ph { width: 100%; aspect-ratio: 16/9; display: block; background: #222; }
@@ -1757,6 +1774,8 @@
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-1.8 4L16 12H5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
     <symbol id="i-trash2" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+    <linearGradient id="lgCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f5b70a"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.3H4.9z" fill="url(#lgCrown)" stroke="#b86e00" stroke-width="1.1" stroke-linejoin="round"/><rect x="4.9" y="18.5" width="14.2" height="2.4" rx=".8" fill="#e8a300" stroke="#b86e00" stroke-width=".9"/><circle cx="12" cy="14.6" r="1.6" fill="#e5304f"/><circle cx="7.9" cy="15.4" r="1.05" fill="#2f7be8"/><circle cx="16.1" cy="15.4" r="1.05" fill="#19b37a"/><circle cx="3" cy="8.2" r="1.25" fill="#ffd24a"/><circle cx="12" cy="5" r="1.35" fill="#ffd24a"/><circle cx="21" cy="8.2" r="1.25" fill="#ffd24a"/></symbol>
   </defs>
 </svg>
 
@@ -1768,6 +1787,7 @@
     </div>
     <div class="topbar-center">Load a PowerPoint file, add narration, background videos and transitions, then press <strong>Create video</strong>. Everything runs in your browser – nothing is uploaded.</div>
     <div class="topbar-right">
+      <button class="pro-chip" id="proChip" title="DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg><span id="proChipText">Get Pro</span></button>
       <details class="openweb" id="openWeb" hidden>
         <summary class="sm" title="Open this page in your web browser – it stays connected to the app"><svg class="ic"><use href="#i-globe"/></svg>Open in browser</summary>
         <div class="openweb-menu">
@@ -2186,6 +2206,17 @@
     <div class="dlg-f"><span class="spacer"></span><button data-close>Keep this voice</button><button class="primary" id="noVoicePick"><svg class="ic"><use href="#i-sound"/></svg>Choose another voice…</button></div>
   </dialog>
 
+  <dialog id="proDlg" class="dlg">
+    <div class="dlg-h"><b class="ttl"><svg class="crown"><use href="#i-crown"/></svg><span id="proTitle">DeckPersona Pro</span></b><span class="spacer"></span><button class="sm icon-only" data-close title="Close">✕</button></div>
+    <div class="dlg-b">
+      <p id="proLead" style="margin:0 0 10px;line-height:1.5"></p>
+      <ul class="pro-list" id="proList"></ul>
+      <p class="muted" id="proNote" style="margin:10px 0 0;line-height:1.5"></p>
+    </div>
+    <div class="dlg-f"><button id="proFree" hidden>Make it with free features</button><button id="proMark" hidden title="Keeps the resolution and the transitions, with a small &quot;Made with DeckPersona&quot; mark in the top right corner">Keep it, with a small mark</button><span class="spacer"></span><button data-close id="proLater">Not now</button>
+      <button class="primary pro-buy" id="proBuy"><svg class="crown"><use href="#i-crown"/></svg><span id="proBuyText">Unlock Pro</span></button></div>
+  </dialog>
+
   <dialog id="resetDlg" class="dlg">
     <div class="dlg-h"><b>Start over?</b><span class="spacer"></span><button class="sm icon-only" data-close title="Close">✕</button></div>
     <div class="dlg-b"><p id="resetText" style="margin:0;line-height:1.5"></p></div>
@@ -2357,9 +2388,9 @@
     <div class="s3row s3simple" style="--n:2">
       <label class="field">Video size
         <select id="resSel">
-          <option value="1280">1280 px wide (720p)</option>
-          <option value="1920" selected>1920 px wide (1080p)</option>
-          <option value="2560">2560 px wide (1440p)</option>
+          <option value="1280" selected>1280 px wide (720p)</option>
+          <option value="1920" data-pro>1920 px wide (1080p)</option>
+          <option value="2560" data-pro>2560 px wide (1440p)</option>
         </select>
       </label>
       <label class="field">Format
@@ -2603,7 +2634,7 @@
   import { PptxVideo, parseSlideAnimations, clickTargets, webCodecsAvailable, loadMediabunny } from './pptxvideo/pptx-video.js';
   import { TtsClient, cleanForSpeech, slideNotes, slideText } from './pptxvideo/tts.js';
   import { parseScript, buildPrompt, ASSISTANTS, PIXABAY_CATEGORIES } from './pptxvideo/dp-script.js';
-  import { TransitionGL, GL_TRANSITIONS, QUICK_GL, sampleFrames, multiMs, autoMulti, AUTO_MULTI } from './pptxvideo/transitions.js';
+  import { TransitionGL, GL_TRANSITIONS, QUICK_GL, sampleFrames, multiMs, autoMulti, AUTO_MULTI, multiLocked, setMultiFreeOnly } from './pptxvideo/transitions.js';
 
   const $ = (id) => document.getElementById(id);
   const icon = (n, f = false) => `<svg class="ic${f ? ' f' : ''}"><use href="#i-${n}"/></svg>`;
@@ -4964,7 +4995,7 @@
   /** Looks to send with a render: only the avatars whose look was changed. */
   function avLooksPayload() {
     const out = {};
-    for (const [id, lk] of Object.entries(avDeck.looks || {})) if (!lookIsDefault(lk, id)) out[id] = lk;
+    for (const [id, lk] of Object.entries(avDeck.looks || {})) if (!lookIsDefault(lk, id)) out[id] = PRO.freeRun || PRO.mark ? { ...lk, hairColor: 'Default' } : lk;
     return out;
   }
 
@@ -5000,7 +5031,7 @@
               <span class="avr-col"><input type="color" data-color="${esc(c.param)}" value="${esc(lk.colors[c.param] || c.default || '#4a6fd8')}" title="Pick a colour">
               <span class="avr-cv">${lk.colors[c.param] ? esc(lk.colors[c.param].toUpperCase()) : 'Original'}</span>
               <button class="sm icon-only" data-reset="${esc(c.param)}" title="Back to the original colour"${lk.colors[c.param] ? '' : ' disabled'}><svg class="ic"><use href="#i-restart"/></svg></button></span></div>`).join('')}
-          <div class="avr-p"><span class="avr-pl"><span class="gi gi-amber"><svg class="ic"><use href="#i-hair"/></svg></span>Hair colour</span>
+          <div class="avr-p"><span class="avr-pl"><span class="gi gi-amber"><svg class="ic"><use href="#i-hair"/></svg></span>Hair colour${PRO.pro ? '' : '<span class="avr-pro" title="Part of DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg>Pro</span>'}</span>
             <select data-hair>${hairs.map(h => `<option value="${esc(h)}"${h === (lk.hairColor || 'Default') ? ' selected' : ''}>${esc(h === 'Default' ? 'Original' : h)}</option>`).join('')}</select></div>
           ${grooms.map(gr => `<div class="avr-p"><span class="avr-pl"><span class="gi gi-rose"><svg class="ic"><use href="#i-${/beard/i.test(gr) ? 'beard' : 'moustache'}"/></svg></span>${esc(GROOM_NAME[gr.toLowerCase()] || gr)}</span>
             <label class="avr-sw"><span class="switch"><input type="checkbox" data-groom="${esc(gr)}"${(lk.hideGrooms || []).includes(gr) ? '' : ' checked'}><span></span></span><em>${(lk.hideGrooms || []).includes(gr) ? 'Off' : 'On'}</em></label></div>`).join('')}
@@ -5012,7 +5043,8 @@
     const inst = AV.installing.get(a.id);
     if (inst !== undefined) b.innerHTML = `<div class="avp-prog"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
     else if (!a.installedHere) {
-      b.innerHTML = `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`;
+      b.innerHTML = PRO.pro || a.builtIn ? `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`
+        : `<button class="sm pro-buy" title="This avatar is part of DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg>Pro · Download</button>`;
       b.firstChild.addEventListener('click', () => { avInstall(a); avDlgBuild(); });
     } else {
       const lkDefault = lookIsDefault(lk, a.id), have = lkDefault || AV.lookPics.has(lookKey(a.id));
@@ -5187,6 +5219,7 @@
     if ($('qAvGrid')) avBuildQuickGrid();
   }
   function avInstall(a) {
+    if (!PRO.pro && !a.builtIn) { proOpen(); return; }
     if (AV.installing.has(a.id)) return;
     AV.installing.set(a.id, 0);
     avBuildGrid();
@@ -5565,7 +5598,8 @@
   });
   APP.on('avatarDone', (d) => R.avatar?.done(d));
   APP.on('avatarFailed', (f) => {
-    if (f.job === 'install') { AV.installing.delete(f.id); avBuildGrid(); setStatus('Avatar download failed: ' + f.message, true); }
+    if (f.pro) proOpen();
+    if (f.job === 'install') { AV.installing.delete(f.id); avBuildGrid(); if (!f.pro) setStatus('Avatar download failed: ' + f.message, true); }
     else R.avatar?.fail(f);
   });
 
@@ -5620,7 +5654,7 @@
       if (!s?.av?.on || g.at == null || !s.buffer) continue;
       await avSendNarration(g.i);
       if (!s.wavName) throw new Error(`The narration of slide ${g.i + 1} could not be given to the app.`);
-      items.push({ wav: s.wavName, at: g.at / 1000, avatar: avEffective(g.i), placement: s.av.place, heightPercent: s.av.size,
+      items.push({ wav: s.wavName, at: g.at / 1000, avatar: proAvatar(avEffective(g.i)), placement: s.av.place, heightPercent: s.av.size,
         cues: avCues(g.i, { first: g.i === narrated[0], last: g.i === narrated[narrated.length - 1] }) });
     }
     if (!items.length) return null;
@@ -6766,6 +6800,118 @@ ${parts.join('\n\n')}
     const rank = (g) => { const i = TRANS_GROUP_ORDER.indexOf(g); return i < 0 ? TRANS_GROUP_ORDER.length : i; };
     return all.sort((a, b) => rank(a) - rank(b));
   };
+  // ── DeckPersona Pro (one-time Microsoft Store add-on, checked by the app when it starts) ──
+  // Free: every normal transition plus a few 2- and 3-screen ones, the two built-in avatars, narration, AI text,
+  // 720p, MP4 and WebM. Pro: 1080p/1440p, every multi-screen transition, the downloadable avatars, hair colours.
+  // The page gets the license from the app after it loads ("licenseInfo"), never from the address.
+  // Everything can be tried; the check is at export: unlock Pro, or make this video with the free features.
+  const PRO = { pro: false, price: '', freeRun: false, mark: false, gate: null };
+  const PRO_STORE_URL = 'https://apps.microsoft.com/detail/9PPLVPMNV1RW';
+  const PRO_FEATURES = {
+    res: 'Full HD 1080p and 1440p videos',
+    trans: 'Every multi-screen transition – 2 to 10 screens',
+    avatar: 'All the AI avatars to download, not just the two built-in ones',
+    hair: 'Avatar hair colours',
+  };
+  const avIsBuiltIn = (id) => !!AV.list.find(a => a.id === id)?.builtIn;
+  /** The video width: free exports are 720p. */
+  const proWidth = () => PRO.freeRun ? Math.min(1280, +$('resSel').value) : +$('resSel').value;
+  /** In a free export, a Pro avatar is replaced by a built-in one of the same gender. */
+  function proAvatar(id) {
+    if (!(PRO.freeRun || PRO.mark) || !id || avIsBuiltIn(id)) return id;
+    const g = avGenderOf(id), b = AV.list.filter(a => a.builtIn);
+    return (b.find(a => avGenderOf(a.id) === g) || b[0])?.id || id;
+  }
+  /** The Pro features the current video uses. */
+  function proUsed() {
+    const used = [];
+    if (+$('resSel').value > 1280) used.push('res');
+    const def = $('transitionSel').value;
+    if (slides.some((s, i) => i > 0 && (s.trans ? multiLocked(s.trans.type) : multiLocked(def)))) used.push('trans');
+    if (avWanted()) {
+      const ids = [...new Set(slides.map((s, i) => s.av?.on && s.narrOn && s.buffer ? avEffective(i) : null).filter(Boolean))];
+      if (ids.some(id => !avIsBuiltIn(id))) used.push('avatar');
+      if (ids.some(id => { const h = avDeck.looks?.[id]?.hairColor; return h && h !== 'Default'; })) used.push('hair');
+    }
+    return used;
+  }
+  function proApplyUI() {
+    const on = PRO.pro;
+    setMultiFreeOnly(!on);
+    $('proChip')?.classList.toggle('on', on);
+    if ($('proChipText')) $('proChipText').textContent = on ? 'Pro' : 'Get Pro';
+    if ($('proChip')) $('proChip').title = on ? 'DeckPersona Pro is unlocked – thank you!' : 'DeckPersona Pro: Full HD, every multi-screen transition, all the avatars';
+    for (const o of $('resSel').options) if (o.hasAttribute('data-pro')) {
+      o.dataset.base ??= o.textContent; o.textContent = o.dataset.base + (on ? '' : '  · Pro 👑');
+    }
+    const sel = $('transitionSel');
+    for (const o of sel.options) if (multiLocked(o.value)) { o.dataset.base ??= o.textContent; o.textContent = o.dataset.base + (on ? '' : '  👑'); }
+    if ($('autoMultiOpt')) $('autoMultiOpt').textContent = on ? 'Auto multi-screen (4 · 3 · 5 screens in turn)' : 'Auto multi-screen (3 · 2 screens in turn)';
+    document.querySelectorAll('#transList .ttile').forEach(b => b.classList.toggle('locked', !on && multiLocked(b.dataset.value)));
+    for (let i = 1; i < slides.length; i++) updatePill(i);
+    if ($('avDlg')?.open) avDlgBuild();
+  }
+  /** The Pro window. With `used` (the features this video needs) it is the export check and resolves 'go', 'free' or null. */
+  function proOpen(used = null) {
+    const d = $('proDlg');
+    if (d.open) return Promise.resolve(null);
+    const gate = !!used;
+    $('proTitle').textContent = PRO.pro ? 'DeckPersona Pro is unlocked' : gate ? 'This video uses Pro features' : 'DeckPersona Pro';
+    $('proLead').innerHTML = PRO.pro ? 'Thank you! Everything in DeckPersona is yours:'
+      : gate ? 'Unlock DeckPersona Pro to make it as it is. Or make it now: <b>with a small mark</b> – the same resolution and transitions, with “Made with DeckPersona” in the top right corner – or <b>with the free features</b> and no mark (720p, the free transitions). Either way the built-in avatars are used, with their original hair.'
+      : `One purchase – <b>${esc(PRO.price || '$19.99')}</b>, yours for good on your Windows PCs. It unlocks:`;
+    $('proList').innerHTML = Object.entries(PRO_FEATURES).map(([k, t]) =>
+      `<li class="${used?.includes(k) ? 'used' : ''}"><svg class="crown"><use href="#i-crown"/></svg><span>${esc(t)}${used?.includes(k) ? ' – <em>used in this video</em>' : ''}</span></li>`).join('');
+    $('proNote').textContent = PRO.pro ? '' : 'Free, always: every other transition, the two built-in avatars, narration, AI text, 720p videos, MP4 and WebM.';
+    const can = APP.connected;
+    $('proBuy').hidden = PRO.pro;
+    $('proBuy').disabled = false;
+    $('proBuyText').textContent = can ? `Unlock Pro${PRO.price ? ' – ' + PRO.price : ''}` : 'Get the DeckPersona app';
+    $('proFree').hidden = !gate || PRO.pro;
+    $('proMark').hidden = !gate || PRO.pro || !used.some(k => k === 'res' || k === 'trans');
+    $('proLater').textContent = PRO.pro ? 'Close' : gate ? 'Cancel' : 'Not now';
+    return new Promise((resolve) => {
+      PRO.gate = (v) => { PRO.gate = null; resolve(v); if (d.open) d.close(); };
+      d.addEventListener('close', () => PRO.gate?.(null), { once: true });
+      d.showModal();
+    });
+  }
+  /** Before an export: 'go' (Pro, or nothing from Pro used), 'free' (this video with free features) or null (cancelled). */
+  async function proGate() {
+    if (PRO.pro) return 'go';
+    const used = proUsed();
+    return used.length ? proOpen(used) : 'go';
+  }
+  $('proChip').addEventListener('click', () => proOpen());
+  $('proFree').addEventListener('click', () => PRO.gate?.('free'));
+  $('proMark').addEventListener('click', () => PRO.gate?.('mark'));
+  $('proBuy').addEventListener('click', () => {
+    if (!APP.connected) { window.open(PRO_STORE_URL, '_blank', 'noopener'); return; }
+    $('proBuy').disabled = true;
+    $('proBuyText').textContent = 'Opening the Microsoft Store…';
+    APP.send('licenseBuy');
+  });
+  APP.on('licenseInfo', (i) => {
+    PRO.pro = !!i.pro; PRO.price = i.price || PRO.price;
+    proApplyUI();
+  });
+  APP.on('licenseBuyResult', (r) => {
+    if (r.status === 'succeeded' || r.status === 'already') {
+      PRO.pro = true;
+      proApplyUI();
+      if (+$('resSel').value === 1280) $('resSel').value = '1920';
+      setStatus('DeckPersona Pro is unlocked – thank you!');
+      PRO.gate ? PRO.gate('go') : $('proDlg').close();
+      return;
+    }
+    $('proBuy').disabled = false;
+    $('proBuyText').textContent = `Unlock Pro${PRO.price ? ' – ' + PRO.price : ''}`;
+    $('proNote').textContent = r.status === 'cancelled' ? 'No purchase was made.' : r.status === 'network'
+      ? 'The Microsoft Store could not be reached – check the internet connection and try again.'
+      : 'The Microsoft Store could not complete the purchase. Try again, or buy DeckPersona Pro from the app\'s page in the Store.';
+  });
+  APP.on('_status', (st) => { if (st.state === 'connected') APP.send('licenseInfo'); });
+
   async function loadMattes() {
     try { mattes = (await (await fetch(MATTE_DIR + 'mattes.json', { cache: 'no-cache' })).json()).mattes || []; } catch { mattes = []; }
     const sel = $('transitionSel');
@@ -6774,11 +6920,12 @@ ${parts.join('\n\n')}
       items.forEach(([v, t]) => g.append(new Option(t, v)));
       sel.append(g);
     };
-    sel.append(new Option('Auto multi-screen (4 · 3 · 5 screens in turn)', AUTO_MULTI));
+    sel.append(Object.assign(new Option('Auto multi-screen (4 · 3 · 5 screens in turn)', AUTO_MULTI), { id: 'autoMultiOpt' }));
     sel.append(new Option('Cut (no transition)', 'cut'));
     for (const grp of transGroups()) add(grp, GL_TRANSITIONS.filter(t => t.group === grp).map(t => [t.id, t.label]));
     if (mattes.length) add('Mattes', mattes.map(m => ['matte:' + m.id, 'Matte ' + m.id.slice(5)]));
     sel.value = AUTO_MULTI;                              // default: the multi-screen transitions, 4, 3, 5 … screens in turn
+    proApplyUI();
   }
   const mattesReady = loadMattes();
 
@@ -6876,6 +7023,7 @@ ${parts.join('\n\n')}
       b.append(c, Object.assign(document.createElement('span'), { textContent: label }));
       grid.appendChild(b);
       b.addEventListener('click', () => chooseTransition(value));
+      b.classList.toggle('locked', !PRO.pro && multiLocked(value));
       try { draw(c.getContext('2d')); } catch (e) { console.warn(e); }
       return b;
     };
@@ -7533,18 +7681,19 @@ ${parts.join('\n\n')}
   function readSettings(bgFiles = null) {
     const anyNarr = slides.some(s => s.narrOn && s.buffer);
     return {
-      width: +$('resSel').value,
+      width: proWidth(),
+      watermark: PRO.mark,
       fps: +$('fpsSel').value,
       holdMs: Math.max(0, +$('holdSec').value || 0) * 1000,
       clickGapMs: Math.max(0, +$('clickGapSec').value || 0) * 1000,
       animate: $('animChk').checked,
       clickTimes: $('animChk').checked && $('clickNarrChk').checked ? slides.map((_, i) => narrationClickTimes(i)) : null,
       readability: { mode: $('readMode').value, strength: (+$('readStrength').value || 0) / 100 },
-      transition: { choice: $('transitionSel').value, ms: Math.max(0, +$('transMs').value || 0) },
+      transition: { choice: PRO.freeRun && multiLocked($('transitionSel').value) ? AUTO_MULTI : $('transitionSel').value, ms: Math.max(0, +$('transMs').value || 0) },
       bgLoop: $('bgLoop').checked,
       slides: slides.map(s => ({
         bg: s.bg ? { source: bgFiles?.get(s.bg) || s.bg.source, mode: s.mode, scale: s.inset / 100, opacity: s.blend / 100 } : null,
-        trans: s.trans || null,
+        trans: PRO.freeRun && s.trans && multiLocked(s.trans.type) ? { type: AUTO_MULTI, ms: 0 } : s.trans || null,
       })),
       narration: anyNarr ? {
         clips: slides.map(s => (s.narrOn && s.buffer) ? s.buffer : null),
@@ -7647,7 +7796,15 @@ ${parts.join('\n\n')}
 
   $('exportBtn').addEventListener('click', () => runExport());
   /** Make the video with the current settings. onFraction(0…1) reports progress. Returns true when a video was made. */
+  /** Export, after the Pro check: with Pro features and no Pro, the person unlocks Pro or makes this video with free features. */
   async function runExport(onFraction = null) {
+    if (!renderer) return false;
+    const how = await proGate();
+    if (!how) return false;
+    PRO.freeRun = how === 'free'; PRO.mark = how === 'mark';
+    try { return await runExportNow(onFraction); } finally { PRO.freeRun = PRO.mark = false; }
+  }
+  async function runExportNow(onFraction = null) {
     if (!renderer) return false;
     let made = false;
     job = new AbortController();
@@ -7671,7 +7828,7 @@ ${parts.join('\n\n')}
       let bgFiles = null;
       if (slides.some(s => s.bg?.px)) {
         rProg(null, 'Choosing the background video sizes…');
-        bgFiles = await exportSources(+$('resSel').value);
+        bgFiles = await exportSources(proWidth());
       }
       pv = new PptxVideo(renderer, readSettings(bgFiles));
       capturePlan(pv);

@@ -880,6 +880,38 @@ export class PptxVideo {
       }
       if (!done) renderTransitionFrame(out, this.cA, this.cB, seg.t.kind ? { type: 'fade' } : seg.t, p);
     }
+    if (this.s.watermark) out.drawImage(this._mark(), 0, 0);
+  }
+
+  /** The free version's small mark (top right), drawn once: the logo, "Made with DeckPersona", "Free on the Microsoft Store". */
+  _mark() {
+    if (this._wm) return this._wm;
+    const k = this.H / 1080, c = makeCanvas(this.W, this.H), g = c.getContext('2d');
+    const f1 = Math.round(22 * k), f2 = Math.round(15 * k), pad = Math.round(10 * k), logo = Math.round(40 * k), gap = Math.round(10 * k);
+    const font = '"Segoe UI", system-ui, sans-serif';
+    g.font = `600 ${f1}px ${font}`; const w1 = g.measureText('Made with DeckPersona').width;
+    g.font = `400 ${f2}px ${font}`; const w2 = g.measureText('Free on the Microsoft Store').width;
+    const bw = pad * 2 + logo + gap + Math.max(w1, w2), bh = pad * 2 + logo;
+    const x = this.W - bw - Math.round(24 * k), y = Math.round(24 * k), r = bh / 2.4;
+    g.globalAlpha = 0.82;
+    g.fillStyle = 'rgba(12, 16, 32, 0.55)';
+    g.beginPath(); g.roundRect(x, y, bw, bh, r); g.fill();
+    // logo: the app's blue-purple square with the screen and play mark
+    const lx = x + pad, ly = y + pad, s = logo / 40;
+    const lg = g.createLinearGradient(lx, ly, lx + logo, ly + logo);
+    lg.addColorStop(0, '#3a86e8'); lg.addColorStop(0.55, '#0f55b5'); lg.addColorStop(1, '#5b2bd6');
+    g.fillStyle = lg; g.beginPath(); g.roundRect(lx, ly, logo, logo, 9 * s); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 2.2 * s; g.lineCap = 'round';
+    g.beginPath(); g.roundRect(lx + 7 * s, ly + 9 * s, 26 * s, 18 * s, 2.5 * s); g.stroke();
+    g.beginPath(); g.moveTo(lx + 14 * s, ly + 31.5 * s); g.lineTo(lx + 26 * s, ly + 31.5 * s); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(lx + 17.5 * s, ly + 13.5 * s); g.lineTo(lx + 17.5 * s, ly + 22.5 * s); g.lineTo(lx + 24.5 * s, ly + 18 * s); g.fill();
+    // text
+    const tx = lx + logo + gap;
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    g.font = `600 ${f1}px ${font}`; g.fillText('Made with DeckPersona', tx, y + pad + f1 * 0.95);
+    g.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    g.font = `400 ${f2}px ${font}`; g.fillText('Free on the Microsoft Store', tx, y + pad + logo - f2 * 0.15);
+    return (this._wm = c);
   }
 
   // ── backgrounds for real-time playback (<video> elements, one per distinct source)

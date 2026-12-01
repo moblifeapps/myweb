@@ -86,12 +86,20 @@ export function multiScreens(id) { return MULTI.get(id)?.n || 0; }
 /** "Auto multi-screen": the screen counts used in turn between slides (counts without transitions are skipped). */
 export const AUTO_MULTI = 'auto-ms';
 const AUTO_PATTERN = [4, 3, 5];
+/** Multi-screen transitions in the free version (the others need DeckPersona Pro). */
+export const MS_FREE = ['ms2_01', 'ms2_02', 'ms3_01', 'ms3_02'];
+let msFreeOnly = false;
+/** Free version: auto mode uses only the free multi-screen transitions. */
+export function setMultiFreeOnly(on) { msFreeOnly = !!on; }
+/** True for a multi-screen transition that needs Pro. */
+export function multiLocked(id) { return MULTI.has(id) && !MS_FREE.includes(id); }
 /** The multi-screen transition auto mode uses into slide `to` (1 = between the first two slides). */
 export function autoMulti(to) {
-  const counts = AUTO_PATTERN.filter(n => MULTI_SCREEN.items.some(t => t.n === n));
+  const pool = MULTI_SCREEN.items.filter(t => !msFreeOnly || MS_FREE.includes(t.id));
+  const counts = (msFreeOnly ? [3, 2] : AUTO_PATTERN).filter(n => pool.some(t => t.n === n));
   if (!counts.length) return null;
   const k = Math.max(0, to - 1), n = counts[k % counts.length];
-  const ids = MULTI_SCREEN.items.filter(t => t.n === n).map(t => t.id);
+  const ids = pool.filter(t => t.n === n).map(t => t.id);
   return ids[Math.floor(k / counts.length) % ids.length];   // a different one of that count each time round
 }
 /** Natural length (ms) of a multi-screen transition. */
