@@ -6,7 +6,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.11.30.5">
+<meta name="dp-page-version" content="2026.12.01.4">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="">
 <script>
@@ -256,7 +256,8 @@
 
   /* the narration text: the thing the user reads and edits, so it stands out */
   :root { --narr-bg: color-mix(in srgb, var(--accent) 7%, var(--input-bg, var(--panel))); }
-  .nedit textarea { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important; }
+  .nedit textarea { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+    background: transparent !important; }             /* the sentence highlight is drawn in the layer behind it */
   /* the slide list reads top to bottom like the video: slide → transition → slide, joined by arrows in the theme colour */
   #thumbs { padding-left: 10px !important; padding-top: 10px !important; }
   .thumb .tnum { left: -5px !important; top: -5px !important; z-index: 2; min-width: 24px; height: 24px; padding: 0 6px !important; display: grid; place-items: center;
@@ -914,7 +915,22 @@
   .navitem.on { background: var(--nav-active-bg); color: var(--text); }
   .navitem.on::before { display: none; }
   .nav-toggle { padding-top: 10px; padding-bottom: 10px; margin-bottom: 6px; }
-  .nav-icon { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .nav-icon { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+  /* counters and the "working" spinner on the sidebar icons */
+  /* the counter sits at the right end of the row; with the sidebar folded it moves onto the icon's corner */
+  .navitem .nav-badge { margin-left: auto; min-width: 20px; height: 19px; padding: 0 6px; border-radius: 10px; flex-shrink: 0;
+    background: #4f46e5; color: #fff; font: 700 11px/19px "Segoe UI", system-ui, sans-serif; text-align: center;
+    pointer-events: none; font-variant-numeric: tabular-nums; }
+  .app.compact .navitem .nav-badge { opacity: 1; position: absolute; top: 0; left: 23px; min-width: 16px; height: 16px; padding: 0 4px;
+    font-size: 10px; line-height: 16px; box-shadow: 0 0 0 2px var(--panel, var(--bg)); }
+  .navitem .nav-badge[hidden] { display: none; }
+  .nav-spin { position: absolute; top: -8px; right: -11px; width: 17px; height: 17px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 2px var(--panel, var(--bg)); pointer-events: none; display: grid; place-items: center; }
+  .nav-spin::after { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+    animation: navspin .8s linear infinite; }
+  .nav-spin[hidden] { display: none; }
+  @keyframes navspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .nav-spin::after { animation-duration: 2.4s; } }
   .nav-icon svg { width: 19px; height: 19px; display: block; }
   .nav-label { transition: opacity .12s; }
   .sidebar-footer { margin-top: auto; padding: 16px 12px 4px; text-align: center; }
@@ -1665,6 +1681,30 @@
   .idea-warn:empty { display: none; }
   .idea-check { font-size: 12.5px; color: var(--muted); }
   @media (max-width: 900px) { .idea-grid { grid-template-columns: 1fr; } }
+
+  /* ── narration pop-up layout: switch left, title centred, grey lines between the parts, slide navigation at the bottom */
+  #narrDlg .dlg-h { position: relative; }
+  #narrDlg .dlg-h > .nd-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  #narrCard > .card-h { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 0; margin: 0; }
+  #narrEditor .nhead { align-items: center; }
+  #narrEditor .nhead .nstat { flex: 1 1 auto; }
+  #narrEditor .nhead .nh-btn { margin-left: auto; }
+  #narrEditor .nhead button { flex: none; }
+  #narrCard > .toolbar { align-items: center; }
+  #narrTotal { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* slide controls under the slide: previous / next in the same blue as the narration pop-up */
+  .ctrlcard #prevBtn, .ctrlcard #nextBtn { border: 0 !important; color: #fff;
+    background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 55%), linear-gradient(180deg, var(--wui-acc1), var(--wui-acc2)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 8px rgba(0, 95, 184, .45); }
+  .ctrlcard #prevBtn .ic, .ctrlcard #nextBtn .ic { stroke: #fff; color: #fff; }
+  .ctrlcard #prevBtn:hover:not(:disabled), .ctrlcard #nextBtn:hover:not(:disabled) { filter: brightness(1.12); }
+  .ctrlcard #prevBtn:disabled, .ctrlcard #nextBtn:disabled { opacity: .45; box-shadow: none; }
+  /* Edit in PowerPoint: PowerPoint's own orange-red */
+  .ctrlcard #pptEditBtn { border: 0 !important; color: #fff !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), linear-gradient(180deg, #e0643d, #c43e1c) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(196, 62, 28, .4); }
+  .ctrlcard #pptEditBtn .ic { stroke: #fff; color: #fff; }
+  .ctrlcard #pptEditBtn:hover:not(:disabled) { filter: brightness(1.1); }
 </style>
 </head>
 <body>
@@ -1861,6 +1901,7 @@
       <!-- under the slide: the slide controls, then the narration of this slide (under the AI avatar card) -->
       <div class="stagebar">
         <div class="toolbar ctrlcard">
+          <button id="pptEditBtn" class="sm" hidden title="Open the slides in PowerPoint to change text, pictures and layout – every save there updates the slides here, keeping your narration, backgrounds, avatar and transitions"><svg class="ic"><use href="#i-ppt"/></svg><span class="pe-t">Edit in PowerPoint</span></button>
           <button id="prevBtn" class="icon-only" title="Previous slide"><svg class="ic"><use href="#i-left"/></svg></button>
           <span id="slideLabel">–</span>
           <button id="nextBtn" class="icon-only" title="Next slide"><svg class="ic"><use href="#i-right"/></svg></button>
@@ -1869,7 +1910,6 @@
           <span class="tb-sep"></span>
           <button id="pngBtn" class="sm icon-only" title="Save this frame as PNG"><svg class="ic"><use href="#i-image"/></svg></button>
           <button id="pdfBtn" class="sm icon-only" title="Save all slides as PDF"><svg class="ic"><use href="#i-file"/></svg></button>
-          <button id="pptEditBtn" class="sm" hidden title="Open the slides in PowerPoint to change text, pictures and layout – every save there updates the slides here, keeping your narration, backgrounds, avatar and transitions"><svg class="ic"><use href="#i-ppt"/></svg><span class="pe-t">Edit in PowerPoint</span></button>
         </div>
         <button class="narrrow" id="narrRow" title="Open the narration of this slide"><span class="sec-check" data-sec="narr"></span>
           <span class="tic sm"><svg class="ic"><use href="#i-mic"/></svg></span>
@@ -1947,11 +1987,8 @@
   <!-- ═══ pop-up dialogs ═══ -->
   <dialog id="narrDlg" class="dlg xwide">
     <div class="dlg-h">
-      <b class="ttl"><span class="gi gi-green"><svg class="ic"><use href="#i-mic"/></svg></span>Narration</b>
       <label class="nd-on" title="Narration for this slide"><span class="switch"><input type="checkbox" id="narrOn"><span></span></span><span id="narrOnLbl">On for this slide</span></label>
-      <span class="nd-nav"><button class="nd-arrow" id="ndPrev" title="Previous slide"><svg class="ic"><use href="#i-left"/></svg></button>
-        <span id="ndSlide">Slide 1 / 1</span>
-        <button class="nd-arrow" id="ndNext" title="Next slide"><svg class="ic"><use href="#i-right"/></svg></button></span>
+      <b class="ttl nd-title"><span class="gi gi-green"><svg class="ic"><use href="#i-mic"/></svg></span>Narration</b>
       <span class="spacer"></span>
       <button class="sm icon-only" data-close title="Close">✕</button></div>
     <div class="dlg-b">
@@ -1960,13 +1997,14 @@
             <button id="voiceBtn" class="sm voicechip" title="Choose engine, language, voice and speed"><svg class="ic"><use href="#i-sound"/></svg><span id="voiceSummary">Voice</span><span class="caret">▾</span></button>
             <span class="muted" id="narrHint"></span>
             <span class="spacer"></span>
-            <button id="aiBtn" class="sm" title="Let Claude, ChatGPT, Gemini or DeepSeek write the narration of every slide"><svg class="ic"><use href="#i-spark"/></svg>AI text…</button>
             <button id="narrApplyAll" class="sm" title="Use this narration on/off setting and voice on every slide"><svg class="ic"><use href="#i-copy"/></svg>Apply to all</button>
           </div>
           <div class="card-body" id="narrBody">
 
             <div id="narrEditor">
-              <div class="nhead"><span class="ttl ntitle"><span class="tic xs"><svg class="ic"><use href="#i-text"/></svg></span><b id="narrTitle">Slide 1</b></span><span class="nstat"></span></div>
+              <div class="nhead"><span class="ttl ntitle"><span class="tic xs"><svg class="ic"><use href="#i-text"/></svg></span><b id="narrTitle">Slide 1</b></span><span class="nstat"></span>
+                <button id="aiBtn" class="sm nh-btn" title="Let Claude, ChatGPT, Gemini or DeepSeek write the narration of every slide"><svg class="ic"><use href="#i-spark"/></svg>AI text…</button>
+                <button class="sm fromslide" title="Use the text written on the slide (read top to bottom, left to right)"><svg class="ic"><use href="#i-file"/></svg>From slide text</button></div>
               <div class="nedit"><div class="nhl"></div><textarea rows="2" placeholder="Type what should be said on this slide (or leave empty)."></textarea></div>
               <div class="ntip" id="avTagTip" hidden>AI avatar: <code>[smile]</code> <code>[serious]</code> <code>[surprised]</code> anywhere in the text change the presenter's face at that moment – they are not spoken.</div>
               <div class="nbtns">
@@ -1976,7 +2014,6 @@
                 <button class="sm stop icon-only" title="Stop"><svg class="ic f"><use href="#i-stop"/></svg></button>
                 <span class="ntime"></span>
                 <span style="flex:1"></span>
-                <button class="sm fromslide" title="Use the text written on the slide (read top to bottom, left to right)"><svg class="ic"><use href="#i-file"/></svg>From slide text</button>
                 <button class="sm clear" title="Remove this slide's audio"><svg class="ic"><use href="#i-trash"/></svg>Remove</button>
               </div>
             </div>
@@ -1986,8 +2023,11 @@
           <div class="toolbar" style="margin-top:10px; border-top:1px solid var(--border); padding-top:12px">
             <button id="genAllBtn" title="Turns narration on for every slide and voices the whole presentation with this voice – only slides without up-to-date audio are generated; your own recordings are kept"><svg class="ic"><use href="#i-spark"/></svg>Generate all slides</button>
             <button id="genStopBtn" disabled><svg class="ic f"><use href="#i-stop"/></svg>Stop</button>
-            <span class="spacer"></span>
             <span id="narrTotal" class="muted"></span>
+            <span class="spacer"></span>
+            <span class="nd-nav"><button class="nd-arrow" id="ndPrev" title="Previous slide"><svg class="ic"><use href="#i-left"/></svg></button>
+              <span id="ndSlide">Slide 1 / 1</span>
+              <button class="nd-arrow" id="ndNext" title="Next slide"><svg class="ic"><use href="#i-right"/></svg></button></span>
           </div>
 
         </div>
@@ -2004,6 +2044,7 @@
                 <select id="ttsEngine">
                   <option value="piper">Piper – 30+ languages incl. Greek</option>
                   <option value="kokoro">Kokoro – English, most natural</option>
+                  <option value="windows">Windows voices – offline, the languages installed in Windows (DeckPersona app)</option>
                 </select>
               </label>
 
@@ -2136,6 +2177,12 @@
     <div class="dlg-h"><b class="ttl"><span class="gi gi-violet"><svg class="ic"><use href="#i-user"/></svg></span>Choose your presenter</b><small class="h2sub">Pick an avatar and its look – one presenter reads the whole video</small><span class="spacer"></span><button class="sm icon-only" data-close title="Close">✕</button></div>
     <div class="dlg-b"><div class="avlist" id="avList"></div></div>
     <div class="dlg-f"><span class="muted" id="avDlgNote" style="font-size:12.5px;max-width:70%"></span><span class="spacer"></span><button class="primary" data-close><svg class="ic"><use href="#i-okmark"/></svg>Done</button></div>
+  </dialog>
+
+  <dialog id="noVoiceDlg" class="dlg">
+    <div class="dlg-h"><b id="noVoiceTitle">No matching voice</b><span class="spacer"></span><button class="sm icon-only" data-close title="Close">✕</button></div>
+    <div class="dlg-b"><p id="noVoiceText" style="margin:0;line-height:1.5"></p></div>
+    <div class="dlg-f"><span class="spacer"></span><button data-close>Keep this voice</button><button class="primary" id="noVoicePick"><svg class="ic"><use href="#i-sound"/></svg>Choose another voice…</button></div>
   </dialog>
 
   <dialog id="resetDlg" class="dlg">
@@ -2649,9 +2696,9 @@
     byGender: {},                                             // the presenter picked for male / female narration
     looks: {} };                                              // per avatar: clothing colours, hair colour, hidden grooms
   const newSlideState = (text = '') => ({
-    narrOn: false, voice: null,                               // voice: { engine, lang, piperKey, speaker, kokoroVoice, kokoroQ, speed }
+    narrOn: false, voice: null,                               // voice: { engine: piper|kokoro|windows, lang, piperKey, speaker, kokoroVoice, kokoroQ, winVoice, speed }
     text, buffer: null, kind: null, label: '', spokenText: '', voiceSig: '', marks: null,
-    bg: null, mode: 'transparent', inset: 80, blend: 85,      // bg: { title, source (URL string | File), poster?, upload?, size? }
+    bg: null, mode: 'blend', inset: 80, blend: 85,      // bg: { title, source (URL string | File), poster?, upload?, size? }
     av: { ...avDefaults },                                    // AI avatar (desktop app): { on, id, place: left|center|right, size: % of height }
     wavName: '', wavFor: null,                                // the narration as sent to the app (cache/narration/<hash>.wav) and the buffer it was made from
   });
@@ -3492,6 +3539,7 @@
 
   function setSlideBg(bg) {
     if (!slides[current]) return;
+    if (bg && !slides[current].bg) slides[current].mode = 'blend';   // a first video: blended in by default
     slides[current].bg = bg;
     if (bg) noteUsedVideo(bg);
     loadBgUI();
@@ -3617,7 +3665,25 @@
     sel.innerHTML = '';
     $('langField').style.display = engine === 'piper' ? '' : 'none';
     $('kokoroQField').style.display = engine === 'kokoro' ? '' : 'none';
-    if (engine === 'kokoro') {
+    if (engine === 'windows') {
+      const list = await winVoices();
+      const name = (code) => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code.split('-')[0]); } catch { return code; } };
+      const pref = (slides[current]?.voice?.lang || navigator.language || 'en-US').replace('_', '-').toLowerCase();
+      [...list].sort((a, b) => (b.lang.toLowerCase() === pref) - (a.lang.toLowerCase() === pref)
+          || (b.lang.slice(0, 2).toLowerCase() === pref.slice(0, 2)) - (a.lang.slice(0, 2).toLowerCase() === pref.slice(0, 2))
+          || name(a.lang).localeCompare(name(b.lang)) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+        .forEach(v => {
+          const o = new Option(`${v.name} · ${v.gender} · ${name(v.lang)} (${v.lang})`, v.id);
+          Object.assign(o.dataset, { name: `${v.name.split(' - ')[0]} · ${name(v.lang)}`, g: v.gender, flag: v.lang.replace('-', '_'), lang: v.lang });
+          sel.append(o);
+        });
+      if (!list.length) {
+        const o = new Option(APP.isDesktop ? 'No Windows voices found – add a language with speech in Windows Settings' : 'Windows voices need the DeckPersona app on this PC', '');
+        o.dataset.name = o.textContent; sel.append(o);
+      }
+      setTtsStatus(!APP.isDesktop ? 'Windows voices come from the DeckPersona app for Windows – start it, or choose Piper or Kokoro.'
+        : list.length ? 'More languages: Windows Settings → Time & language → Language & region → add a language with "Speech".' : '');
+    } else if (engine === 'kokoro') {
       const voices = tts.kokoroVoices || KOKORO_VOICES.map(key => ({ key, name: key.slice(3).replace(/^./, c => c.toUpperCase()),
         language: key[0] === 'a' ? 'en-us' : 'en-gb', gender: key[1] === 'f' ? 'Female' : 'Male' }));
       for (const v of voices) {
@@ -3668,6 +3734,8 @@
   const RS_ITEM = {
     ttsEngine: (o) => o.value === 'kokoro'
       ? `<span class="rs-ico gi-violet"><svg class="ic"><use href="#i-spark"/></svg></span><span class="rs-t"><b>Kokoro</b><small>English · the most natural voices</small></span>`
+      : o.value === 'windows'
+      ? `<span class="rs-ico gi-sky"><svg class="ic"><use href="#i-sound"/></svg></span><span class="rs-t"><b>Windows voices</b><small>${APP.isDesktop ? 'Offline · the languages installed in Windows' : 'Needs the DeckPersona app on this PC'}</small></span>`
       : `<span class="rs-ico gi-sky"><svg class="ic"><use href="#i-globe"/></svg></span><span class="rs-t"><b>Piper</b><small>30+ languages, Greek included</small></span>`,
     ttsLang: (o) => `${flagFor(o.value)}<span class="rs-t"><b>${esc(o.dataset.name || o.textContent)}</b><small>${esc(o.dataset.country || '')}${o.dataset.native && o.dataset.native !== o.dataset.name ? ' · ' + esc(o.dataset.native) : ''}</small></span>`,
     ttsVoice: (o) => {
@@ -3762,25 +3830,29 @@
   /** Voice settings currently shown in the controls. */
   function readVoiceControls() {
     const engine = $('ttsEngine').value;
+    const wo = engine === 'windows' ? $('ttsVoice').selectedOptions[0] : null;
     return {
-      engine, lang: $('ttsLang').value,
+      engine, lang: wo?.dataset.flag || $('ttsLang').value,
       piperKey: engine === 'piper' ? $('ttsVoice').value : (slides[current]?.voice?.piperKey || ''),
       kokoroVoice: engine === 'kokoro' ? $('ttsVoice').value : (slides[current]?.voice?.kokoroVoice || 'af_heart'),
+      winVoice: engine === 'windows' ? $('ttsVoice').value : (slides[current]?.voice?.winVoice || ''),
       speaker: +($('ttsSpeaker').value || 0),
       kokoroQ: $('kokoroQ').value,
       speed: +$('ttsSpeed').value,
     };
   }
-  const voiceSig = (v) => v.engine === 'kokoro' ? `kokoro|${v.kokoroVoice}|${v.speed}` : `piper|${v.piperKey}|${v.speaker}|${v.speed}`;
+  const voiceSig = (v) => v.engine === 'kokoro' ? `kokoro|${v.kokoroVoice}|${v.speed}`
+    : v.engine === 'windows' ? `windows|${v.winVoice}|${v.speed}` : `piper|${v.piperKey}|${v.speaker}|${v.speed}`;
 
   /** Put a voice into the controls. */
   async function writeVoiceControls(v) {
     if (!langsFilled) await fillLanguages();
     $('ttsEngine').value = v.engine;
-    $('ttsLang').value = v.lang;
+    if (v.engine !== 'windows') $('ttsLang').value = v.lang;
     await fillVoices();
     if (v.engine === 'piper' && v.piperKey && [...$('ttsVoice').options].some(o => o.value === v.piperKey)) $('ttsVoice').value = v.piperKey;
     if (v.engine === 'kokoro' && v.kokoroVoice) $('ttsVoice').value = v.kokoroVoice;
+    if (v.engine === 'windows' && v.winVoice && [...$('ttsVoice').options].some(o => o.value === v.winVoice)) $('ttsVoice').value = v.winVoice;
     await fillSpeakers();
     if ($('ttsSpeaker').options.length) $('ttsSpeaker').value = String(v.speaker || 0);
     $('kokoroQ').value = v.kokoroQ || 'auto';
@@ -3924,6 +3996,43 @@
     finally { b.disabled = false; updateKokoroAutoUI(); }
   });
 
+  // ── Windows' own voices (Windows.Media.SpeechSynthesis), made by the DeckPersona app: offline, free, and the
+  //    only voices for many languages Piper and Kokoro do not cover well. A browser tab gets them from the app too.
+  const WIN = { voices: null, asking: null, waiting: new Map(), seq: 0 };
+  APP.on('ttsWinVoices', (d) => { WIN.voices = Array.isArray(d?.voices) ? d.voices : []; WIN.asking?.(WIN.voices); WIN.asking = null; });
+  APP.on('ttsWinSpoken', (d) => {
+    const p = WIN.waiting.get(d?.req);
+    if (!p) return;
+    WIN.waiting.delete(d.req);
+    d.error ? p.reject(new Error(d.error)) : p.resolve(d.url);
+  });
+  APP.on('_status', (st) => { if (st.state !== 'connected') WIN.voices = null; });
+  /** The Windows voices of this PC ([] without the app). */
+  function winVoices() {
+    if (WIN.voices) return Promise.resolve(WIN.voices);
+    if (!APP.isDesktop) return Promise.resolve([]);
+    return new Promise((res) => {
+      WIN.asking = res;
+      APP.send('ttsWinVoices');
+      setTimeout(() => { if (WIN.asking === res) { WIN.asking = null; res(WIN.voices || []); } }, 8000);
+    });
+  }
+  const winVoiceInfo = (id) => (WIN.voices || []).find(x => x.id === id);
+  /** Text → AudioBuffer with a Windows voice (the app writes a WAV into its cache, the page reads it). */
+  async function winSpeak(text, v) {
+    if (!APP.isDesktop) throw new Error('Windows voices need the DeckPersona app on this PC – start it, or choose Piper or Kokoro.');
+    if (!v.winVoice) throw new Error('Choose a voice first.');
+    const req = String(++WIN.seq);
+    const url = await new Promise((resolve, reject) => {
+      WIN.waiting.set(req, { resolve, reject });
+      APP.send('ttsWinSpeak', { req, voice: v.winVoice, text, rate: v.speed || 1 });
+      setTimeout(() => { if (WIN.waiting.delete(req)) reject(new Error('The DeckPersona app did not answer.')); }, 180000);
+    });
+    const r = await fetch(APP.origin + url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`Could not read the voice file (${r.status}).`);
+    return await audioCtx().decodeAudioData(await r.arrayBuffer());
+  }
+
   /** Load the model a voice needs (downloads once). */
   async function ensureVoice(v) {
     const bar = $('ttsProgress');
@@ -3962,6 +4071,11 @@
 
   const WASM_CRASH = /memory access out of bounds|out of memory|RuntimeError|Aborted|unreachable|worker failed/i;
   async function speakText(text, v, onProgress) {
+    if (v.engine === 'windows') {
+      setTtsStatus('Windows voice: generating…');
+      const buf = await winSpeak(text, v);
+      return { buf, label: `Windows ${winVoiceInfo(v.winVoice)?.name || ''}`.trim() };
+    }
     for (let attempt = 0; ; attempt++) {
       const cfg = await ensureVoice(v);
       setTtsStatus(`Voice ready: ${cfg.label}.`);
@@ -4734,6 +4848,7 @@
       const v = s.voice;
       if (s.kind !== 'rec' && v) {
         if (v.engine === 'kokoro' && v.kokoroVoice) g = v.kokoroVoice[1] === 'f' ? 'female' : v.kokoroVoice[1] === 'm' ? 'male' : '';
+        else if (v.engine === 'windows') { await winVoices(); const wv = winVoiceInfo(v.winVoice); g = wv ? (wv.gender === 'F' ? 'female' : 'male') : ''; }
         else if (v.piperKey) {
           const pv = (await tts.piperVoices()).find(x => x.key === v.piperKey);
           const pg = (pv?.gender || '').toLowerCase();
@@ -4928,20 +5043,28 @@
   function avChoose(a) {
     if (!a.installedHere) { avInstall(a); return; }
     const g = avGenderOf(a.id);
-    avDeck.byGender = g ? { [g]: a.id } : {};               // picked on purpose: this presenter, the narration follows
     avPickOpen(false);
-    if (!avDeck.chosen) avApplyAll(a.id);                    // first choice: the whole presentation
-    else avSet({ on: true, id: a.id });
-    // one presenter for the whole video: every slide that has the avatar switches to the one picked
-    slides.forEach((t, i) => { if (t.av?.on) { t.av = { ...t.av, id: a.id, keep: true }; updateThumbBadges(i); } });
-    avLoadUI();
-    avMatchNarration(a.id);
+    if (!avDeck.chosen) {
+      // the first choice: this presenter on every slide, the narration of every slide follows its sex
+      avDeck.byGender = g ? { [g]: a.id } : {};
+      avApplyAll(a.id);
+      slides.forEach((t, i) => { if (t.av?.on) { t.av = { ...t.av, keep: true }; updateThumbBadges(i); } });
+      avLoadUI();
+      avMatchNarration(a.id);
+      return;
+    }
+    // later choices: only this slide changes (each slide can have its own presenter and place);
+    // only this slide's narration is made again when the presenter is of the other sex
+    if (g && !avDeck.byGender[g]) avDeck.byGender[g] = a.id;
+    avSet({ on: true, id: a.id, keep: true });
+    avMatchNarration(a.id, [current]);
   }
 
   // ── a presenter of the other sex: the narration is made again with a matching voice ──
   async function voiceGenderOf(v) {
     if (!v) return '';
     if (v.engine === 'kokoro' && v.kokoroVoice) return v.kokoroVoice[1] === 'f' ? 'female' : v.kokoroVoice[1] === 'm' ? 'male' : '';
+    if (v.engine === 'windows') { await winVoices(); const wv = winVoiceInfo(v.winVoice); return wv ? (wv.gender === 'F' ? 'female' : 'male') : ''; }
     if (v.piperKey) {
       const pv = (await tts.piperVoices()).find(x => x.key === v.piperKey);
       const pg = (pv?.gender || '').toLowerCase();
@@ -4953,6 +5076,15 @@
   async function voiceForGender(v, g) {
     if (!v || !g) return null;
     const want = g === 'male' ? 'm' : 'f';
+    if (v.engine === 'windows') {
+      const list = await winVoices(), cur = winVoiceInfo(v.winVoice);
+      const lang = (cur?.lang || (v.lang || '').replace('_', '-')).toLowerCase();
+      const W = want.toUpperCase();
+      const c = list.find(x => x.gender === W && x.lang.toLowerCase() === lang) || list.find(x => x.gender === W && x.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2));
+      if (c) return { ...v, winVoice: c.id, lang: c.lang.replace('-', '_') };
+      // no such Windows voice in that language: try Piper below
+      v = { ...v, engine: 'piper', piperKey: '', lang: (cur?.lang || v.lang || 'en_US').replace('-', '_') };
+    }
     if (v.engine === 'kokoro') {
       const pre = (v.kokoroVoice || 'af_heart')[0];
       const pick = { a: { m: 'am_michael', f: 'af_heart' }, b: { m: 'bm_george', f: 'bf_emma' } }[pre]?.[want]
@@ -4969,24 +5101,48 @@
     const c = cands[0];
     return c ? { ...v, engine: 'piper', lang: c.language.code, piperKey: c.key, speaker: 0 } : null;
   }
-  async function avMatchNarration(id) {
+  /** The presenter is of the other sex but the slide's language has no voice of that sex: tell the user and offer
+   *  the voice picker (another engine, e.g. Windows voices, may have one). */
+  function noVoicePopup(g, lang, at) {
+    let name = lang;
+    try { name = new Intl.DisplayNames(['en'], { type: 'language' }).of((lang || 'en').split(/[_-]/)[0]) || lang; } catch {}
+    const where = at.length === 1 ? `slide ${at[0] + 1}` : `${at.length} slides (${at.slice(0, 6).map(i => i + 1).join(', ')}${at.length > 6 ? ', …' : ''})`;
+    const hint = APP.isDesktop
+      ? 'Choose another voice for it – for example one of the <b>Windows voices</b>, which cover many more languages – or keep the current one.'
+      : 'Choose another voice for it, or keep the current one. With the DeckPersona app for Windows you also get the <b>Windows voices</b>, which cover many more languages.';
+    $('noVoiceTitle').textContent = `No ${g} voice in ${name}`;
+    $('noVoiceText').innerHTML = `The presenter on ${esc(where)} is ${g}, but there is no ${g} voice for ${esc(name)} in the voices you use, so the narration keeps its current voice.<br><br>${hint}`;
+    $('noVoicePick').onclick = async () => {
+      $('noVoiceDlg').close();
+      if (!at.includes(current)) await selectSlide(at[0]);
+      $('voiceBtn').click();
+    };
+    if (!$('noVoiceDlg').open) $('noVoiceDlg').showModal();
+  }
+  /** Make the narration match presenter id's sex: on every slide with it, or only on the slides in `only`. */
+  async function avMatchNarration(id, only = null) {
     const g = avGenderOf(id);
     if (!g) return;
-    let changed = 0, recorded = 0, none = 0;
+    let changed = 0, recorded = 0, none = 0, noneLang = '';
+    const noneAt = [];
     for (const [i, s] of slides.entries()) {
+      if (only && !only.includes(i)) continue;
       if (!s.av?.on || s.av.id !== id || !s.narrOn) continue;
       if (s.kind === 'rec') { if (narrGenderOf(i) && narrGenderOf(i) !== g) recorded++; continue; }
-      const vg = await voiceGenderOf(s.voice);
-      if (!vg || vg === g) continue;
-      const nv = await voiceForGender(s.voice, g);
-      if (!nv) { none++; continue; }
+      // the slide's voice; a slide that never had its own uses the default one (whose sex may be unknown: then set it)
+      const v0 = s.voice || (i === current ? readVoiceControls() : await initialVoice());
+      const vg = await voiceGenderOf(v0);
+      if (vg === g) continue;
+      const nv = await voiceForGender(v0, g);
+      if (!nv) { none++; noneAt.push(i); noneLang ||= v0.lang || ''; continue; }
       s.voice = nv; changed++;
       updateThumbBadges(i);
     }
-    if (defaultVoice && (await voiceGenderOf(defaultVoice)) !== g) defaultVoice = (await voiceForGender(defaultVoice, g)) || defaultVoice;
+    if (!only && defaultVoice && (await voiceGenderOf(defaultVoice)) !== g) defaultVoice = (await voiceForGender(defaultVoice, g)) || defaultVoice;
     const notes = [];
     if (recorded) notes.push(`${recorded} slide${recorded === 1 ? ' has' : 's have'} your own recording, which stays as it is`);
     if (none) notes.push(`there is no ${g} voice in the language of ${none} slide${none === 1 ? '' : 's'}`);
+    if (none) noVoicePopup(g, noneLang, noneAt);
     if (!changed) { if (notes.length) setTtsStatus(notes.join('; ') + '.'); return; }
     await loadNarrationUI();
     setTtsStatus(`Your presenter is ${g}: making the narration again with a ${g} voice on ${changed} slide${changed === 1 ? '' : 's'}…`);
@@ -5652,18 +5808,28 @@
   }
 
   /** A voice for the script's language and gender: the user's own voice when it already speaks that language. */
+  /** A Windows voice for a language and sex (null without the app or without such a voice). */
+  async function winScriptVoice(lang, gender, base) {
+    const list = await winVoices(), W = gender === 'male' ? 'M' : 'F';
+    const pref = (navigator.language || '').toLowerCase();
+    const c = list.filter(x => x.lang.toLowerCase().startsWith(lang) && x.gender === W)
+      .sort((a, b) => (b.lang.toLowerCase() === pref) - (a.lang.toLowerCase() === pref))[0];
+    return c ? { ...base, engine: 'windows', winVoice: c.id, lang: c.lang.replace('-', '_'), speaker: 0 } : null;
+  }
   async function scriptVoice(lang, gender) {
     const base = await initialVoice();
     if (lang === 'en' && base.engine === 'kokoro') return { ...base, kokoroVoice: gender === 'male' ? 'am_michael' : (base.kokoroVoice?.[1] === 'f' ? base.kokoroVoice : 'af_heart') };
+    if (base.engine === 'windows') { const w = await winScriptVoice(lang, gender, base); if (w) return w; }
     const list = await tts.piperVoices();
     const cands = list.filter(v => v.language.code.toLowerCase().startsWith(lang));
-    if (!cands.length) return base;
+    if (!cands.length) return (await winScriptVoice(lang, gender, base)) || base;
     const g = (v) => (v.gender || '').toLowerCase().startsWith(gender === 'male' ? 'm' : 'f') ? 1 : 0;
     const pref = (navigator.language || '').replace('-', '_').toLowerCase();
     const q = { medium: 0, high: 1, low: 2, x_low: 3 };
     cands.sort((a, b) => g(b) - g(a) || (b.language.code.toLowerCase() === pref) - (a.language.code.toLowerCase() === pref) || (q[a.quality] ?? 9) - (q[b.quality] ?? 9));
     const own = base.engine === 'piper' && base.lang?.toLowerCase().startsWith(lang) && cands.find(v => v.key === base.piperKey);
     const v = own && g(own) ? own : cands[0];
+    if (!g(v)) { const w = await winScriptVoice(lang, gender, base); if (w) return w; }   // Piper has no voice of that sex here
     return { engine: 'piper', lang: v.language.code, piperKey: v.key, speaker: 0, kokoroVoice: base.kokoroVoice || 'af_heart', kokoroQ: base.kokoroQ || 'auto', speed: base.speed || 1 };
   }
 
@@ -5723,7 +5889,7 @@
       setStatus(`Finding background videos… ${i + 1}/${sc.scenes.length}`);
       const scn = sc.scenes[i];
       const v = await pickBackground({ q: scn.background, cat: scn.category, alt: scn.alt }, used).catch(() => null);
-      if (v) { slides[i].bg = bgFromEntry(v); slides[i].mode = 'transparent'; updateThumbBadges(i); }
+      if (v) { slides[i].bg = bgFromEntry(v); slides[i].mode = 'blend'; updateThumbBadges(i); }
     }
     loadBgUI(); buildBgMini(); refreshLive();
     if (slides.some(s => s.bg?.px && !s.bg.source))
@@ -5846,6 +6012,7 @@
     const v = s.voice;
     let txt;
     if (v.engine === 'kokoro') txt = `Kokoro · ${$('ttsVoice').selectedOptions[0]?.textContent?.split(' · ').slice(0, 3).join(' · ') || v.kokoroVoice}`;
+    else if (v.engine === 'windows') txt = `Windows · ${winVoiceInfo(v.winVoice)?.name?.split(' - ')[0] || 'voice'}`;
     else {
       const lang = $('ttsLang').selectedOptions[0]?.textContent?.split(' – ')[0] || v.lang;
       const name = (v.piperKey || '').split('-')[1] || '';
@@ -5854,7 +6021,7 @@
     if (v.speed && v.speed !== 1) txt += ` · ${(+v.speed).toFixed(2)}×`;
     const vo = $('ttsVoice').selectedOptions[0];
     const sex = v.engine === 'kokoro' ? ({ f: 'F', m: 'M' })[(v.kokoroVoice || '')[1]] || '' : (vo?.dataset.g || '');
-    const flag = v.engine === 'kokoro' ? ((v.kokoroVoice || 'a')[0] === 'b' ? 'en_GB' : 'en_US') : ($('ttsLang').value || v.lang || '');
+    const flag = v.engine === 'kokoro' ? ((v.kokoroVoice || 'a')[0] === 'b' ? 'en_GB' : 'en_US') : v.engine === 'windows' ? (v.lang || '') : ($('ttsLang').value || v.lang || '');
     $('voiceSummary').innerHTML = `${sexIcon(sex)}${flagFor(flag)}<span>${esc(txt)}</span>`;
     $('voiceBtn').title = txt + ' – click to change';
     updateNarrRow();
@@ -6388,8 +6555,9 @@ ${parts.join('\n\n')}
   function quickAssign(i, v) {
     const s = slides[i];
     if (!s) return;
+    const had = !!s.bg;
     s.bg = v ? bgFromEntry(v) : null;
-    if (v) s.mode = 'transparent';
+    if (v && !had) s.mode = 'blend';                     // a first video: blended in (a replaced video keeps the user's mode)
     updateThumbBadges(i);
     if (i === current) { loadBgUI(); refreshLive(); }
     if (s.bg?.px && !s.bg.source) {
@@ -6503,7 +6671,7 @@ ${parts.join('\n\n')}
     $('qSummary').innerHTML =
       row('file', `${fileBaseName}.pptx`, `${slides.length} slides`) +
       row('film', 'Background videos', nBg ? `${nBg} of ${slides.length} slides have a video, shown through the slide` : 'None – the slides keep their own backgrounds') +
-      row('mic', 'Narration', narr ? `${($('voiceBtn')?.textContent || '').trim() || (v.engine === 'kokoro' ? 'Kokoro' : 'Piper')} · ${ready ? ready + ' slide' + (ready === 1 ? '' : 's') + ' already voiced, the rest is done now' : 'generated when the video is made'}` : 'Off – each slide shows for a fixed time') +
+      row('mic', 'Narration', narr ? `${($('voiceBtn')?.textContent || '').trim() || (v.engine === 'kokoro' ? 'Kokoro' : v.engine === 'windows' ? 'Windows voice' : 'Piper')} · ${ready ? ready + ' slide' + (ready === 1 ? '' : 's') + ' already voiced, the rest is done now' : 'generated when the video is made'}` : 'Off – each slide shows for a fixed time') +
       row('layers', 'Transitions', 'A different animated transition between every two slides – change any of them in the editor') +
       row('user', 'AI avatar', qAvSummary()) +
       `<p class="qlead" style="margin-top:14px">Press <b>Create the video</b>. You can close the progress window and keep working – step 3 shows how far it is.</p>`;
@@ -6591,7 +6759,7 @@ ${parts.join('\n\n')}
   const defaultTrans = () => ({ type: $('transitionSel').value, ms: Math.max(0, +$('transMs').value || 0) });
 
   /** Order of the transition groups in the picker and the drop-down: the most eye-catching first. */
-  const TRANS_GROUP_ORDER = ['Multi-screen · 2', 'Multi-screen · 3', 'Multi-screen · 4', 'Light & flare', 'Glitch & distort', 'Motion & blur', 'Reveals', 'Shapes', 'Wipe & slide', 'Basic'];
+  const TRANS_GROUP_ORDER = ['Multi-screen · 2', 'Multi-screen · 3', 'Multi-screen · 4', 'Multi-screen · 5', 'Multi-screen · 6', 'Multi-screen · 7', 'Multi-screen · 8', 'Multi-screen · 10', 'Light & flare', 'Glitch & distort', 'Motion & blur', 'Reveals', 'Shapes', 'Wipe & slide', 'Basic'];
   const transGroups = () => {
     const all = [...new Set(GL_TRANSITIONS.map(t => t.group))];
     const rank = (g) => { const i = TRANS_GROUP_ORDER.indexOf(g); return i < 0 ? TRANS_GROUP_ORDER.length : i; };
@@ -7596,6 +7764,49 @@ ${parts.join('\n\n')}
     }
     return made;
   }
+
+  // ── Sidebar: counters (projects in History, your videos, avatars on this PC) and a spinner on "Create Video"
+  //    while something runs in the background (narration, an avatar download, a video being made) ──
+  (() => {
+    const badge = (page, cls) => {
+      const a = document.querySelector(`.navitem[data-page="${page}"]`);
+      const ic = cls === 'nav-spin' ? a?.querySelector('.nav-icon') : a;    // counters: end of the row; spinner: on the icon
+      if (!ic) return null;
+      const b = document.createElement('span');
+      b.className = cls; b.hidden = true; b.setAttribute('aria-hidden', 'true');
+      ic.append(b);
+      return b;
+    };
+    const B = { history: badge('history', 'nav-badge'), videos: badge('videos', 'nav-badge'), avatars: badge('avatars', 'nav-badge'),
+      spin: badge('create', 'nav-spin') };
+    const show = (b, n) => {
+      if (!b) return;
+      b.hidden = !(n > 0);
+      const t = n > 999 ? '999+' : String(n);
+      if (b.textContent !== t) b.textContent = t;
+    };
+    let projCount = 0;
+    const countProjects = () => projDo('readonly', st => st.count()).then(n => { projCount = n || 0; }).catch(() => {});
+    const busyText = () => job ? 'A video is being made'
+      : (genBusy || genCurrent) ? 'Narration is being generated'
+      : AV.installing.size ? 'An avatar is downloading' : '';
+    const tick = () => {
+      show(B.history, projCount);
+      show(B.videos, usedList().length);
+      show(B.avatars, APP.isDesktop ? AV.list.length : 0);
+      const busy = busyText();
+      if (B.spin) {
+        B.spin.hidden = !busy;
+        const a = B.spin.closest('.navitem');
+        if (a) a.title = busy ? `Create Video – ${busy.toLowerCase()}…` : 'Create Video';
+      }
+    };
+    countProjects();
+    setInterval(tick, 500);                               // cheap: a few numbers and flags
+    setInterval(countProjects, 4000);                     // History lives in IndexedDB
+    addEventListener('focus', countProjects);
+    tick();
+  })();
 </script>
 </body>
 </html>

@@ -193,7 +193,7 @@ export class TransitionGL {
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    this.tex = [0, 1, 2, 3, 4, 5, 6, 7].map(() => {
+    this.tex = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(() => {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -327,7 +327,7 @@ TransitionGL.prototype.renderMulti = function (ctx, A, B, extras, id, p) {
   const unitOf = (src) => {
     if (units.has(src)) return units.get(src);
     const k = units.size;
-    if (k >= this.tex.length) return 0;
+    if (k >= Math.min(this.tex.length, gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS))) return 0;
     this._upload(k, src); units.set(src, k); return k;
   };
   const media = (m) => {
