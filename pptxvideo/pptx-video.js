@@ -14,6 +14,11 @@
 import { renderTransitionFrame } from '../pptxpackage/pptxsrc/index.js';
 import { TransitionGL, GL_TRANSITIONS, multiScreens, multiMs, autoMulti, AUTO_MULTI } from './transitions.js';
 
+/** The app logo for the free version's mark (loaded once; see PptxVideo._mark). */
+const MARK_LOGO = typeof Image === 'undefined' ? null
+  : Object.assign(new Image(), { decoding: 'async', src: new URL('./deckpersona-logo.png', import.meta.url).href });
+const markLogoReady = () => !!(MARK_LOGO && MARK_LOGO.complete && MARK_LOGO.naturalWidth);
+
 // ── Mediabunny (loaded only when the fast exporter is used) ──────────────────
 let mbPromise = null;
 export function loadMediabunny() {
@@ -886,8 +891,9 @@ export class PptxVideo {
   /** The free version's small mark (top right), drawn once: the logo, "Made with DeckPersona", "Free on the Microsoft Store". */
   _mark() {
     if (this._wm) return this._wm;
+    const img = markLogoReady();
     const k = this.H / 1080, c = makeCanvas(this.W, this.H), g = c.getContext('2d');
-    const f1 = Math.round(22 * k), f2 = Math.round(15 * k), pad = Math.round(10 * k), logo = Math.round(40 * k), gap = Math.round(10 * k);
+    const f1 = Math.round(22 * k), f2 = Math.round(15 * k), pad = Math.round(10 * k), logo = Math.round((img ? 46 : 40) * k), gap = Math.round(10 * k);
     const font = '"Segoe UI", system-ui, sans-serif';
     g.font = `600 ${f1}px ${font}`; const w1 = g.measureText('Made with DeckPersona').width;
     g.font = `400 ${f2}px ${font}`; const w2 = g.measureText('Free on the Microsoft Store').width;
@@ -896,8 +902,11 @@ export class PptxVideo {
     g.globalAlpha = 0.82;
     g.fillStyle = 'rgba(12, 16, 32, 0.55)';
     g.beginPath(); g.roundRect(x, y, bw, bh, r); g.fill();
-    // logo: the app's blue-purple square with the screen and play mark
+    // logo: the app logo (pptxvideo/deckpersona-logo.png); while it isn't loaded, a drawn screen-and-play mark
     const lx = x + pad, ly = y + pad, s = logo / 40;
+    g.globalAlpha = 1;
+    if (img) { g.imageSmoothingQuality = 'high'; g.drawImage(MARK_LOGO, lx, ly, logo, logo); }
+    else {
     const lg = g.createLinearGradient(lx, ly, lx + logo, ly + logo);
     lg.addColorStop(0, '#3a86e8'); lg.addColorStop(0.55, '#0f55b5'); lg.addColorStop(1, '#5b2bd6');
     g.fillStyle = lg; g.beginPath(); g.roundRect(lx, ly, logo, logo, 9 * s); g.fill();
@@ -905,12 +914,15 @@ export class PptxVideo {
     g.beginPath(); g.roundRect(lx + 7 * s, ly + 9 * s, 26 * s, 18 * s, 2.5 * s); g.stroke();
     g.beginPath(); g.moveTo(lx + 14 * s, ly + 31.5 * s); g.lineTo(lx + 26 * s, ly + 31.5 * s); g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(lx + 17.5 * s, ly + 13.5 * s); g.lineTo(lx + 17.5 * s, ly + 22.5 * s); g.lineTo(lx + 24.5 * s, ly + 18 * s); g.fill();
+    }
+    g.globalAlpha = 0.95;
     // text
     const tx = lx + logo + gap;
     g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
     g.font = `600 ${f1}px ${font}`; g.fillText('Made with DeckPersona', tx, y + pad + f1 * 0.95);
     g.fillStyle = 'rgba(255, 255, 255, 0.85)';
     g.font = `400 ${f2}px ${font}`; g.fillText('Free on the Microsoft Store', tx, y + pad + logo - f2 * 0.15);
+    if (!img) return c;                    // not kept: the logo is used as soon as it has loaded
     return (this._wm = c);
   }
 
@@ -1059,6 +1071,7 @@ export class PptxVideo {
    * opts: { recorder?, signal?, onProgress?(ms,total,slide), onSegmentStart?(seg), only?: slideIndex }
    */
   async playRealtime({ recorder = null, signal = null, onProgress = null, onSegmentStart = null, only = null } = {}) {
+    if (this.s.watermark) await MARK_LOGO?.decode?.().catch(() => {});
     const segs = only == null ? this.segs
       : this.segs.filter(s => s.kind === 'slide' && s.i === only);
     const total = segs.reduce((a, s) => a + s.ms, 0);
@@ -1119,6 +1132,7 @@ export class PptxVideo {
   }
 
   async _exportFast({ container = 'mp4', signal = null, onProgress = null } = {}, hardwareAcceleration) {
+    if (this.s.watermark) await MARK_LOGO?.decode?.().catch(() => {});
     this.encoderKind = hardwareAcceleration ? 'hardware' : 'default';
     const MB = await loadMediabunny();
     const { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = MB;
