@@ -9,7 +9,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.03.2">
+<meta name="dp-page-version" content="2026.12.04.1">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -507,6 +507,8 @@
   .ttile.locked::after { content: ''; position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%;
     background: rgba(255, 255, 255, .92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8.2l4.6 3.6L12 5l4.4 6.8L21 8.2l-1.9 10.3H4.9z' fill='%23f5b70a' stroke='%23b86e00' stroke-width='1.2' stroke-linejoin='round'/%3E%3Crect x='4.9' y='18.5' width='14.2' height='2.4' rx='.8' fill='%23e8a300'/%3E%3Ccircle cx='12' cy='14.6' r='1.6' fill='%23e5304f'/%3E%3C/svg%3E") center / 16px no-repeat;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+  .av-dl.av-pro-dl { display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(135deg, #f5b70a, #e07b00); color: #fff; font-weight: 700; }
+  .av-dl.av-pro-dl svg.crown { width: 12px; height: 12px; }
   .avr-pro { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 11px; font-weight: 600; color: #a06400; }
   .avr-pro svg.crown { width: 14px; height: 14px; }
   .ttile { padding: 0; min-height: 0; border-radius: 8px; flex-direction: column; gap: 0; overflow: hidden; font-weight: 500;
@@ -3828,7 +3830,9 @@
     draw();
   }
   for (const id of ['ttsEngine', 'ttsLang', 'ttsVoice']) richSelect($(id), RS_ITEM[id]);
-  setInterval(() => { if ($('voiceDlg').open) richSels.forEach(f => f()); }, 250);
+  // values are also set from code: keep the picture drop-downs in step wherever the voice controls are shown
+  // (the voice pop-up, or the quick-video wizard, which borrows them)
+  setInterval(() => { if (document.querySelector('.voicegrid')?.offsetParent) richSels.forEach(f => f()); }, 250);
 
   // male / female filter for the voice list
   let voiceSexFilter = (() => { try { return localStorage.getItem('dpVoiceSex') || ''; } catch { return ''; } })();
@@ -3836,9 +3840,10 @@
     const sel = $('ttsVoice');
     document.querySelectorAll('#voiceSex button').forEach(b => b.classList.toggle('on', b.dataset.v === voiceSexFilter));
     for (const o of sel.options) o.hidden = !!voiceSexFilter && o.dataset.g !== voiceSexFilter;
-    if (userChange && sel.selectedOptions[0]?.hidden) {
+    // never leave a voice selected that the filter hides ("Male" shown while a female voice is used)
+    if (sel.selectedOptions[0]?.hidden) {
       const first = [...sel.options].find(o => !o.hidden);
-      if (first) { sel.value = first.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (first) { sel.value = first.value; if (userChange) sel.dispatchEvent(new Event('change', { bubbles: true })); }
     }
     const n = [...sel.options].filter(o => !o.hidden).length;
     $('voiceSexNote').textContent = voiceSexFilter && !n ? `No ${voiceSexFilter === 'F' ? 'female' : 'male'} voice in this language.` : '';
@@ -3889,6 +3894,9 @@
     if (v.engine === 'piper' && v.piperKey && [...$('ttsVoice').options].some(o => o.value === v.piperKey)) $('ttsVoice').value = v.piperKey;
     if (v.engine === 'kokoro' && v.kokoroVoice) $('ttsVoice').value = v.kokoroVoice;
     if (v.engine === 'windows' && v.winVoice && [...$('ttsVoice').options].some(o => o.value === v.winVoice)) $('ttsVoice').value = v.winVoice;
+    // a voice set from a slide or a script that the voice-type filter hides: show its type instead of a wrong one
+    const vo = $('ttsVoice').selectedOptions[0];
+    if (vo?.hidden && voiceSexFilter) { voiceSexFilter = vo.dataset.g || ''; applyVoiceSexFilter(false); }
     await fillSpeakers();
     if ($('ttsSpeaker').options.length) $('ttsSpeaker').value = String(v.speaker || 0);
     $('kokoroQ').value = v.kokoroQ || 'auto';
@@ -4075,6 +4083,7 @@
     const onProgress = (p) => {
       if (p.label === 'sentence' || p.label === 'sentence-done') return;
       setBar(bar, p.total ? p.loaded / p.total : null);
+      if (p.total && $('qNarrBar').classList.contains('on')) setFill('qNarrBar', p.loaded / p.total);   // the wizard's bar
       setTtsStatus(`${p.cached ? 'Loading' : 'Downloading'} ${p.label}… ${fmtSize(p.loaded)}${p.total ? ' / ' + fmtSize(p.total) : ''}`);
     };
     try {
@@ -4829,6 +4838,7 @@
     }
     else b.insertAdjacentHTML('afterbegin', avFace(a, idx));
     if (remote) b.insertAdjacentHTML('beforeend', prog != null ? `<span class="av-dl">${Math.round(prog * 100)}%</span><span class="av-prog"><i style="width:${prog * 100}%"></i></span>`
+      : !PRO.pro && !a.builtIn ? `<span class="av-dl av-pro-dl" title="Part of DeckPersona Pro – ${fmtSize(a.size || 0)} download"><svg class="crown"><use href="#i-crown"/></svg>Pro</span>`
       : `<span class="av-dl" title="Download">↓ ${a.size ? Math.round(a.size / 1048576) + ' MB' : ''}</span>`);
     b.classList.toggle('selected', !!selected);
     return b;
@@ -5909,7 +5919,10 @@
     defaultVoice = { ...voice };
     if (APP.isDesktop) {
       avDeck.style = h.presenter_style;
-      if (avPickDefault()) Object.assign(avDefaults, { id: avPickDefault() });
+      // the presenter matches the script's voice (voice: female -> a female presenter); built-in ones first
+      const want = /^m/i.test(h.voice || '') ? 'male' : /^f/i.test(h.voice || '') ? 'female' : '';
+      const match = want && (AV.list.filter(a => avGenderOf(a.id) === want).sort((a, b) => (b.builtIn ? 1 : 0) - (a.builtIn ? 1 : 0))[0]?.id);
+      if (match || avPickDefault()) Object.assign(avDefaults, { id: match || avPickDefault() });
     }
     sc.scenes.forEach((scene, i) => {
       const s = slides[i];
@@ -6866,6 +6879,7 @@ ${parts.join('\n\n')}
     document.querySelectorAll('#transList .ttile').forEach(b => b.classList.toggle('locked', !on && multiLocked(b.dataset.value)));
     for (let i = 1; i < slides.length; i++) updatePill(i);
     if ($('avDlg')?.open) avDlgBuild();
+    if ($('qAvGrid')?.offsetParent) avBuildQuickGrid();
     if (document.querySelector('.page.on[data-page="avatars"]')) renderAvatarPage();
   }
   /** The Pro window. With `used` (the features this video needs) it is the export check and resolves 'go', 'free' or null. */
@@ -7760,7 +7774,10 @@ ${parts.join('\n\n')}
     R.last = { url: lastVideoUrl, name: a.download, base: fileBaseName, meta, plan: lastPlan };
     rFinal(lastVideoUrl, a.download, meta);
     // with the DeckPersona app: a Windows notification "Your video is ready" (a click brings back the final video)
-    if (APP.connected) APP.send('notifyVideoReady', { name: a.download, meta, inApp: !!APP.inApp });
+    if (APP.connected) {
+      const short = [String(meta).match(/\d+:\d{2}(?= of video)/)?.[0], String(meta).match(/^[\d.,]+ [KMG]?B/)?.[0]].filter(Boolean).join(' · ');
+      APP.send('notifyVideoReady', { name: a.download, meta: short, inApp: !!APP.inApp });
+    }
   }
   /** What the YouTube kit needs from the video just made: when each slide starts, the narration and its timing. */
   let lastPlan = null;
