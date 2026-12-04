@@ -9,7 +9,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.02.1">
+<meta name="dp-page-version" content="2026.12.03.2">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -497,6 +497,7 @@
     border: 1px solid #f0c24b; background: linear-gradient(180deg, #fff8dc, #ffe9a6); color: #7a4d00; cursor: pointer; }
   .pro-chip:hover { filter: brightness(1.04); box-shadow: 0 2px 8px rgba(217, 138, 0, .25); }
   .pro-chip.on { background: linear-gradient(135deg, #3a86e8, #5b2bd6); color: #fff; border-color: transparent; cursor: default; }
+  #proDlg .dlg-f button[hidden] { display: none !important; }
   .pro-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
   .pro-list li { display: flex; gap: 9px; align-items: flex-start; line-height: 1.4; }
   .pro-list li svg.crown { width: 16px; height: 16px; margin-top: 1px; }
@@ -6343,6 +6344,18 @@ ${parts.join('\n\n')}
     if (!$('renderDlg').open) $('renderDlg').showModal();
   });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-ytkit]')) downloadYouTubeKit(e.target.closest('[data-ytkit]')); });
+  /** The "Your video is ready" notification was clicked: Create Video, step 3, and the final video in the big view. */
+  APP.on('showFinalPreview', () => {
+    if (!R.last) return;                                   // another page (this one made no video)
+    if (location.hash.slice(1) !== 'create') location.hash = 'create'; else showPage('create');
+    rFinal(R.last.url, R.last.name, R.last.meta);
+    $('resultVideo').pause();
+    setTimeout(() => {
+      $('s3Final').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { if (!$('renderDlg').open) $('renderDlg').showModal(); } catch {}
+    }, 50);
+    try { window.focus(); } catch {}
+  });
 
   // ── YouTube kit: everything YouTube Studio asks for, next to the video ──────────────────
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -6853,6 +6866,7 @@ ${parts.join('\n\n')}
     document.querySelectorAll('#transList .ttile').forEach(b => b.classList.toggle('locked', !on && multiLocked(b.dataset.value)));
     for (let i = 1; i < slides.length; i++) updatePill(i);
     if ($('avDlg')?.open) avDlgBuild();
+    if (document.querySelector('.page.on[data-page="avatars"]')) renderAvatarPage();
   }
   /** The Pro window. With `used` (the features this video needs) it is the export check and resolves 'go', 'free' or null. */
   function proOpen(used = null) {
@@ -6885,6 +6899,9 @@ ${parts.join('\n\n')}
     const used = proUsed();
     return used.length ? proOpen(used) : 'go';
   }
+  // The window lives in <body>: inside a page that is hidden (Avatar Gallery, History…) an open modal window is not drawn,
+  // yet still blocks every click - the app looked frozen.
+  document.body.append($('proDlg'));
   $('proChip').addEventListener('click', () => proOpen());
   $('proFree').addEventListener('click', () => PRO.gate?.('free'));
   $('proMark').addEventListener('click', () => PRO.gate?.('mark'));
@@ -7540,7 +7557,8 @@ ${parts.join('\n\n')}
       const b = el.querySelector('.avp-b');
       if (inst !== undefined) b.innerHTML = `<div class="avp-prog"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
       else if (!a.installedHere) {
-        b.innerHTML = `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`;
+        b.innerHTML = PRO.pro || a.builtIn ? `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`
+          : `<button class="sm pro-buy" title="This avatar is part of DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg>Pro · Download</button>`;
         b.firstChild.addEventListener('click', () => { avInstall(a); renderAvatarPage(); });
       } else {
         b.innerHTML = `<span class="avp-ok"><svg class="ic"><use href="#i-okmark"/></svg>Ready to use</span>` +
@@ -7741,6 +7759,8 @@ ${parts.join('\n\n')}
     const meta = `${fmtSize(blob.size)} · ${ext.toUpperCase()}${extra}`;
     R.last = { url: lastVideoUrl, name: a.download, base: fileBaseName, meta, plan: lastPlan };
     rFinal(lastVideoUrl, a.download, meta);
+    // with the DeckPersona app: a Windows notification "Your video is ready" (a click brings back the final video)
+    if (APP.connected) APP.send('notifyVideoReady', { name: a.download, meta, inApp: !!APP.inApp });
   }
   /** What the YouTube kit needs from the video just made: when each slide starts, the narration and its timing. */
   let lastPlan = null;
