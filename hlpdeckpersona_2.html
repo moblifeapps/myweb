@@ -27,6 +27,11 @@
   table.req { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
   table.req th, table.req td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
   table.req th { color: var(--text2); font-weight: 600; width: 34%; }
+  /* screenshots of the app under the steps */
+  .shot { display: block; margin: 12px 0 6px; }
+  .shot img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border);
+    box-shadow: 0 6px 22px rgba(0,0,0,.28); background: #111; }
+  .card .shot { margin-bottom: 0; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mlapplications.com/"}, {"@type": "ListItem", "position": 2, "name": "DeckPersona", "item": "https://mlapplications.com/deckpersona_application.html"}, {"@type": "ListItem", "position": 3, "name": "Help Center", "item": "https://mlapplications.com/hlpdeckpersona_1.html"}, {"@type": "ListItem", "position": 4, "name": "How to", "item": "https://mlapplications.com/hlpdeckpersona_2.html"}]}</script>
 
@@ -82,36 +87,37 @@
 <h2>Step 1 – Start</h2>
 <h3>From your PowerPoint</h3>
 <ol class="steps">
-  <li><span style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap"><span style="flex: 1 1 320px; min-width: 0">Click <span class="ui">Open a PowerPoint</span>, or drag a <strong>.pptx</strong> file onto the page.</span><picture style="flex: none; margin-left: auto; max-width: 100%"><source srcset="uploads/dlwicons/deckpersona_open_pptx.webp" type="image/webp"><img src="uploads/dlwicons/deckpersona_open_pptx.png" alt="" width="400" height="200" loading="lazy" style="display: block; height: 200px; width: auto; max-width: 100%; object-fit: contain"></picture></span></li>
-  <li><span>DeckPersona shows every slide with its text, pictures and animations. The <strong>speaker notes</strong> become the narration of each slide – write them in PowerPoint, or later in DeckPersona.</span></li>
+  <li><span style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap"><span style="flex: 1 1 320px; min-width: 0">Click <span class="ui">Use your presentation</span>, or drag a <strong>.pptx</strong> file onto the page.</span><picture style="flex: none; margin-left: auto; max-width: 100%"><source srcset="uploads/dlwicons/deckpersona_open_pptx.webp" type="image/webp"><img src="uploads/dlwicons/deckpersona_open_pptx.png" alt="" width="400" height="200" loading="lazy" style="display: block; height: 200px; width: auto; max-width: 100%; object-fit: contain"></picture></span></li>
+  <li><span>DeckPersona shows every slide with its text, pictures and animations. The <strong>speaker notes</strong> become the narration of each slide – write them in PowerPoint, or later in DeckPersona.<figure class="shot"><img src="images/dphelp/dp_slides_loaded.webp" alt="The slides of the presentation on the left, the selected slide in the middle" width="1182" height="572" loading="lazy" decoding="async"></figure></span></li>
 </ol>
 <h3>From an idea</h3>
 <ol class="steps">
-  <li><span>Click <span class="ui">New from an idea</span> and describe your video: the topic, who it is for, the language and the length.</span></li>
-  <li><span>Click your AI assistant (Claude, ChatGPT, Gemini, DeepSeek, Copilot – or any other). The request is copied and the assistant opens: paste it with <strong>Ctrl+V</strong> and send.</span></li>
-  <li><span>Copy the assistant's answer – the script that starts with <strong>DECKPERSONA SCRIPT 1</strong> – and paste it back. Read it through: assistants sometimes invent prices, dates or websites.</span></li>
-  <li><span>Click <span class="ui">Create the presentation</span>. DeckPersona builds the slides, the narration and the presenter's lines.</span></li>
+  <li><span>Click <span class="ui">Create from an idea</span> and describe your video: the topic, who it is for, the language and the length.<figure class="shot"><img src="images/dphelp/dp_idea_describe.webp" alt="Describe your video, then pick its length, language and presenter" width="398" height="280" loading="lazy" decoding="async"></figure></span></li>
+  <li><span>Click your AI assistant (Claude, ChatGPT, Gemini, DeepSeek, Copilot – or any other). The request is copied and the assistant opens: paste it with <strong>Ctrl+V</strong> and send.<figure class="shot"><img src="images/dphelp/dp_idea_assistant.webp" alt="The buttons of the AI assistants: Claude, ChatGPT, Gemini, DeepSeek, Copilot" width="398" height="280" loading="lazy" decoding="async"></figure></span></li>
+  <li><span>Copy the assistant's answer – the script that starts with <strong>DECKPERSONA SCRIPT 1</strong> – and paste it back. Read it through: assistants sometimes invent prices, dates or websites.<figure class="shot"><img src="images/dphelp/dp_idea_paste.webp" alt="Paste the answer: the script and the list of its scenes" width="434" height="386" loading="lazy" decoding="async"></figure></span></li>
+  <li><span>Click <span class="ui">Create the presentation</span>. DeckPersona builds the slides, the narration and the presenter's lines.<figure class="shot"><img src="images/dphelp/dp_idea_create.webp" alt="The Create the presentation button" width="552" height="124" loading="lazy" decoding="async"></figure></span></li>
 </ol>
-<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg><div><p>Want to change the slides of a presentation made from an idea? In the Windows app, <span class="ui">Edit in PowerPoint</span> opens it in PowerPoint; press <strong>Ctrl+S</strong> there and DeckPersona reloads the slides and keeps your narration, backgrounds and avatar.</p></div></div>
+<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg><div><p>Want to change the slides of a presentation made from an idea? In the Windows app, <span class="ui">Edit in PowerPoint</span> opens it in PowerPoint; press <strong>Ctrl+S</strong> there and DeckPersona reloads the slides and keeps your narration, backgrounds and avatar.</p><figure class="shot"><img src="images/dphelp/dp_edit_pptx.webp" alt="The Edit in PowerPoint button under the slide" width="474" height="140" loading="lazy" decoding="async"></figure></div></div>
 
 <h2>Step 2 – Design the video</h2>
 <p>Pick a slide on the left; everything you choose is for that slide (or for all of them, with <span class="ui">Apply to all slides</span>).</p>
+<figure class="shot"><img src="images/dphelp/dp_pick_slide.webp" alt="The list of slides on the left of the editor" width="600" height="512" loading="lazy" decoding="async"></figure>
 <div class="grid2">
   <div class="card"><h3><span class="badge">1</span>Narration</h3><p>The text is read by a natural voice that runs on your PC – Piper (fast) or Kokoro (more natural), in many languages.
-  Listen first, change words, pick another voice or speed, or turn narration off for a slide.</p></div>
+  Listen first, change words, pick another voice or speed, or turn narration off for a slide. Open it with <span class="ui">Open</span> in the Narration bar.</p><figure class="shot"><img src="images/dphelp/dp_narration.webp" alt="The narration window: the text of the slide, Record, Generate and Play" width="664" height="324" loading="lazy" decoding="async"></figure></div>
   <div class="card"><h3><span class="badge">2</span>Background video</h3><p>Choose a moving background from the gallery (thousands of free clips from Pixabay), or use your own video.
-  The slide floats over it, or blends into it.</p></div>
-  <div class="card"><h3><span class="badge">3</span>Transitions</h3><p>Click the transition between two slides to pick one: fades, wipes, pushes, shapes and video "matte" transitions, with their duration.</p></div>
-  <div class="card"><h3><span class="badge">4</span>AI presenter (Windows app)</h3><p>A synthetic presenter reads the narration with matching lips and head movement. Choose who, where (left, centre, right) and how big; download more presenters from the gallery.</p></div>
+  The slide floats over it, or blends into it.</p><figure class="shot"><img src="images/dphelp/dp_background.webp" alt="The Background panel on the right: Background, Blend or Frame" width="658" height="240" loading="lazy" decoding="async"></figure></div>
+  <div class="card"><h3><span class="badge">3</span>Transitions</h3><p>Click the transition between two slides to pick one: fades, wipes, pushes, shapes and video "matte" transitions, with their duration.</p><figure class="shot"><img src="images/dphelp/dp_transitions.webp" alt="The transition between two slides, and the transition picker" width="1172" height="524" loading="lazy" decoding="async"></figure></div>
+  <div class="card"><h3><span class="badge">4</span>AI presenter (Windows app)</h3><p>A synthetic presenter reads the narration with matching lips and head movement. Choose who, where (left, centre, right) and how big; download more presenters from the gallery.</p><figure class="shot"><img src="images/dphelp/dp_presenter.webp" alt="Choose your presenter: Daniel, Maria and more to download" width="744" height="664" loading="lazy" decoding="async"></figure></div>
 </div>
-<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg><div><p><strong>In a hurry?</strong> The <span class="ui">Wizard: In a hurry?</span> box picks background videos and a voice for every slide and sets the transitions and timing – then you only press Create.</p></div></div>
+<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg><div><p><strong>In a hurry?</strong> The <span class="ui">Wizard: In a hurry?</span> box picks background videos and a voice for every slide and sets the transitions and timing – then you only press Create.</p><figure class="shot"><img src="images/dphelp/dp_wizard.webp" alt="The Create a quick video button" width="842" height="62" loading="lazy" decoding="async"></figure></div></div>
 
 <h2>Step 3 – Create the video</h2>
 <ol class="steps">
-  <li><span><span class="ui">Preview whole video</span> plays everything as it will look – nothing is saved.</span></li>
-  <li><span><span class="ui">Export video</span> makes the MP4. A video with an AI presenter is made in two parts: the slides, then the presenter – the progress shows both.</span></li>
-  <li><span>When it is ready: <span class="ui">Download video</span>, or <span class="ui">Download for YouTube</span> – a .zip with the video, chapters, captions and a description.</span></li>
-  <li><span>Every video stays in <span class="ui">History</span> with all your choices: open it again to change something and make a new version.</span></li>
+  <li><span><span class="ui">Preview whole video</span> plays everything as it will look – nothing is saved.<figure class="shot"><img src="images/dphelp/dp_export.webp" alt="Preview whole video and Export video, in step 3" width="680" height="200" loading="lazy" decoding="async"></figure></span></li>
+  <li><span><span class="ui">Export video</span> makes the MP4. A video with an AI presenter is made in two parts: the slides, then the presenter – the progress shows both.<figure class="shot"><img src="images/dphelp/dp_progress.webp" alt="Creating your video: the progress of the slides, then of the presenter" width="744" height="584" loading="lazy" decoding="async"></figure></span></li>
+  <li><span>When it is ready: <span class="ui">Download video</span>, or <span class="ui">Download for YouTube</span> – a .zip with the video, chapters, captions and a description.<figure class="shot"><img src="images/dphelp/dp_ready.webp" alt="Your video is ready: Download for YouTube and Download video" width="744" height="616" loading="lazy" decoding="async"></figure></span></li>
+  <li><span>Every video stays in <span class="ui">History</span> with all your choices: open it again to change something and make a new version.<figure class="shot"><img src="images/dphelp/dp_history.webp" alt="History, in the menu on the left" width="700" height="398" loading="lazy" decoding="async"></figure></span></li>
 </ol>
 <div class="hero-actions">
   <a class="btn primary" href="hlpdeckpersona_3.html">Next: Questions &amp; tips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
