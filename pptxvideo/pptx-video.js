@@ -1119,24 +1119,36 @@ export class PptxVideo {
    */
   async exportFast(opts = {}) {
     // Moving backgrounds make H.264 encoding the slowest step by far, so ask for the graphics chip's encoder
-    // (Intel Quick Sync, NVENC, AMF) when the browser says it has one; if it fails, make the video again without it.
-    const hw = await hardwareEncodeOk(opts.container === 'webm' ? 'vp09.00.10.08' : 'avc1.640028', this.W, this.H, this.s.fps);
-    if (hw) {
-      try { return await this._exportFast(opts, 'prefer-hardware'); }
+    // (Intel Quick Sync, NVENC, AMF) when the browser says it has one. Encoders can still fail in the middle of a
+    // video ("Encoding error." – e.g. the graphics chip runs out of memory), and the browser's default choice is
+    // usually that same chip, so the video is made again with less and less help from it:
+    //   graphics chip → browser default → software encoder → software VP9 (any codec but H.264/HEVC)
+    const hw = await hardwareEncodeOk(opts.container === 'webm' ? 'vp09.00.10.08' : (this.W * this.H > 2097152 ? 'avc1.640033' : 'avc1.640028'), this.W, this.H, this.s.fps);
+    const tries = [
+      ...(hw ? [{ hw: 'prefer-hardware' }] : []),
+      { hw: undefined },
+      { hw: 'prefer-software' },
+      ...(opts.container === 'webm' ? [] : [{ hw: 'prefer-software', noAvc: true }]),
+    ];
+    let last = null;
+    for (const t of tries) {
+      try { return await this._exportFast(opts, t.hw, t.noAvc); }
       catch (err) {
         if (opts.signal?.aborted) throw err;
-        console.warn('[Export] the hardware encoder failed, trying again with the default one:', err);
+        last = err;
+        console.warn(`[Export] the ${t.noAvc ? 'software VP9' : (t.hw || 'default')} encoder failed:`, err);
+        opts.onRetry?.(t, err);
       }
     }
-    return this._exportFast(opts, undefined);
+    throw last;
   }
 
-  async _exportFast({ container = 'mp4', signal = null, onProgress = null } = {}, hardwareAcceleration) {
+  async _exportFast({ container = 'mp4', signal = null, onProgress = null } = {}, hardwareAcceleration, noAvc = false) {
     if (this.s.watermark) await MARK_LOGO?.decode?.().catch(() => {});
-    this.encoderKind = hardwareAcceleration ? 'hardware' : 'default';
+    this.encoderKind = noAvc ? 'software VP9' : hardwareAcceleration === 'prefer-hardware' ? 'hardware' : hardwareAcceleration === 'prefer-software' ? 'software' : 'default';
     const MB = await loadMediabunny();
     const { Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = MB;
-    const candidates = container === 'mp4' ? ['avc', 'hevc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'];
+    const candidates = container === 'mp4' ? (noAvc ? ['vp9', 'av1'] : ['avc', 'hevc', 'vp9', 'av1']) : ['vp9', 'vp8', 'av1'];
     const codec = await getFirstEncodableVideoCodec(candidates, { width: this.W, height: this.H });
     if (!codec) throw new Error(`No ${container.toUpperCase()} video encoder is available in this browser.`);
 
@@ -1227,6 +1239,11 @@ export class PptxVideo {
       st.frames = n; st.totalMs = performance.now() - tStart;
       source.close?.();
       await output.finalize();
+    } catch (err) {
+      await pendingEnc?.catch(() => {});
+      for (const q of pre.values()) await q.p.catch(() => {});
+      try { await output.cancel(); } catch {}
+      throw err;
     } finally {
       for (const p of this.readers.values()) { try { (await p).close(); } catch {} }
       this.readers.clear();

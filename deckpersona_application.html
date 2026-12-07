@@ -9,7 +9,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.04.1">
+<meta name="dp-page-version" content="2026.12.04.2">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -7907,6 +7907,7 @@ ${parts.join('\n\n')}
         const t0 = performance.now();
         const blob = await pv.exportFast({
           container, signal: job.signal,
+          onRetry: () => { setBar($('videoProgress'), 0); setVStatus('The video encoder stopped – making the video again with another encoder…'); rProg(null, 'Trying another video encoder…'); },
           onProgress: (done, total, s) => {
             setBar($('videoProgress'), done / total);
             onFraction?.(done / total);
