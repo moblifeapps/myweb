@@ -1,0 +1,65 @@
+DECKPERSONA SCRIPT 1
+title: Fractions and Percentages Made Easy
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #F39C12
+
+--- scene ---
+layout: title
+heading: Fractions and Percentages
+subheading: Learn math using pizza and shopping!
+background: pizza slices wooden table
+category: food
+alt: colorful shopping store
+say:
+Have you ever shared a pizza with friends or spotted a big discount while shopping? Congratulations! You've already used fractions and percentages without even realizing it. Today, we're going to discover how these two important math ideas work using simple examples from everyday life. And don't worry, it's easier than you think!
+
+--- scene ---
+layout: bullets
+heading: Understanding Fractions
+- A fraction represents part of a whole
+- Numerator shows the parts we have
+- Denominator shows the total parts
+background: pizza sliced into pieces
+category: food
+alt: chocolate bar divided into squares
+say:
+Imagine a delicious pizza cut into eight equal slices. You eat three slices. Your fraction is three eighths. The number on top, called the numerator, tells us how many slices you have. The number below, called the denominator, tells us how many equal slices make the whole pizza.
+
+--- scene ---
+layout: numbers
+heading: Fractions Can Become Percentages
+- 1/2 | 50 percent
+- 1/4 | 25 percent
+- 3/4 | 75 percent
+background: pizza slices closeup
+category: food
+alt: circular fraction educational diagram
+say:
+Now let's connect fractions to percentages! A percentage simply tells us how many parts we have out of one hundred. One half is exactly fifty percent. One quarter is twenty-five percent. And three quarters is seventy-five percent. Think of percentages as another way to describe parts of a whole.
+
+--- scene ---
+layout: steps
+heading: Percentages While Shopping
+- Find the original price
+- Calculate the discount
+- Subtract it from the original price
+background: shopping sale price tags
+category: business
+alt: shopping basket supermarket
+say:
+Let's go shopping! Imagine a shop offers a twenty percent discount on an item costing fifty euros. Twenty percent of fifty is ten euros. That means you save ten euros. Subtract the discount from the original price, and you pay forty euros. That's percentages helping you make smarter shopping decisions!
+
+--- scene ---
+layout: closing
+heading: You're a Math Expert!
+subheading: Find fractions and percentages in your everyday life.
+background: pizza shopping groceries table
+category: education
+alt: students learning mathematics classroom
+say:
+Let's remember what we learned. Fractions show parts of a whole, while percentages express those parts out of one hundred. They are closely connected and appear everywhere, from sharing pizza to shopping discounts. Here's your challenge: next time you see a sale sign or share a pizza, try calculating the fraction or percentage yourself!
