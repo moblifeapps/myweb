@@ -1,0 +1,99 @@
+DECKPERSONA SCRIPT 1
+title: The Fall of the Roman Empire
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #C9A45C
+
+--- scene ---
+layout: title
+heading: The Fall of Rome
+subheading: How the greatest empire in the ancient world collapsed
+background: ancient Rome ruins aerial
+category: history
+alt: Roman Colosseum ancient architecture
+say:
+Imagine controlling enormous territories, powerful armies, and some of the greatest cities in history. That was the Roman Empire. Yet, despite its incredible power, the Western Roman Empire eventually collapsed. How did this happen? There was no single cause. Instead, several serious problems weakened Rome over many years.
+
+--- scene ---
+layout: bullets
+heading: Political Instability
+- Weak and unpopular emperors
+- Frequent changes of leadership
+- Corruption and power struggles
+background: ancient Roman senate marble
+category: history
+alt: Roman emperor statue
+say:
+One major problem was political instability. Emperors often fought for power, and some were removed or killed by their rivals. Leadership changed frequently, making it difficult to govern such a large empire. Corruption also weakened public trust. Rome needed strong and stable leadership, but increasingly, it struggled to find it.
+
+--- scene ---
+layout: bullets
+heading: Economic Problems
+- Heavy taxes on citizens
+- Rising government expenses
+- Trade and production difficulties
+background: ancient Roman marketplace
+category: history
+alt: ancient Roman coins gold
+say:
+Rome also faced serious economic difficulties. Maintaining its enormous army, government, and infrastructure required huge amounts of money. Taxes placed pressure on ordinary people, while economic problems affected trade and production. As the empire became harder to manage, its financial resources were increasingly stretched.
+
+--- scene ---
+layout: bullets
+heading: A Weakened Military
+- Expensive army maintenance
+- Internal conflicts among soldiers
+- Difficulty defending distant borders
+background: Roman soldiers ancient battlefield
+category: history
+alt: Roman military armor shields
+say:
+The Roman army had once been one of the most powerful military forces in the world. But over time, defending such enormous borders became increasingly difficult. Civil wars also weakened military strength. Rome sometimes relied on foreign soldiers and groups, making its military organization more complicated and difficult to control.
+
+--- scene ---
+layout: bullets
+heading: Invasions and Migrations
+- Visigoths entered Roman territory
+- Vandals attacked Roman lands
+- Huns increased pressure on borders
+background: ancient barbarian invasions Europe
+category: history
+alt: ancient warriors historical reenactment
+say:
+Meanwhile, different groups were moving into Roman territory. The Huns pushed other peoples westward, increasing pressure on Roman borders. The Visigoths entered Roman lands, and other groups, including the Vandals, challenged Roman control. These movements and conflicts placed even greater pressure on an empire that was already struggling.
+
+--- scene ---
+layout: statement
+heading: Rome Became Two Empires
+subheading: The Western and Eastern Roman Empires
+background: ancient Constantinople Roman architecture
+category: history
+alt: Roman Empire historical map
+say:
+Another important development happened in the fourth century. The Roman Empire was divided into western and eastern parts, each with its own emperor. This division made administration easier in some ways, but the western half became increasingly vulnerable. The eastern half, with its capital at Constantinople, remained powerful for many centuries.
+
+--- scene ---
+layout: numbers
+heading: The Final Years of Western Rome
+- 410 CE | Rome was sacked by Visigoths
+- 455 CE | Vandals sacked Rome
+- 476 CE | Last western emperor removed
+background: ancient Rome ruined buildings
+category: history
+alt: Roman emperor ancient coin
+say:
+The Western Roman Empire continued to weaken. In four hundred and ten, the Visigoths sacked Rome. In four hundred and fifty-five, the Vandals attacked the city again. Finally, in four hundred and seventy-six, the last western emperor, Romulus Augustulus, was removed from power. This date is traditionally used to mark the fall of the Western Roman Empire.
+
+--- scene ---
+layout: closing
+heading: Why Did Rome Fall?
+subheading: Remember: Rome fell because many problems combined.
+background: Roman Forum ruins sunset
+category: history
+alt: ancient Roman columns sunset
+say:
+So, did Rome fall because of one invasion or one bad emperor? No. Political instability, economic difficulties, military weaknesses, invasions, and the division of the empire all contributed. The Eastern Roman Empire continued as the Byzantine Empire for nearly another thousand years. Now think about this: which of these causes do you believe weakened Rome the most?
