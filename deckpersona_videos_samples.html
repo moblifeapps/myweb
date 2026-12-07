@@ -57,8 +57,9 @@
   .sample { margin: 18px 0 0; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
   .sample-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--text2); }
   .sample-top .count { padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #c9d6ff; }
-  .cols { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr) minmax(0, 1.45fr); gap: 16px; align-items: start; }
-  .col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  .cols { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr) minmax(0, 1.45fr); gap: 16px; align-items: stretch; }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; min-height: 30px; font-size: 13px; font-weight: 700; letter-spacing: 1px;
     text-transform: uppercase; color: var(--text3); }
   .col h3 .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent);
     color: #fff; font-size: 12px; letter-spacing: 0; }
@@ -69,7 +70,8 @@
   .idea::after { content: "\201D"; color: var(--accent); font-weight: 800; margin-left: 2px; }
   .resp { margin: 0; padding: 12px 14px; border-radius: 12px; background: #0b0d13; border: 1px solid var(--border);
     font: 12.5px/1.5 ui-monospace, Consolas, "Cascadia Mono", monospace; color: #cfd6e6; white-space: pre-wrap;
-    word-break: break-word; max-height: 330px; overflow: auto; }
+    word-break: break-word; overflow: auto;
+    flex: 1 1 auto; min-height: 140px; contain: size; }   /* as tall as the video next to it, never taller */
   .resp.empty, .vid .soon { color: var(--text3); font-family: inherit; font-size: 14px; }
   .vid { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 16/9; border: 1px solid var(--border); }
   .vid video { display: block; width: 100%; height: 100%; background: #000; }
@@ -86,6 +88,7 @@
   .back:hover { color: var(--accent); }
   @media (max-width: 1000px) {
     .cols { grid-template-columns: 1fr; }
+    .resp { contain: none; flex: none; max-height: 300px; }
     .catnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .how3 { grid-template-columns: 1fr; }
     .cat-head { padding: 18px; }
