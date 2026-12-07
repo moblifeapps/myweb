@@ -1,0 +1,81 @@
+DECKPERSONA SCRIPT 1
+title: Photosynthesis: How Plants Make Their Food
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #38A169
+
+--- scene ---
+layout: title
+heading: How Do Plants Make Their Own Food?
+subheading: Discover the amazing process of photosynthesis
+background: green leaves sunlight closeup
+category: nature
+alt: green forest canopy
+say:
+Have you ever wondered how plants survive without going to the supermarket? They don't need to buy food or cook meals! Plants have an incredible ability to make their own food using sunlight. This amazing process is called photosynthesis. Let's explore how it works and why it is so important for life on Earth!
+
+--- scene ---
+layout: bullets
+heading: What Do Plants Need?
+- Sunlight for energy
+- Water from the soil
+- Carbon dioxide from air
+- Chlorophyll inside their leaves
+background: green plant leaves sunlight
+category: nature
+alt: plant growing in garden
+say:
+Photosynthesis happens mainly inside the leaves. But plants need a few important things to make it work. Their roots absorb water from the soil. Their leaves take in a gas called carbon dioxide from the air. They also capture energy from sunlight using a green substance called chlorophyll.
+
+--- scene ---
+layout: statement
+heading: Sunlight Powers the Whole Process!
+subheading: Chlorophyll captures light energy.
+background: sunlight shining through green leaves
+category: nature
+alt: sun rays through forest trees
+say:
+Think of sunlight as the energy that starts everything! Inside the leaves are tiny structures called chloroplasts. These contain chlorophyll, the green substance that absorbs sunlight. The captured energy helps the plant turn water and carbon dioxide into something useful. It's almost like a tiny natural food factory working inside every leaf!
+
+--- scene ---
+layout: steps
+heading: How Photosynthesis Works
+- Roots absorb water
+- Leaves take in carbon dioxide
+- Chlorophyll captures sunlight
+- The plant makes glucose
+background: green leaf macro sunlight
+category: science
+alt: plant roots soil closeup
+say:
+Now let's put everything together. First, the roots collect water from the soil. Next, carbon dioxide enters the leaves through tiny openings. Chlorophyll captures energy from sunlight. Using this energy, the plant changes water and carbon dioxide into glucose, a type of sugar. This sugar provides energy and helps the plant grow.
+
+--- scene ---
+layout: compare
+heading: What Goes In and What Comes Out?
+left_title: Inputs
+- Water
+- Carbon dioxide
+- Light energy
+right_title: Outputs
+- Glucose
+- Oxygen
+background: green plant leaves sunlight
+category: science
+alt: oxygen bubbles aquatic plants
+say:
+Here is something really cool! Photosynthesis produces two important things. The first is glucose, which the plant uses for energy and growth. The second is oxygen, which is released into the air. That's right! The oxygen we breathe is partly produced by plants through photosynthesis. Plants help make our planet a place where we can live.
+
+--- scene ---
+layout: closing
+heading: Plants Make Life Possible!
+subheading: Look at a plant and remember its amazing work.
+background: green forest sunlight morning
+category: nature
+alt: green meadow trees sunshine
+say:
+So now you know the secret behind green plants! They use sunlight, water and carbon dioxide to make glucose and release oxygen. Photosynthesis is essential for plants and for life on Earth. Next time you see a tree or a flower, remember the amazing process happening inside its leaves. Can you explain photosynthesis to someone else today?
