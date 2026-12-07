@@ -1134,7 +1134,7 @@ export class PptxVideo {
     for (const t of tries) {
       try { return await this._exportFast(opts, t.hw, t.noAvc); }
       catch (err) {
-        if (opts.signal?.aborted) throw err;
+        if (opts.signal?.aborted || err?.notEncoder) throw err;
         last = err;
         console.warn(`[Export] the ${t.noAvc ? 'software VP9' : (t.hw || 'default')} encoder failed:`, err);
         opts.onRetry?.(t, err);
@@ -1166,7 +1166,8 @@ export class PptxVideo {
       const acodec = await getFirstEncodableAudioCodec(container === 'mp4' ? ['aac', 'opus'] : ['opus', 'vorbis'],
         { numberOfChannels: 1, sampleRate: 48000 });
       if (!acodec) throw new Error('No audio encoder is available in this browser for ' + container.toUpperCase() + '.');
-      narration = await this.narrationTrack(48000);
+      try { narration = await this.narrationTrack(48000); }
+      catch (err) { throw Object.assign(new Error('The narration could not be prepared: ' + (err?.message || err)), { notEncoder: true }); }
       audioSource = new AudioBufferSource({ codec: acodec, quality: QUALITY_HIGH });
       output.addAudioTrack(audioSource);
       this.audioCodec = acodec;
@@ -1174,11 +1175,24 @@ export class PptxVideo {
     await output.start();
     if (audioSource) { await audioSource.add(narration); audioSource.close?.(); }
 
-    const reader = async (src) => {
-      if (!this.readers.has(src)) {
+    // A background that can't be read (a network drop while streaming it, a broken file…) is left out with a note,
+    // instead of stopping the whole video. One more try first: streams from a server can drop once.
+    this.warnings = [];
+    const bgName = (src) => typeof src === 'string' ? decodeURIComponent(src.split('/').pop().split('?')[0]) : (src?.name || 'a background video');
+    const skip = (src, err, what = 'background video') => {
+      const msg = `${what} "${bgName(src)}" was left out (${err?.message || err})`;
+      if (!this.warnings.includes(msg)) { this.warnings.push(msg); console.warn('[Export] ' + msg, err); }
+    };
+    const NONE = { at: async () => null, close: async () => {} };
+    const open = async (src) => {
+      for (let k = 0; ; k++) {
         const r = new BgReader(src, this.W, this.H, this.loop);
-        this.readers.set(src, r.init().then(() => r));
+        try { await r.init(); return r; }
+        catch (err) { await r.close(); if (k >= 1 || signal?.aborted) throw err; await new Promise(z => setTimeout(z, 1200)); }
       }
+    };
+    const reader = async (src) => {
+      if (!this.readers.has(src)) this.readers.set(src, open(src).catch(err => { skip(src, err); return NONE; }));
       return this.readers.get(src);
     };
 
@@ -1191,12 +1205,23 @@ export class PptxVideo {
     // The steps overlap: while the encoder works on frame n (the canvas is copied when it is handed over), the next
     // background frames are already being decoded and frame n+1 is drawn.
     const pre = new Map();                                // source -> { t, p }: background frame asked for ahead
+    const safeAt = async (key, t) => {
+      const r = await reader(key);
+      try { return await r.at(t); }
+      catch (err) {                                     // the stream broke in the middle: reopen it once, else leave it out
+        if (signal?.aborted) return null;
+        try { await r.close(); } catch {}
+        this.readers.set(key, open(key).catch(e => { skip(key, e); return NONE; }));
+        try { return await (await this.readers.get(key)).at(t); }
+        catch (e2) { skip(key, e2); this.readers.set(key, Promise.resolve(NONE)); return null; }
+      }
+    };
     const bgAt = async (key, t) => {
       const q = pre.get(key);
       if (q) { pre.delete(key); const c = await q.p; if (Math.abs(q.t - t) < 1e-6) return c; }
-      return (await reader(key)).at(t);
+      return safeAt(key, t);
     };
-    const prefetch = (key, t) => { if (!pre.has(key)) pre.set(key, { t, p: reader(key).then(r => r.at(t)) }); };
+    const prefetch = (key, t) => { if (!pre.has(key)) pre.set(key, { t, p: safeAt(key, t).catch(() => null) }); };
     let pendingEnc = null;
     try {
       for (const seg of this.segs) {
@@ -1219,7 +1244,8 @@ export class PptxVideo {
             bgs[i] = c ? { src: c, w: c.width, h: c.height } : null;
             perSource.set(key, { t, bg: bgs[i] });
           }
-          if (seg.kind === 'trans' && seg.t.kind === 'matte' && !seg.matte) await this._loadMatte(seg);
+          if (seg.kind === 'trans' && seg.t.kind === 'matte' && !seg.matte && !seg.matteFailed)
+            await this._loadMatte(seg).catch(err => { seg.matteFailed = true; skip(seg.t.url, err, 'transition'); });
           if (pendingEnc) { const t0 = performance.now(); await pendingEnc; st.encMs += performance.now() - t0; }
           const t1 = performance.now();
           this._compose(seg, tGlobal - seg.t0, bgs);

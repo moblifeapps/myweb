@@ -9,7 +9,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.07.1">
+<meta name="dp-page-version" content="2026.12.07.3">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -5688,7 +5688,20 @@
     });
     APP.send('avatarRender', { video, avatar: items[0].avatar, placement: items[0].placement, heightPercent: items[0].heightPercent, style: avDeck.style, strength: avDeck.strength, slides: items, addNarration: false, looks: avLooksPayload() });
     const d = await result;
-    const out = await fetch(APP.origin + d.url).then(r => r.blob());
+    if (!d?.url) throw new Error('The app made the video but did not say where it is' + (d?.file ? ` (${d.file})` : '') + '.');
+    // The app has just written the file (a virus scanner may still be reading it): try a few times
+    const src = APP.origin + d.url;
+    let out = null, lastErr = null;
+    for (let k = 0; k < 5 && !out; k++) {
+      try {
+        const r = await fetch(src, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`the app answered ${r.status}`);
+        out = await r.blob();
+        if (!out.size) { out = null; throw new Error('the file was empty'); }
+      } catch (e) { lastErr = e; console.warn('[Avatar] loading the finished video', k + 1, e); await new Promise(z => setTimeout(z, 1500 * (k + 1))); }
+    }
+    // still not loaded: use the app's file directly (the page plays and downloads it from the app)
+    if (!out) return { blob: null, src, name: d.name, file: d.file, size: d.size || 0, warn: lastErr?.message || String(lastErr) };
     return { blob: out, name: d.name, file: d.file };
   }
 
@@ -7276,7 +7289,7 @@ ${parts.join('\n\n')}
   try { pastHistory = JSON.parse(localStorage.getItem('pptxHistory') || '[]'); } catch {}
   function addHistory(blob, name, ext, extra) {
     histList.unshift({ url: lastVideoUrl, name, ext, size: blob.size, when: Date.now(), info: extra.replace(/^ · /, '') });
-    while (histList.length > 12) URL.revokeObjectURL(histList.pop().url);   // keep memory in check
+    while (histList.length > 12) { const u = histList.pop().url; if (u?.startsWith('blob:')) URL.revokeObjectURL(u); }   // keep memory in check
     try {
       const meta = [...histList.map(({ name, ext, size, when, info }) => ({ name, ext, size, when, info })), ...pastHistory].slice(0, 30);
       localStorage.setItem('pptxHistory', JSON.stringify(meta));
@@ -7383,7 +7396,7 @@ ${parts.join('\n\n')}
     };
   }
   /** Called when a video is finished: keep the project (and the video, when there is room) for History. */
-  async function saveProject(videoBlob, name, ext, info) {
+  async function saveProject(videoBlob, name, ext, info, size = videoBlob?.size || 0) {
     if (!deckFile || !slides.length) return;
     let thumb = null;
     try {
@@ -7391,10 +7404,10 @@ ${parts.join('\n\n')}
       if (c?.width) { const t = makeCanvas(320, Math.round(320 * c.height / c.width)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); thumb = t.toDataURL('image/jpeg', 0.75); }
     } catch {}
     const p = {
-      id: Date.now(), when: Date.now(), name, ext, size: videoBlob.size, info: info.replace(/^ · /, ''),
+      id: Date.now(), when: Date.now(), name, ext, size, info: info.replace(/^ · /, ''),
       title: fileBaseName, deck: deckFile, deckName: deckFile.name, state: captureState(), thumb,
       audio: slides.map(s => s.buffer ? new Blob([wavOf(s.buffer)], { type: 'audio/wav' }) : null),
-      video: videoBlob,
+      video: videoBlob || null,
     };
     try { await projPut(p); }
     catch (err) {                                        // no room for the video itself: keep the project without it
@@ -7762,18 +7775,20 @@ ${parts.join('\n\n')}
     updateNav();
   }
 
-  function showResult(blob, ext, extra = '') {
-    lastVideoUrl = URL.createObjectURL(blob);            // earlier results stay usable from History
+  function showResult(blob, ext, extra = '', fromApp = null) {
+    // fromApp {src, size}: the finished video is played and downloaded straight from the DeckPersona app
+    lastVideoUrl = fromApp?.src || URL.createObjectURL(blob);   // earlier results stay usable from History
+    const vsize = blob?.size ?? fromApp?.size ?? 0;
     $('resultVideo').src = lastVideoUrl;
     const a = $('downloadLink');
     a.href = lastVideoUrl;
     a.download = `${fileBaseName}.${ext}`;
     a.style.display = 'inline-block';
-    setVStatus(`Done – ${fmtSize(blob.size)} ${ext.toUpperCase()}${extra}.`);
-    addHistory(blob, a.download, ext, extra);
+    setVStatus(`Done – ${vsize ? fmtSize(vsize) + ' ' : ''}${ext.toUpperCase()}${extra}.`);
+    addHistory({ size: vsize }, a.download, ext, extra);
     FB.videoDone({ video: a.download, info: String(extra || '').replace(/^\s*·\s*/, '') });
-    saveProject(blob, a.download, ext, extra).catch(err => console.warn('History', err));
-    const meta = `${fmtSize(blob.size)} · ${ext.toUpperCase()}${extra}`;
+    saveProject(blob, a.download, ext, extra, vsize).catch(err => console.warn('History', err));
+    const meta = `${vsize ? fmtSize(vsize) + ' · ' : ''}${ext.toUpperCase()}${extra}`;
     R.last = { url: lastVideoUrl, name: a.download, base: fileBaseName, meta, plan: lastPlan };
     rFinal(lastVideoUrl, a.download, meta);
     // with the DeckPersona app: a Windows notification "Your video is ready" (a click brings back the final video)
@@ -7858,9 +7873,10 @@ ${parts.join('\n\n')}
     setVStatus('Preparing…');
     const container = $('containerSel').value;
     const engine = $('engineSel').value;
-    let pv = null;
+    let pv = null, step = 'preparing the video';       // named in the error message if something fails
     try {
       if (slides.some(s => s.bg?.px && !s.bg.source)) {
+        step = 'downloading the background videos';
         rProg(null, 'Downloading the background videos…');
         setVStatus('Downloading the background videos from Pixabay…');
         await ensureBackgrounds();
@@ -7870,9 +7886,11 @@ ${parts.join('\n\n')}
       if (APP.isDesktop && APP.connected) APP.send('avatarIdle');
       let bgFiles = null;
       if (slides.some(s => s.bg?.px)) {
+        step = 'choosing the background video sizes';
         rProg(null, 'Choosing the background video sizes…');
         bgFiles = await exportSources(proWidth());
       }
+      step = 'preparing the slides';
       pv = new PptxVideo(renderer, readSettings(bgFiles));
       capturePlan(pv);
       showLive(pv.out);
@@ -7886,27 +7904,32 @@ ${parts.join('\n\n')}
         if (!withAvatar) return showResult(blob, ext, extra);
         R.range = [R.range[1], fullRange[1]];
         R.part = { name: 'Part 2 of 2: the AI avatar', t0: performance.now() };
+        step = 'adding the AI avatar';
         setVStatus('Adding the AI avatar…');
         let r;
         try { r = await avAddToVideo(blob, ext, job.signal); }
         catch (err) {
           if (job?.signal.aborted) throw err;
           // the slides video is fine: give it, and say why the avatar is missing
-          showResult(blob, ext, extra + ' · without the avatar');
-          setVStatus('The AI avatar could not be added: ' + err.message, true);
+          console.error('[Avatar] not added', err);
+          showResult(blob, ext, extra + ' · without the avatar (' + (err?.message || err) + ')');
+          setVStatus('The AI avatar could not be added: ' + (err?.message || err), true);
           return;
         }
         if (!r) return showResult(blob, ext, extra);
         R.range = fullRange;
-        showResult(r.blob, 'mp4', extra + ' · with AI avatar');
+        if (r.blob) showResult(r.blob, 'mp4', extra + ' · with AI avatar');
+        else showResult(null, 'mp4', extra + ' · with AI avatar', { src: r.src, size: r.size });
       };
       rProg(0, 'Making the video…');
 
       if (engine === 'fast') {
+        step = 'loading the video encoder';
         setVStatus('Loading encoder…');
         rProg(null, 'Warming up the encoder…');
         await loadMediabunny();
         rProg(null, 'Rendering and encoding the video…');
+        step = 'making the video';
         const t0 = performance.now();
         const blob = await pv.exportFast({
           container, signal: job.signal,
@@ -7925,7 +7948,9 @@ ${parts.join('\n\n')}
         const sx = pv.stats, sec = (ms) => Math.round(ms / 1000) + ' s';
         const where = sx?.frames ? ` (waiting on: backgrounds ${sec(sx.bgMs)} · drawing ${sec(sx.drawMs)} · ${sx.encoder || ''} encoder ${sec(sx.encMs)})` : '';
         if (sx?.frames) console.info('[Export] stats', sx);
-        await addAvatar(blob, container, ` · ${fmtTime(pv.totalMs / 1000)} of video${pv.hasNarration ? ' with narration (' + pv.audioCodec.toUpperCase() + ')' : ''} made in ${secs.toFixed(1)} s${where}`);
+        const left = pv.warnings?.length ? ' · ' + pv.warnings.join(' · ') : '';
+        if (left) console.warn('[Export] left out:', pv.warnings);
+        await addAvatar(blob, container, `${left} · ${fmtTime(pv.totalMs / 1000)} of video${pv.hasNarration ? ' with narration (' + pv.audioCodec.toUpperCase() + ')' : ''} made in ${secs.toFixed(1)} s${where}`);
       } else {
         const wantAudio = pv.hasNarration;
         const mime = mrMime(container, wantAudio) || mrMime(container === 'mp4' ? 'webm' : 'mp4', wantAudio);
@@ -7957,8 +7982,9 @@ ${parts.join('\n\n')}
       }
     } catch (err) {
       console.error(err);
-      setVStatus('Export failed: ' + (err?.message || err), true);
-      if (!quick.running) rMessage('The video could not be made', esc(String(err?.message || err)), { error: true });
+      const why = `${err?.message || err} (while ${step})`;
+      setVStatus('Export failed: ' + why, true);
+      if (!quick.running) rMessage('The video could not be made', esc(why), { error: true });
     } finally {
       pv?.dispose();
       job = null;
