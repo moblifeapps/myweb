@@ -1,0 +1,89 @@
+DECKPERSONA SCRIPT 1
+title: Smartphone Battery Myths Debunked
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #10b981
+
+--- scene ---
+layout: title
+heading: Smartphone Battery Myths Debunked
+subheading: Four common charging habits you can stop worrying about
+background: smartphone charging cable desk
+category: computer
+alt: modern phone screen dark
+say:
+We all want our phone batteries to last longer, yet most of the advice we hear online is outdated. Modern smartphones are much smarter than older devices when it comes to managing power. Today, we are going to clear up four common charging myths so you can charge your phone with confidence.
+
+--- scene ---
+layout: compare
+heading: Myth 1: Overnight Charging
+left_title: The Old Myth
+- Leaving it plugged in overcharges
+- Batteries swell or lose capacity
+right_title: The Modern Reality
+- Smart chips stop power flow
+- Heat causes wear, not time
+background: bedside table smartphone night
+category: computer
+alt: charging cable plug close
+say:
+Many people worry that leaving their phone plugged in overnight will ruin the battery. In reality, modern phones automatically stop drawing extra power once they reach full charge. The real enemy of battery health is excess heat, so simply avoid keeping your phone under a pillow while it charges.
+
+--- scene ---
+layout: compare
+heading: Myth 2: Draining to Zero
+left_title: The Old Myth
+- Drain completely before recharging
+- Prevents battery memory effect
+right_title: The Modern Reality
+- Lithium batteries hate deep drains
+- Frequent top-ups are much healthier
+background: smartphone battery icon screen
+category: computer
+alt: hand holding mobile phone
+say:
+Older nickel batteries needed to be fully drained to stay calibrated, which started this stubborn myth. Today, smartphones use lithium-ion batteries that actually wear out faster when they drop all the way to zero. Plugging your phone in for quick top-ups throughout the day is much gentler on the battery.
+
+--- scene ---
+layout: compare
+heading: Myth 3: Closing Background Apps
+left_title: The Old Myth
+- Swiping apps saves battery life
+- Open apps constantly drain power
+right_title: The Modern Reality
+- Background apps stay frozen
+- Reopening them uses more energy
+background: scrolling smartphone apps screen
+category: computer
+alt: person using mobile device
+say:
+Force-closing all your apps does not save battery life, and it can actually drain it faster. Your phone already freezes background apps so they use almost zero energy. When you swipe an app away and reopen it later, your phone has to work harder to load everything from scratch.
+
+--- scene ---
+layout: compare
+heading: Myth 4: Using Off-Brand Chargers
+left_title: The Old Myth
+- Only original chargers are safe
+- Any third-party cable ruins batteries
+right_title: The Modern Reality
+- Certified third-party gear is safe
+- Cheap uncertified knockoffs pose risks
+background: usb charging cables desk
+category: computer
+alt: electronics repair circuit board
+say:
+You do not have to buy expensive chargers directly from your phone maker to stay safe. Reputable third-party chargers that carry official safety certifications regulate power just as well as the original box accessories. You only need to avoid cheap, uncertified knockoffs that lack proper surge and heat protection.
+
+--- scene ---
+layout: closing
+heading: Charge Smarter Every Day
+subheading: Check your phone battery health settings today
+background: sunlit desk modern smartphone
+category: computer
+alt: minimalist workspace laptop phone
+say:
+Taking care of your smartphone battery is much simpler than the rumors make it seem. [smile] Keep your phone cool, top it up whenever it is convenient, and stick to certified chargers. Take a quick look inside your phone battery settings today to turn on optimized charging and extend your battery lifespan!

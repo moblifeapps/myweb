@@ -1,0 +1,102 @@
+DECKPERSONA SCRIPT 1
+title: How Compound Interest Works
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #10b981
+
+--- scene ---
+layout: title
+heading: How Compound Interest Works
+subheading: Turn small savings into steady long-term growth
+background: coins glass jar sunlight
+category: business
+alt: green plant growing soil
+say:
+What if your money could earn money all by itself, even while you sleep? That is the simple magic behind compound interest. In the next two minutes, we will break down how it works using easy everyday numbers so you can start building wealth with confidence.
+
+--- scene ---
+layout: statement
+heading: Interest earned on both your original money and past interest.
+subheading: The snowball effect for your savings
+background: snow rolling downhill mountain
+category: nature
+alt: water ripples calm lake
+say:
+With normal interest, you only earn a reward on the cash you originally put in. Compound interest goes one step further. You earn interest on your starting deposit, and then you earn even more interest on top of the interest you already collected.
+
+--- scene ---
+layout: compare
+heading: Simple vs. Compound Growth
+left_title: Simple Interest
+- Only pays on starting deposit
+- Grows in a flat straight line
+right_title: Compound Interest
+- Pays on deposit plus past interest
+- Accelerates faster every single year
+background: notebook pen coffee desk
+category: business
+alt: minimalist office calculator paper
+say:
+To see why this matters, compare two ways your savings can grow. Simple interest adds the exact same small amount every year, moving in a slow, straight line. Compound interest keeps adding interest to a larger and larger balance, creating a curve that bends upward faster over time.
+
+--- scene ---
+layout: steps
+heading: A Simple Example
+- Start with 100 dollars saved
+- Earn 10 percent in year one
+- New balance becomes 110 dollars
+- Year two earns on 110 dollars
+background: counting banknotes hands close
+category: business
+alt: savings piggy bank table
+say:
+Let us walk through this with clean numbers. Imagine you save one hundred dollars in an account earning ten percent a year. After the first year, you earn ten dollars, giving you one hundred and ten dollars. In year two, you earn ten percent on that full amount, adding eleven dollars instead of ten.
+
+--- scene ---
+layout: numbers
+heading: Watching 100 Dollars Grow
+- 110 | dollars after year one
+- 121 | dollars after year two
+- 259 | dollars after year ten
+background: financial chart screen calm
+category: business
+alt: modern desk laptop graphs
+say:
+That extra single dollar in year two might look tiny at first, yet watch what happens if you leave it alone. By year ten, without adding another penny of your own cash, that original one hundred dollars grows to two hundred and fifty-nine dollars.
+
+--- scene ---
+layout: bullets
+heading: What Fuels Compound Growth?
+- Starting as early as you can
+- Adding small amounts on a schedule
+- Leaving your balance untouched to grow
+- Choosing steady, reliable return rates
+background: hourglass sand flowing macro
+category: backgrounds
+alt: sunrise horizon calm ocean
+say:
+Three simple habits make compound interest work much harder for you. First, start early because time is your biggest advantage. Second, add small amounts regularly, even if it is just a few dollars a week. Finally, be patient and avoid withdrawing your gains too soon.
+
+--- scene ---
+layout: quote
+quote: Compound interest is the eighth wonder of the world.
+author: Common Financial Saying
+background: library books warm light
+category: education
+alt: open journal wooden table
+say:
+There is a famous saying in finance that calls compound interest the eighth wonder of the world. Those who understand it earn it, while those who ignore it often end up paying it on loans and credit cards. Keeping it on your side changes everything.
+
+--- scene ---
+layout: closing
+heading: Start Your Snowball Today
+subheading: Open a high-yield savings or beginner investment account
+background: sunlit home office desk
+category: business
+alt: person smiling laptop morning
+say:
+You do not need a fortune to benefit from compounding, you just need to begin. [smile] Your next step today is to set up an automatic transfer, even a small one, into a savings or beginner investment account. Give your money time, and watch what it can build!

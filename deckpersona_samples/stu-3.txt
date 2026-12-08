@@ -1,0 +1,73 @@
+```text
+DECKPERSONA SCRIPT 1
+title: Student Study Habits Survey Overview
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563eb
+
+--- scene ---
+layout: title
+heading: Student Study Habits Survey
+subheading: Key patterns from our university research study
+background: university library students studying
+category: education
+alt: open notebook desk lamp
+say:
+How do university students actually prepare for exams, and which habits lead to better academic focus? Our recent campus survey examined everyday study routines across different majors. Today, we will walk through the main findings to help students and educators understand what works best.
+
+--- scene ---
+layout: bullets
+heading: Common Study Environments
+- Quiet library spaces remain top choice
+- Home desks offer comfort and flexibility
+- Study groups help with difficult concepts
+- Noisy cafes often reduce deep focus
+background: quiet library bookshelves sunlight
+category: education
+alt: student writing notes laptop
+say:
+Where students choose to study plays a big role in how well they concentrate. Most survey participants prefer quiet campus libraries or dedicated home desks when tackling heavy reading. While group spaces work well for discussing tough topics, noisy social areas frequently interrupt deep focus.
+
+--- scene ---
+layout: compare
+heading: Active vs. Passive Study Methods
+left_title: Active Study Habits
+- Testing yourself with practice questions
+- Summarizing notes in your own words
+right_title: Passive Study Habits
+- Re-reading textbooks multiple times
+- Highlighting pages without taking notes
+background: writing notebook pen close
+category: education
+alt: flashcards study desk minimal
+say:
+The survey also revealed a clear split in how students review course material. Many students still rely on passive habits like re-reading chapters or highlighting text. However, students who use active techniques, such as self-testing and summarizing ideas aloud, report feeling much more confident before exams.
+
+--- scene ---
+layout: bullets
+heading: Biggest Obstacles to Consistency
+- Leaving exam preparation until the last minute
+- Frequent notifications from phones and laptops
+- Irregular sleep schedules during busy weeks
+- Unclear weekly goals for independent study
+background: smartphone desk coffee cup
+category: computer
+alt: clock books university desk
+say:
+Even motivated students run into familiar roadblocks during the semester. Procrastination and constant digital distractions top the list of daily challenges. When students combine late-night cramming with irregular sleep, their ability to retain new information drops sharply across the week.
+
+--- scene ---
+layout: closing
+heading: Upgrade Your Study Routine
+subheading: Try one active recall habit in your next study session
+background: campus courtyard sunny morning
+category: education
+alt: student smiling backpack campus
+say:
+Small shifts in how and where you study can make a meaningful difference over the semester. [smile] Your next step is simple: pick one active study habit, like quizzing yourself without notes, and silence your phone during your next study block. Thank you for exploring our research findings!
+
+```

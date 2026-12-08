@@ -1,0 +1,66 @@
+DECKPERSONA SCRIPT 1
+title: Staying Safe From Phishing Attacks
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #2563eb
+
+--- scene ---
+layout: title
+heading: Staying Safe From Phishing Attacks
+subheading: How to spot fake emails and protect your passwords
+background: office laptop desk work
+category: business
+alt: computer screen code security
+say:
+Every day, scammers send fake emails designed to trick busy employees into giving away company passwords. Even one careless click can put our entire team and client data at risk. In the next two minutes, we will cover simple habits you can use right away to spot these traps and keep your accounts secure.
+
+--- scene ---
+layout: bullets
+heading: Red Flags in Your Inbox
+- Urgent demands for immediate action
+- Mismatched or strange sender addresses
+- Generic greetings instead of your name
+- Unexpected links or file attachments
+background: typing keyboard laptop close
+category: computer
+alt: checking email smartphone office
+say:
+Phishing messages often try to make you panic so you act without thinking. Always pause and inspect the sender address carefully, because attackers frequently swap a single letter to imitate a trusted colleague or vendor. If an unexpected message pressures you to click a link or open an attachment right away, treat it as suspicious.
+
+--- scene ---
+layout: compare
+heading: Safe vs. Risky Habits
+left_title: Safe Password Habits
+- Use long unique passphrases
+- Store logins in a manager
+- Turn on multifactor authentication
+right_title: Risky Password Habits
+- Reusing the same password everywhere
+- Sharing logins over chat or email
+- Saving passwords in plain documents
+background: digital security lock network
+category: computer
+alt: modern office meeting room
+say:
+Strong password habits are your best defense if a scammer ever targets your account. Never reuse the same password across different work tools, and always turn on multifactor authentication whenever it is available. Using an approved password manager makes it easy to keep every single login unique without having to memorize them all.
+
+--- scene ---
+layout: steps
+heading: When You Suspect a Scam
+- Stop and do not click anything
+- Do not reply to the sender
+- Report the message to security
+- Delete the email from your inbox
+background: teamwork office discussion desk
+category: business
+alt: person using laptop calm
+say:
+If an email feels off, trust your instincts and follow a few quick steps. Do not click any links, download files, or reply to ask if the message is real. Instead, use our internal reporting button or forward the message directly to the security team so we can block the threat for everyone.
+
+--- scene ---
+layout: closing
+heading: Think

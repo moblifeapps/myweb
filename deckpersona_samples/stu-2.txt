@@ -1,0 +1,90 @@
+DECKPERSONA SCRIPT 1
+title: Exploring Homer's The Odyssey
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #d97706
+
+--- scene ---
+layout: title
+heading: Exploring Homer's The Odyssey
+subheading: Main themes and unforgettable characters of an epic journey
+background: ancient greek temple ruins
+category: places
+alt: ocean waves rocky coast
+say:
+What makes a story written thousands of years ago still feel exciting today? Homer's epic poem, The Odyssey, follows a hero fighting monsters, angry gods, and impossible odds just to get back home. Today, we will break down its main themes and key characters to see why this adventure still matters.
+
+--- scene ---
+layout: statement
+heading: A long journey home tests both cleverness and loyalty.
+subheading: Ten years of wandering after the Trojan War
+background: wooden sailing ship sea
+category: transportation
+alt: stormy ocean horizon waves
+say:
+The story begins after the Trojan War ends. While other warriors sail straight back to Greece, King Odysseus is stranded at sea for ten long years. His journey is not just about surviving dangerous creatures, it is about holding onto his identity and returning to the family he loves.
+
+--- scene ---
+layout: bullets
+heading: Key Characters to Know
+- Odysseus: clever hero driven by home
+- Penelope: loyal queen outsmarting greedy suitors
+- Telemachus: young son growing into leadership
+- Athena: wise goddess guiding the family
+background: classical marble statue museum
+category: places
+alt: open ancient book pages
+say:
+Four central figures anchor the entire epic. Odysseus relies on sharp wit rather than brute strength to escape danger. Back in Ithaca, his wife Penelope cleverly stalls dozens of greedy suitors, while their son Telemachus steps up to protect their home, all guided by the goddess Athena.
+
+--- scene ---
+layout: compare
+heading: Heroic Traits in Contrast
+left_title: Cleverness and Restraint
+- Using disguise and smart strategy
+- Thinking ahead before acting
+right_title: Pride and Temptation
+- Boasting that angers powerful gods
+- Crew losing focus on the goal
+background: compass map wooden table
+category: travel
+alt: starry night sky ocean
+say:
+One of the sharpest contrasts in the poem is between cleverness and reckless pride. Whenever Odysseus uses patience and disguise, he outsmarts giants and witches. Yet when he boasts aloud or his crew gives in to temptation, their pride brings disaster and delays their return home.
+
+--- scene ---
+layout: bullets
+heading: Major Themes of the Epic
+- Perseverance through endless obstacles
+- Loyalty and devotion across decades
+- Hospitality toward strangers and guests
+- Fate versus personal human choices
+background: mediterranean coastline sunset calm
+category: nature
+alt: library shelves warm light
+say:
+Several timeless themes hold this adventure together. Perseverance and family loyalty keep Odysseus and Penelope connected across twenty years apart. The poem also explores ancient Greek hospitality, showing how kindness to strangers is rewarded while selfish guests face serious consequences for their poor choices.
+
+--- scene ---
+layout: quote
+quote: Tell me, Muse, of the man of many ways, who was driven far journeys.
+author: Homer, The Odyssey
+background: parchment scroll candle light
+category: education
+alt: olive trees greek hills
+say:
+The very opening lines introduce Odysseus as a man of many ways, highlighting his adaptability. Rather than relying only on swords and armor, he survives by listening, planning, and reshaping his strategy whenever a new threat blocks his path across the sea.
+
+--- scene ---
+layout: closing
+heading: Dive Into the Epic
+subheading: Pick up a translation and trace Odysseus's path home
+background: sunlit ocean horizon sailing
+category: travel
+alt: student reading book library
+say:
+The Odyssey endures because its struggles with patience, loyalty, and finding your way home feel deeply human. [smile] Your next step is to read the opening chapters or map out Odysseus's route across the Mediterranean to see how his cleverness wins the day!

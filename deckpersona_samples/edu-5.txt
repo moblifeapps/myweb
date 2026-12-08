@@ -1,0 +1,82 @@
+DECKPERSONA SCRIPT 1
+title: The Earth's Moving Puzzle
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #3b82f6
+
+--- scene ---
+layout: title
+heading: The Earth's Moving Puzzle
+subheading: How tectonic plates and earthquakes shape our world
+background: tectonic plates globe animation
+category: science
+alt: rotating earth map
+say:
+Have you ever wondered why the ground beneath your feet can suddenly shake? Our planet might look solid, but its outer shell is actually broken into giant moving puzzle pieces. Today, we are going to explore how these hidden plates move and why they cause powerful earthquakes.
+
+--- scene ---
+layout: bullets
+heading: What Are Tectonic Plates?
+- Huge rocky slabs of Earth crust
+- Floating on hot molten rock below
+- Constantly moving very slowly
+- Fitting together like a puzzle
+background: earth core magma science
+category: science
+alt: volcanic glowing lava
+say:
+The outer layer of the Earth is split into massive sections called tectonic plates. They float on top of a softer, hotter layer underneath. Even though they move extremely slowly, about as fast as your fingernails grow, their massive size creates incredible forces when they interact with each other.
+
+--- scene ---
+layout: steps
+heading: How Earthquakes Happen
+- Plates push against each other
+- Friction gets stuck and builds pressure
+- Rocks suddenly snap and release energy
+- Shockwaves ripple through the ground
+background: mountain range landscape aerial
+category: nature
+alt: rocky terrain mountains
+say:
+Most earthquakes happen where these plates meet. As the plates try to slide past or crash into each other, they get stuck on rough edges. Pressure keeps building up over many years until the rocks finally snap, releasing huge amounts of energy that send shockwaves racing through the Earth.
+
+--- scene ---
+layout: compare
+heading: Plate Boundaries
+left_title: Pulling Apart
+- Creates mid ocean ridges
+- Forms new crust slowly
+right_title: Crashing Together
+- Forms giant mountain ranges
+- Causes deep ocean trenches
+background: ocean waves aerial
+category: nature
+alt: blue sea water waves
+say:
+Not all plate movements cause earthquakes the same way. When plates pull apart, they create new land under the oceans. But when they crash directly into each other, they push the ground upward to form towering mountain chains or create deep underwater trenches.
+
+--- scene ---
+layout: numbers
+heading: Earthquake Facts
+- 500,000 | detectable quakes each year
+- 100 | causing serious damage annually
+- 7 | major tectonic plates worldwide
+background: seismograph machine recording data
+category: science
+alt: scientific laboratory equipment
+say:
+Earthquakes happen constantly around the globe, though most are too small for people to feel. Scientists record hundreds of thousands of them every single year. Only a small fraction cause major damage, which is why understanding how they work helps engineers build safer cities.
+
+--- scene ---
+layout: closing
+heading: Stay Prepared and Curious
+subheading: Learn more about our amazing dynamic planet
+background: earth globe space view
+category: science
+alt: starry night sky space
+say:
+Our planet is always changing beneath our feet. By studying tectonic plates and earthquakes, scientists can better protect communities around the world. [smile] Keep exploring how our dynamic Earth works, and check out our next lesson to learn more about volcanoes!

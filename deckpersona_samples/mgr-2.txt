@@ -1,0 +1,70 @@
+DECKPERSONA SCRIPT 1
+title: Weekly Project Kickoff Brief
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563eb
+
+--- scene ---
+layout: title
+heading: Weekly Project Kickoff Brief
+subheading: Aligning on milestones, deadlines, and team responsibilities
+background: office meeting table morning
+category: business
+alt: modern workspace laptop notebook
+say:
+Welcome to our weekly project kickoff. Taking a few minutes to align right now keeps everyone moving in the same direction and prevents last-minute surprises. Today, we will walk through our key milestones, upcoming deadlines, and how each team member contributes to a smooth delivery this week.
+
+--- scene ---
+layout: steps
+heading: Key Project Milestones
+- Finalize initial research and discovery
+- Complete core design and planning
+- Build and review first working draft
+- Deliver final approved project output
+background: sticky notes planning wall
+category: business
+alt: calendar schedule desk pen
+say:
+Our roadmap is broken into four clear stages so we can track steady progress. We start by wrapping up our initial discovery work, then move directly into planning and design. From there, we will build our first working draft for internal review before polishing everything for final delivery.
+
+--- scene ---
+layout: bullets
+heading: Deadlines and Checkpoints
+- Midweek check-in for early progress review
+- End of week target for draft completion
+- Daily status updates in our team channel
+- Flag blockers early to adjust schedules
+background: clock desk office minimal
+category: business
+alt: laptop typing hands office
+say:
+Staying on schedule relies on steady communication rather than rushing at the end. Aim to have your core tasks ready for our midweek checkpoint so we have plenty of time for feedback. Please post brief daily updates in our shared channel, and flag any roadblocks right away so we can help solve them together.
+
+--- scene ---
+layout: compare
+heading: Team Responsibilities
+left_title: Project Leads
+- Clarify scope and daily priorities
+- Unblock bottlenecks and review drafts
+right_title: Team Contributors
+- Execute assigned deliverables on time
+- Share progress and test quality
+background: team collaboration office table
+category: people
+alt: coworkers discussing laptop screen
+say:
+Clear ownership makes teamwork effortless. Project leads are responsible for keeping priorities clear, reviewing early drafts, and removing any obstacles in your way. Meanwhile, contributors focus on executing their assigned deliverables, maintaining high quality, and sharing regular updates so everyone knows where things stand.
+
+--- scene ---
+layout: closing
+heading: Let Us Have a Great Week
+subheading: Confirm your tasks on the project board today
+background: sunlit modern office plants
+category: business
+alt: coffee cup notebook morning
+say:
+We have a solid plan in place and a great team ready to make it happen. [smile] Your next step is to review your assigned tasks on our project board today and confirm your timeline for our midweek check-in. Let us make this a productive and smooth week!

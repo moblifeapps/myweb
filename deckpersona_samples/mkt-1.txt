@@ -1,0 +1,80 @@
+DECKPERSONA SCRIPT 1
+title: Run Lighter, Tread Greener
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #10b981
+
+--- scene ---
+layout: title
+heading: Run Lighter, Tread Greener
+subheading: Meet our new eco-friendly running shoe built for everyday performance
+background: runner forest trail morning
+category: sports
+alt: running shoes park path
+say:
+What if your daily run could feel effortless on your feet while leaving a lighter footprint on the planet? Most runners feel forced to choose between high performance and sustainable materials. Today, we are introducing our new eco-friendly running shoe, designed from the ground up to give you both.
+
+--- scene ---
+layout: bullets
+heading: Feature One: Recycled Upper
+- Breathable mesh made from recycled fibers
+- Soft, flexible fit that hugs your foot
+- Keeps feet cool during long runs
+background: running shoe close fabric
+category: sports
+alt: green leaves sunlight forest
+say:
+Our first key feature is a lightweight upper crafted from recycled fibers. We engineered the weave to stay super breathable, letting fresh air flow around your foot as your pace picks up. It wraps comfortably around your arch without pinching, giving you a secure fit right out of the box.
+
+--- scene ---
+layout: bullets
+heading: Feature Two: Plant-Based Cushioning
+- Responsive foam made from natural materials
+- Absorbs impact to protect your joints
+- Delivers smooth energy return every stride
+background: jogging city park sunrise
+category: sports
+alt: water droplets green leaf
+say:
+Beneath your foot, our second feature delivers plush comfort without relying on traditional heavy plastics. We developed a responsive midsole foam using plant-based materials that soften every landing. It absorbs harsh road impact while springing back quickly, helping your legs feel fresher mile after mile.
+
+--- scene ---
+layout: bullets
+heading: Feature Three: Natural Rubber Grip
+- Durable outsole built for wet roads
+- Deep treads for confident cornering
+- Responsibly sourced natural rubber compound
+background: wet asphalt road running
+category: transportation
+alt: forest path sunlight trees
+say:
+Finally, a great running shoe needs traction you can trust in any weather. Our third feature is a durable outsole made from responsibly sourced natural rubber. Its multidirectional tread grips wet pavement and gravel paths alike, giving you steady confidence on every turn.
+
+--- scene ---
+layout: compare
+heading: Built Better for Runners
+left_title: Traditional Trainers
+- Heavy synthetic plastics
+- Stiff break-in period
+right_title: Our Eco-Friendly Shoe
+- Recycled and plant-based materials
+- Lightweight, cushioned comfort
+background: runner tying shoelaces outdoors
+category: sports
+alt: sunny mountain trail nature
+say:
+When you compare our design to traditional trainers, the difference is clear. Instead of relying on heavy synthetic plastics that take weeks to break in, we combine recycled textiles and plant-based cushioning. You get a shoe that feels lighter on your feet and kinder to the environment.
+
+--- scene ---
+layout: closing
+heading: Step Into Your Best Run
+subheading: Explore colors and sizing in our online store today
+background: runner finishing morning jog
+category: sports
+alt: smiling athlete outdoors park
+say:
+Ready to upgrade your daily miles with comfort you can feel good about? [smile] Your next step is simple: visit our online store today to explore the full color lineup and find your perfect fit. Lace up, head outside, and enjoy a lighter run!

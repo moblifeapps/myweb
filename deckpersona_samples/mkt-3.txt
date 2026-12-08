@@ -1,0 +1,87 @@
+```text
+DECKPERSONA SCRIPT 1
+title: Organic Content vs. Paid Ads
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563eb
+
+--- scene ---
+layout: title
+heading: Organic Content vs. Paid Ads
+subheading: Building a smart social media strategy for a growing brand
+background: small business owner laptop cafe
+category: business
+alt: creative agency team desk
+say:
+When you run a small brand, every dollar and every hour counts. Should you spend your time posting organic content or invest in paid social ads? Today, we will compare both approaches so you can invest your marketing budget wisely and build steady, reliable growth.
+
+--- scene ---
+layout: bullets
+heading: The Power of Organic Content
+- Builds authentic trust and brand personality
+- Creates lasting assets that keep working
+- Costs time rather than direct ad spend
+- Turns followers into loyal repeat buyers
+background: filming smartphone product studio
+category: business
+alt: person typing social media post
+say:
+Organic content is everything you share without paying to boost its reach, like behind-the-scenes videos, customer stories, and helpful tips. It builds genuine trust because people feel like they know the real humans behind your brand. While it takes patience, strong organic posts keep bringing in customers long after you publish them.
+
+--- scene ---
+layout: bullets
+heading: The Speed of Paid Ads
+- Reaches new buyers right away
+- Targets specific interests and locations
+- Scales winning offers during key launches
+- Delivers clear, immediate performance data
+background: digital marketing analytics laptop screen
+category: business
+alt: modern office meeting strategy
+say:
+Paid social ads act like a megaphone when you need fast visibility. Instead of waiting months for your follower count to grow, you can put a specific offer directly in front of ideal buyers today. Paid campaigns are ideal for seasonal sales, product launches, and quickly testing which messages convert best.
+
+--- scene ---
+layout: compare
+heading: Side-by-Side Comparison
+left_title: Organic Content
+- Slower initial reach
+- Compounds trust over time
+- Owned audience asset
+right_title: Paid Advertising
+- Immediate targeted traffic
+- Stops when budget pauses
+- Rented audience attention
+background: notebook coffee pen minimal desk
+category: business
+alt: workspace calendar planning board
+say:
+The clearest way to compare them is rented attention versus owned trust. Paid ads deliver traffic the moment you turn them on, yet that reach vanishes the second you pause your budget. Organic content starts slower, but it builds an engaged community that stays with your brand for the long haul.
+
+--- scene ---
+layout: steps
+heading: How Small Brands Combine Both
+- Test ideas organically to see what resonates
+- Put paid budget behind your top posts
+- Retarget warm visitors who already know you
+background: teamwork creative agency brainstorming
+category: people
+alt: entrepreneur smiling boutique shop
+say:
+The smartest small brands do not pick just one side, they let both work together. Start by posting organic content to learn which stories your audience loves most. Once a post proves it can spark real engagement, use a focused paid budget to amplify that winner to new customers.
+
+--- scene ---
+layout: closing
+heading: Grow Your Brand Smarter
+subheading: Audit your top organic posts and pick one to promote
+background: sunlit modern office desk plants
+category: business
+alt: laptop smartphone coffee morning
+say:
+When organic trust supports targeted ads, your marketing dollars stretch much further. [smile] Your next step is simple: look at your recent social posts, find the one that earned the most saves or shares, and plan a small test campaign around it this week!
+
+```

@@ -1,0 +1,93 @@
+DECKPERSONA SCRIPT 1
+title: Morning vs. Night Routines
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #f59e0b
+
+--- scene ---
+layout: title
+heading: Morning vs. Night Routines
+subheading: Which habit loop drives better focus and daily energy?
+background: sunrise window bedroom calm
+category: people
+alt: coffee mug morning light
+say:
+Ever wonder why some people start their day sharp and energized while others hit snooze three times? The secret is not always willpower, it is how they bookend their day. Today, we will compare morning routines and night routines to see how each shapes your focus and energy.
+
+--- scene ---
+layout: statement
+heading: Great mornings actually begin the night before.
+subheading: Energy and focus work as a connected twenty-four hour cycle
+background: clock hands moving slow
+category: backgrounds
+alt: calm ocean horizon sunrise
+say:
+We often treat morning and evening habits like two separate worlds. In reality, they are halves of the same loop. How you wind down at night controls the quality of your rest, while how you wake up directs your mental clarity for the hours ahead.
+
+--- scene ---
+layout: bullets
+heading: What a Morning Routine Does
+- Wakes up your brain with natural light
+- Sets clear priorities before distractions hit
+- Builds early momentum through small wins
+- Fuels your body with water and movement
+background: stretching yoga morning sun
+category: health
+alt: glass water wooden table
+say:
+A strong morning routine acts like a launchpad for your focus. Getting natural sunlight, drinking water, and moving your body signals your brain that it is time to be alert. Tackling your top priority before checking messages also protects your clearest thinking from early distractions.
+
+--- scene ---
+layout: bullets
+heading: What a Night Routine Does
+- Signals your brain to slow down
+- Removes morning friction through simple prep
+- Protects deep, restorative sleep quality
+- Clears mental clutter onto paper
+background: writing journal lamp night
+category: people
+alt: herbal tea cup cozy
+say:
+An evening routine works quietly behind the scenes to protect your energy reserve. Dimming bright screens, writing down tomorrow's tasks, and laying out what you need removes morning stress. Most importantly, a calm wind-down helps you fall asleep faster and wake up genuinely refreshed.
+
+--- scene ---
+layout: compare
+heading: Side-by-Side Strengths
+left_title: Morning Routine Focus
+- Directs attention and daily priorities
+- Sparks immediate energy and alertness
+right_title: Night Routine Focus
+- Protects recovery and sleep quality
+- Eliminates early decision fatigue
+background: notebook pen tidy desk
+category: business
+alt: sunlit room indoor plants
+say:
+When you put them side by side, each routine solves a different problem. Morning habits excel at directing your focus and building momentum once you are awake. Night habits excel at protecting your physical recovery and eliminating the tiny decisions that drain your willpower early on.
+
+--- scene ---
+layout: steps
+heading: How to Combine Both
+- Pick one calming evening wind-down habit
+- Prep one item for tomorrow tonight
+- Choose one energizing morning anchor habit
+- Keep both routines simple and repeatable
+background: calendar planner pen desk
+category: business
+alt: person walking park morning
+say:
+You do not have to choose one side over the other, and you do not need an hour-long ritual. Start by pairing one evening habit, like setting out tomorrow's clothes, with one morning anchor, like drinking water before checking your phone. Keeping it simple makes the habit stick.
+
+--- scene ---
+layout: closing
+heading: Build Your Daily Rhythm
+subheading: Choose one morning and one night habit to try tonight
+background: peaceful sunset sky clouds
+category: nature
+alt: smiling person home window
+say:
+When your nights support recovery and your mornings spark momentum, steady focus becomes effortless. [smile] Your next step is simple: pick one small wind-down habit to try tonight and one morning habit to pair with it tomorrow. Give it a week and notice the difference in your energy!
