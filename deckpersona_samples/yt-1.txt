@@ -1,0 +1,92 @@
+```
+DECKPERSONA SCRIPT 1
+title: 5 Daily Productivity Habits That Save 2 Hours Every Day
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Reclaim Two Hours Every Day
+subheading: Five simple habits for effortless focus
+background: office desk morning light
+category: business
+alt: person drinking coffee window
+say:
+Ever feel like your whole day disappears into busywork without any real progress? You are certainly not alone. Most of us lose precious hours to tiny distractions and poor planning. Today, I am sharing five simple daily habits that can easily give you back two full hours every single day. [smile]
+
+--- scene ---
+layout: steps
+heading: Habit 1: Plan Tomorrow Tonight
+- Write down three top priorities
+- Prepare your workspace before sleeping
+- Start morning without decision fatigue
+background: notebook pen wooden desk
+category: education
+alt: hands writing planner evening
+say:
+Our first habit happens before you even go to sleep. Take five minutes every evening to write down your top three priorities for tomorrow. When you wake up, you will not waste energy deciding where to start. You can sit down and dive straight into your most important work.
+
+--- scene ---
+layout: statement
+heading: Protect your first ninety minutes for deep, uninterrupted work.
+subheading: Habit 2: Morning Focus Block
+background: person typing laptop focus
+category: computer
+alt: modern home office setup
+say:
+Second, guard your first ninety minutes of the morning. Your brain is sharpest right after you wake up, so do not waste that energy on emails or messages. Close your inbox, silence your phone, and focus completely on your number one task before the rest of the world wakes up.
+
+--- scene ---
+layout: compare
+heading: Habit 3: Batch Similar Tasks
+left_title: Constant Switching
+- Checking emails every few minutes
+- Losing focus after every alert
+right_title: Smart Batching
+- Two fixed windows for messages
+- Longer stretches of deep concentration
+background: clock wall minimalist office
+category: business
+alt: calendar schedule desk view
+say:
+Third, stop switching back and forth between different kinds of work. Every time you stop to answer a quick message, your brain needs time to refocus. Instead, group similar tasks together. Check your emails and messages only twice a day during set windows, and watch how much faster you finish them.
+
+--- scene ---
+layout: bullets
+heading: Habit 4: Use the Two-Minute Rule
+- Do tiny tasks immediately
+- Stop small chores from piling up
+- Keep your mind clear for big goals
+background: sticky notes clean desk
+category: business
+alt: tidy workspace minimal plant
+say:
+Our fourth habit is the classic two-minute rule. If a small task takes less than two minutes to finish, do it right away instead of writing it down for later. Replying to a quick question or filing a document immediately keeps tiny chores from cluttering your mind and stealing your afternoon.
+
+--- scene ---
+layout: numbers
+heading: Habit 5: Schedule Digital Sunset
+- 60 min | screen-free before bed
+- 2 hrs | saved through better energy
+background: sunset window calm room
+category: nature
+alt: tea cup evening relaxation
+say:
+Finally, set a strict digital sunset one hour before bed. Turning off bright screens helps your mind unwind and dramatically improves your sleep quality. When you wake up truly rested, you work faster, make fewer mistakes, and easily save hours of sluggish afternoon catch-up work. [smile]
+
+--- scene ---
+layout: closing
+heading: Start With One Habit Tonight
+subheading: Pick your favorite tip and try it tomorrow
+background: sunrise city skyline calm
+category: places
+alt: smiling person walking park
+say:
+You do not need to change your entire routine overnight to see big results. Simply pick one of these five habits and test it out tomorrow morning. Once it feels natural, add another one to your day. Thank you for watching, and enjoy your extra two hours. [smile]
+
+```

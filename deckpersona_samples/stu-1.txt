@@ -1,6 +1,6 @@
 ```
 DECKPERSONA SCRIPT 1
-title: Welcome to the Team
+title: Solar Panel Efficiency Science Fair Project
 language: en
 voice: female
 presenter: on
@@ -11,73 +11,75 @@ accent: #2563EB
 
 --- scene ---
 layout: title
-heading: Welcome to the Team
-subheading: Your guide to a smooth first week
-background: home office morning light
-category: business
-alt: laptop coffee warm desk
+heading: Solar Panel Efficiency
+subheading: A High School Science Fair Project
+background: solar panels sunlight field
+category: science
+alt: photovoltaic cells bright sky
 say:
-Welcome aboard. Starting a new job from home can feel a little quiet at first, so we put together this quick guide to show you what to expect. [smile] Over the next few days, our main goal is simple. We want you to feel settled, connected, and ready to succeed.
-
---- scene ---
-layout: steps
-heading: Your First Week Roadmap
-- Set up your workspace and tools
-- Meet your team and onboarding buddy
-- Explore our projects and workflows
-- Complete your first starter task
-background: notebook pen wooden desk
-category: education
-alt: hands typing on laptop
-say:
-Your first week follows a gentle, step by step pace. You will start by getting your accounts and tools running smoothly. Next, you will meet the people you will work with most, learn how our projects run, and wrap up the week with a small, low pressure starter task.
+Have you ever wondered how much sunlight actually turns into usable power? Clean energy matters more every day, and testing how panels perform in changing conditions helps us see what works best. Today I am sharing a high school science fair project on solar panel efficiency and what we set out to explore.
 
 --- scene ---
 layout: bullets
-heading: Day One Essentials
-- Check your welcome email for logins
-- Test your camera and microphone
-- Join your morning welcome call
-- Take breaks whenever you need them
-background: video call laptop screen
-category: computer
-alt: modern workspace plant window
+heading: Project Goals
+- Test how conditions affect output
+- Compare panel placement and angles
+- Observe real world light changes
+- Share clear findings for judges
+background: science lab experiment desk
+category: education
+alt: student testing electronics bench
 say:
-Today is all about getting comfortable. Look for your welcome email with all your account details, and make sure your camera and microphone are ready to go. You will join a short welcome call to say hello, and remember to step away from your screen for regular breaks.
+Our main goal was to keep the experiment simple, clear, and easy to follow. We wanted to see how changing conditions shape solar panel performance and compare different setups side by side. Along the way, we focused on careful notes and steady observations so our science fair board tells an honest story.
+
+--- scene ---
+layout: steps
+heading: How We Tested
+- Set up the test station
+- Adjust light and panel angle
+- Record readings across trials
+- Compare results side by side
+background: multimeter wires testing circuit
+category: science
+alt: hands adjusting test equipment
+say:
+[smile] We followed a clear routine for every test so the comparison stayed fair. First, we set up our test station and kept the core equipment consistent. Then we adjusted conditions step by step, recorded readings across trials, and compared the results side by side to spot meaningful patterns.
 
 --- scene ---
 layout: compare
-heading: How We Work Together
-left_title: Live Moments
-- Video calls for quick alignment
-- Team chats for daily questions
-right_title: Focused Work
-- Written updates in shared docs
-- Quiet blocks for deep progress
-background: team video meeting screen
-category: people
-alt: person writing notes desk
+heading: What Helped vs Hurt
+left_title: Helpful Conditions
+- Direct light exposure
+- Steady unshaded setup
+- Careful measurement habits
+right_title: Limiting Factors
+- Shade or partial cover
+- Shifting light angles
+- Changing weather conditions
+background: sunlight shadows across surface
+category: nature
+alt: clouds moving over landscape
 say:
-Because we work remotely, we balance live connection with quiet focus. We use video calls and team chat when we need quick answers or friendly check ins. For deeper work, we rely on clear written updates so everyone stays in the loop without sitting in meetings all day.
+When we looked at what influenced performance, two clear sides stood out. Direct light and a steady, unshaded setup supported stronger output, while shade, shifting angles, and changing weather held performance back. Paying close attention to both sides helped us understand why real world results can vary so much.
 
 --- scene ---
 layout: statement
-heading: Questions are always welcome here.
-subheading: Reach out to your buddy or manager anytime
-background: sunrise window calm room
-category: feelings
-alt: warm cup tea desk
+heading: Small setup changes can noticeably shift solar performance.
+subheading: Careful testing reveals patterns behind everyday energy.
+background: clean energy panels daylight
+category: science
+alt: solar array under clear sky
 say:
-Nobody expects you to know everything on day one. [smile] If a tool feels confusing or you are unsure where to find something, please speak up right away. Your onboarding buddy and your manager are here to help you, and asking questions early is the best way to learn.
+The biggest takeaway from our project is straightforward: small setup changes can noticeably shift solar performance. Even at a high school scale, testing carefully shows how sensitive solar energy can be to light and placement. That insight connects classroom science directly to bigger clean energy questions.
 
 --- scene ---
 layout: closing
-heading: Ready to Get Started
-subheading: Open your welcome checklist and join your first call
-background: bright desk open laptop
-category: business
-alt: smiling person home office
+heading: Thank You for Watching
+subheading: Explore our project board and ask questions about our test setup.
+background: classroom notebook pen light
+category: education
+alt: student notes on table
 say:
-We are truly glad you are here and cannot wait to see what we will build together. For your next step, open your welcome checklist, check your calendar for your first call, and say hello in the team channel. Have a wonderful first week.
+Thank you for watching this overview of our solar panel efficiency project. If you want to dig deeper, take a closer look at our project board and test notes, and ask any questions you have about how we ran the trials. I would love to hear your thoughts.
 
 ```

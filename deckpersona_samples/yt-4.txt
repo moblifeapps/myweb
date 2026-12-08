@@ -1,0 +1,81 @@
+```
+DECKPERSONA SCRIPT 1
+title: Four Fascinating Facts About Deep-Sea Creatures
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #00B4D8
+
+--- scene ---
+layout: title
+heading: Mysteries of the Deep Ocean
+subheading: Four fascinating facts about life in the dark
+background: deep ocean water blue
+category: nature
+alt: underwater sunlight rays
+say:
+More than eighty percent of our ocean remains unexplored. Down in the pitch-black depths, sunlight never reaches, and the water pressure is crushing. Yet life finds a way to thrive in astonishing forms. [smile] Today, we are diving below the waves to uncover four fascinating facts about the incredible creatures that call the deep sea home.
+
+--- scene ---
+layout: statement
+heading: Most deep-sea animals create their own light
+subheading: Bioluminescence helps them hunt, hide, and communicate
+background: glowing jellyfish dark water
+category: animals
+alt: bioluminescent ocean plankton
+say:
+Our first fact is all about living light. Because sunlight fades completely a few hundred meters down, most deep-sea creatures produce their own glow through a chemical reaction called bioluminescence. [surprised] Some use this light to attract unsuspecting prey, while others flash bright patterns to confuse predators or signal to potential mates in the endless darkness.
+
+--- scene ---
+layout: bullets
+heading: Built for Extreme Pressure
+- Soft, gelatinous bodies without air pockets
+- Flexible bones and specialized cell membranes
+- Giant size helps conserve scarce energy
+background: deep sea fish swimming
+category: animals
+alt: underwater trench dark
+say:
+Our second fact explains how these animals survive crushing water pressure. Deep-sea creatures do not have air-filled swim bladders like surface fish, which would collapse under the weight of the ocean. Instead, they have soft, watery tissues and flexible skeletons. Many also grow much larger than their shallow-water relatives, a trait that helps them conserve precious energy.
+
+--- scene ---
+layout: compare
+heading: Deep-Sea Vision Adaptations
+left_title: Giant Eyes
+- Capture faint bioluminescent flashes
+- Found in colossal squid
+right_title: Transparent Heads
+- Look upward through clear domes
+- Found in barreleye fish
+background: underwater camera dark blue
+category: science
+alt: ocean depths bubbles
+say:
+Third, deep-sea animals have evolved remarkable eyes to spot scarce light. The colossal squid possesses the largest eyes in the animal kingdom, helping it detect faint movement in the dark. Even stranger is the barreleye fish. [smile] It has a completely transparent head, allowing its upward-pointing tubular eyes to look straight through its own skull for silhouettes above.
+
+--- scene ---
+layout: steps
+heading: How Life Thrives Without Sunlight
+- Superheated water erupts from hydrothermal vents
+- Specialized bacteria convert chemicals into energy
+- Tube worms and crabs feed on bacteria
+background: underwater volcanic bubbles
+category: nature
+alt: ocean floor rocks
+say:
+Our fourth fact shows how entire ecosystems survive without the sun. On the ocean floor, cracks in the Earth release hot, mineral-rich water through hydrothermal vents. Specialized bacteria use these chemicals to make energy instead of sunlight. Giant tube worms, ghostly crabs, and shrimp gather around these vents, forming bustling deep-sea communities fueled entirely by Earth's inner heat.
+
+--- scene ---
+layout: closing
+heading: Keep Exploring Our Oceans
+subheading: Discover more wonders beneath the waves
+background: ocean waves aerial
+category: nature
+alt: calm sea horizon
+say:
+From living lights and transparent heads to ecosystems powered by volcanic vents, the deep sea proves just how creative nature can be. Every expedition to the ocean floor uncovers brand-new species and surprises. [smile] To learn more about marine science and ocean conservation, explore documentaries and ocean research programs from your local science museum or aquarium.
+
+```
