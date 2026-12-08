@@ -907,13 +907,20 @@ const VIDEO_BASE = 'deckpersona_samples/';
       pre.textContent = t.trim(); pre.classList.remove('empty');
       s.querySelector('[data-copy="resp"]').hidden = false;
     }).catch(() => {});
+    // Nothing of the video is downloaded until the visitor presses play: a HEAD request checks that it exists
+    // (no data), the picture is a small poster (<id>.webp, about 20 KB) and the video has preload="none".
     const box = s.querySelector('.vid');
-    const v = document.createElement('video');
-    v.controls = true; v.preload = 'metadata'; v.playsInline = true;
-    v.setAttribute('title', s.querySelector('.idea').textContent);
-    v.addEventListener('loadedmetadata', () => { box.innerHTML = ''; box.append(v); }, { once: true });
-    v.addEventListener('error', () => soon(box), { once: true });
-    v.src = VIDEO_BASE + id + '.mp4#t=0.5';                             // #t: show a frame instead of black
+    const src = VIDEO_BASE + id + '.mp4';
+    fetch(src, { method: 'HEAD', cache: 'no-cache' }).then(r => {
+      if (r.status === 404 || r.status === 410) return soon(box);
+      const v = document.createElement('video');
+      v.controls = true; v.preload = 'none'; v.playsInline = true;
+      v.setAttribute('title', s.querySelector('.idea').textContent);
+      v.poster = VIDEO_BASE + id + '.webp';
+      v.addEventListener('error', () => soon(box), { once: true });
+      v.src = src;
+      box.innerHTML = ''; box.append(v);
+    }).catch(() => soon(box));
   }
   const all = [...document.querySelectorAll('.sample')];
   if ('IntersectionObserver' in window) {
