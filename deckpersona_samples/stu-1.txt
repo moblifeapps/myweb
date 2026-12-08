@@ -1,0 +1,83 @@
+```
+DECKPERSONA SCRIPT 1
+title: Welcome to the Team
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Welcome to the Team
+subheading: Your guide to a smooth first week
+background: home office morning light
+category: business
+alt: laptop coffee warm desk
+say:
+Welcome aboard. Starting a new job from home can feel a little quiet at first, so we put together this quick guide to show you what to expect. [smile] Over the next few days, our main goal is simple. We want you to feel settled, connected, and ready to succeed.
+
+--- scene ---
+layout: steps
+heading: Your First Week Roadmap
+- Set up your workspace and tools
+- Meet your team and onboarding buddy
+- Explore our projects and workflows
+- Complete your first starter task
+background: notebook pen wooden desk
+category: education
+alt: hands typing on laptop
+say:
+Your first week follows a gentle, step by step pace. You will start by getting your accounts and tools running smoothly. Next, you will meet the people you will work with most, learn how our projects run, and wrap up the week with a small, low pressure starter task.
+
+--- scene ---
+layout: bullets
+heading: Day One Essentials
+- Check your welcome email for logins
+- Test your camera and microphone
+- Join your morning welcome call
+- Take breaks whenever you need them
+background: video call laptop screen
+category: computer
+alt: modern workspace plant window
+say:
+Today is all about getting comfortable. Look for your welcome email with all your account details, and make sure your camera and microphone are ready to go. You will join a short welcome call to say hello, and remember to step away from your screen for regular breaks.
+
+--- scene ---
+layout: compare
+heading: How We Work Together
+left_title: Live Moments
+- Video calls for quick alignment
+- Team chats for daily questions
+right_title: Focused Work
+- Written updates in shared docs
+- Quiet blocks for deep progress
+background: team video meeting screen
+category: people
+alt: person writing notes desk
+say:
+Because we work remotely, we balance live connection with quiet focus. We use video calls and team chat when we need quick answers or friendly check ins. For deeper work, we rely on clear written updates so everyone stays in the loop without sitting in meetings all day.
+
+--- scene ---
+layout: statement
+heading: Questions are always welcome here.
+subheading: Reach out to your buddy or manager anytime
+background: sunrise window calm room
+category: feelings
+alt: warm cup tea desk
+say:
+Nobody expects you to know everything on day one. [smile] If a tool feels confusing or you are unsure where to find something, please speak up right away. Your onboarding buddy and your manager are here to help you, and asking questions early is the best way to learn.
+
+--- scene ---
+layout: closing
+heading: Ready to Get Started
+subheading: Open your welcome checklist and join your first call
+background: bright desk open laptop
+category: business
+alt: smiling person home office
+say:
+We are truly glad you are here and cannot wait to see what we will build together. For your next step, open your welcome checklist, check your calendar for your first call, and say hello in the team channel. Have a wonderful first week.
+
+```
