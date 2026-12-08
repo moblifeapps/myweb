@@ -1,0 +1,95 @@
+```
+DECKPERSONA SCRIPT 1
+title: Investor Pitch Walkthrough: A New Way to Learn Languages
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #10B981
+
+--- scene ---
+layout: title
+heading: Fluency Built for Real Conversations
+subheading: Investor Pitch Walkthrough
+background: person using smartphone cafe morning
+category: people
+alt: modern office desk laptop
+say:
+Billions of people want to speak a second language, yet most language apps still trap learners in repetitive word games. [smile] Today, we are walking through our investor pitch to show how our new language-learning app turns daily study into real conversational confidence, and why this market is ready for a fresh approach.
+
+--- scene ---
+layout: statement
+heading: Millions download language apps, yet very few ever reach real fluency.
+subheading: The Core Problem in Digital Language Learning
+background: frustrated student looking at phone
+category: education
+alt: books notebooks wooden desk
+say:
+Current apps focus heavily on streaks, flashcards, and isolated vocabulary drills. While that feels productive at first, learners quickly hit a wall when facing an actual native speaker. Without realistic speaking practice and immediate feedback, motivation fades fast and users abandon their lessons before they can hold even a basic conversation.
+
+--- scene ---
+layout: bullets
+heading: Our Solution: Practice That Feels Real
+- Guided voice conversations from day one
+- Instant, gentle feedback on pronunciation
+- Adaptive lessons tailored to personal goals
+background: woman speaking smartphone headphones park
+category: people
+alt: mobile app interface screen
+say:
+Our app flips traditional learning on its head by putting active speaking at the center of every session. Learners practice realistic dialogues from their very first day, receive supportive corrections in real time, and follow paths built around travel, career, or daily life. [smile] It feels less like homework and more like talking with a patient tutor.
+
+--- scene ---
+layout: compare
+heading: How We Stand Apart
+left_title: Legacy Apps
+- Focus on passive screen tapping
+- Memorizing disconnected vocabulary lists
+- Little preparation for live speech
+right_title: Our App
+- Active speaking in every lesson
+- Practical phrases for real situations
+- Confidence built through daily dialogue
+background: clean minimalist workspace desk
+category: business
+alt: two people talking coffee shop
+say:
+Legacy platforms optimize for screen time and game mechanics, leaving users fluent in tapping buttons rather than speaking aloud. By contrast, our experience prioritizes spoken fluency, real-world scenarios, and measurable speaking progress. This difference gives learners a clear reason to stay committed long after the novelty wears off.
+
+--- scene ---
+layout: numbers
+heading: Why This Market Matters Now
+- Global | Rising demand for cross-border communication
+- Mobile | Shift toward self-paced digital education
+- High | Strong willingness to pay for real results
+background: world map glowing connections
+category: business
+alt: city skyline morning light
+say:
+Global demand for practical language skills continues to expand as remote work, international travel, and cross-border commerce connect more people every year. Learners are actively moving away from free, surface-level games toward dedicated tools that deliver genuine speaking outcomes, creating a massive opportunity for a category-defining platform.
+
+--- scene ---
+layout: steps
+heading: Our Path to Scale
+- Launch core speaking experience with early adopters
+- Expand language catalog and enterprise team plans
+- Grow through organic referrals and creator partnerships
+background: startup team collaborating glass board
+category: business
+alt: upward graph digital screen
+say:
+Our go-to-market roadmap keeps acquisition disciplined and capital efficient. We are starting with our core speaking experience for motivated individual learners, then expanding into additional languages and workplace training packages. Along the way, shareable speaking milestones and educator partnerships will fuel organic, word-of-mouth growth.
+
+--- scene ---
+layout: closing
+heading: Join Us in Redefining Language Fluency
+subheading: Request our full pitch deck and live product demo
+background: confident founder smiling modern office
+category: business
+alt: handshake business meeting room
+say:
+We are building the platform that finally helps learners speak with confidence, not just collect points. If you would like to explore our full investor deck, review our product roadmap, or try a live walkthrough of the app, reach out to schedule a conversation with our team today. [smile]
+
+```
