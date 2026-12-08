@@ -1,0 +1,85 @@
+```
+DECKPERSONA SCRIPT 1
+title: Company Travel and Expense Policy Guide
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #1E5AA8
+
+--- scene ---
+layout: title
+heading: Travel and Expense Policy
+subheading: How to submit your receipts in four simple steps
+background: airport terminal window light
+category: travel
+alt: business traveler walking briefcase
+say:
+[smile] Traveling for work is busy enough without worrying about paperwork when you get back. Getting reimbursed for your business trips should be quick, predictable, and stress free. In the next two minutes, we will walk through our company travel and expense policy and show you exactly how to submit your receipts in four simple steps.
+
+--- scene ---
+layout: bullets
+heading: Before You Start
+- Keep every itemized receipt
+- Note the business purpose
+- Submit within policy deadlines
+- Use approved payment methods
+background: coffee cup notebook desk
+category: business
+alt: person holding paper receipt
+say:
+Before you open the expense portal, make sure you have the right details ready. Always keep the itemized receipt that shows each individual purchase, not just a credit card slip. Jot down a quick note about the business purpose of the expense, and make sure you follow our company guidelines on approved travel and meal spending.
+
+--- scene ---
+layout: steps
+heading: Four Simple Steps to Submit
+- Snap a clear photo of your receipt
+- Open the expense portal and create a report
+- Enter the date, amount, and category
+- Review your details and click submit
+background: smartphone scanning paper desk
+category: computer
+alt: hands typing on laptop
+say:
+Submitting your claim takes just a few minutes when you follow these four steps. First, take a clear, well lit photo of your itemized receipt so all text is easy to read. Second, open our expense portal and start a new report. Third, attach the image and fill in the date, total amount, and expense category. Finally, double check everything and click submit.
+
+--- scene ---
+layout: compare
+heading: Help Us Approve Your Claim Faster
+left_title: Do This
+- Upload bright, legible receipt photos
+- Group expenses by single trip
+- Explain unusual travel charges
+right_title: Avoid This
+- Submitting blurry or cut off images
+- Mixing personal items with work expenses
+- Waiting months to file reports
+background: office desk plants sunlight
+category: business
+alt: clean workspace laptop notepad
+say:
+[serious] A few small habits can save you from frustrating delays during review. Always upload bright, legible photos where every corner of the receipt is visible, and group all expenses from one trip into a single report. Avoid mixing personal purchases onto company receipts, and never leave reports sitting until the end of the quarter.
+
+--- scene ---
+layout: statement
+heading: Clear receipts and timely reports keep reimbursements moving smoothly.
+subheading: Reach out to the finance team anytime if you have policy questions.
+background: modern office hallway glass
+category: people
+alt: colleagues talking office lounge
+say:
+[smile] Once your report is submitted, your manager and our finance team will review it and process your reimbursement according to our regular schedule. If you ever run into an unusual travel situation or are unsure whether an expense qualifies, reach out to the finance team before you spend so we can help.
+
+--- scene ---
+layout: closing
+heading: Ready to File Your Next Trip?
+subheading: Open the company expense portal today to submit your pending receipts.
+background: laptop workspace morning coffee
+category: business
+alt: person smiling at laptop
+say:
+[smile] You now have everything you need to handle your travel expenses with confidence. For your next step, open the company expense portal today and upload any pending receipts while the trip details are still fresh in your mind. Safe travels, and thank you for helping keep our process running smoothly.
+
+```

@@ -1,0 +1,94 @@
+```
+DECKPERSONA SCRIPT 1
+title: Quarterly Team Update
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Quarterly Team Update
+subheading: Celebrating Q3 progress and aligning on Q4
+background: modern office morning light
+category: business
+alt: sunlit conference table notebooks
+say:
+Welcome to our quarterly update. Over the past three months, our team has navigated busy deadlines and delivered meaningful work together. [smile] Today, we will look back at our biggest third quarter wins, review our overall momentum, and align on where we are heading next.
+
+--- scene ---
+layout: bullets
+heading: Q3 Highlights and Wins
+- Shipped key product improvements on schedule
+- Strengthened customer onboarding and support
+- Streamlined cross team communication workflows
+- Welcomed new teammates across departments
+background: team collaborating around table
+category: people
+alt: hands writing notes notebook
+say:
+Looking back at the third quarter, we have plenty to celebrate. We delivered major product updates right on schedule, made onboarding smoother for new customers, and improved how our teams share updates. We also welcomed several new faces who have already made an impact.
+
+--- scene ---
+layout: compare
+heading: Q3 Performance Snapshot
+left_title: Positive Momentum
+- Higher customer engagement and retention
+- Faster turnaround on daily requests
+right_title: Areas to Improve
+- Reducing last minute project bottlenecks
+- Balancing workloads across busy weeks
+background: laptop screen analytics workspace
+category: computer
+alt: clean desk coffee mug
+say:
+Our third quarter metrics show steady, healthy progress across the board. Customer engagement climbed while our daily response times became noticeably faster. At the same time, our numbers show room to smooth out late stage bottlenecks and balance workloads during our busiest weeks.
+
+--- scene ---
+layout: statement
+heading: Your daily focus turned ambitious plans into real results.
+subheading: Thank you for showing up for each other every week
+background: warm sunlight office plants
+category: feelings
+alt: calm workspace window view
+say:
+Numbers and project milestones only tell part of the story. [smile] Behind every launch and resolved ticket was a teammate stepping up to help someone else succeed. Thank you for bringing patience, creativity, and steady focus to everything you tackled this quarter.
+
+--- scene ---
+layout: steps
+heading: Our Q4 Roadmap
+- Finalize annual goals and core deliverables
+- Simplify handoffs between product and support
+- Prepare early for year end customer demand
+background: notebook pen wooden desk
+category: education
+alt: calendar planner morning light
+say:
+As we step into the fourth quarter, we are focusing on three clear priorities. First, we will lock in our core deliverables for the end of the year. Second, we will simplify project handoffs, and third, we will prepare early for seasonal customer demand.
+
+--- scene ---
+layout: bullets
+heading: How We Will Succeed
+- Keep weekly status updates brief and clear
+- Flag roadblocks early before deadlines tighten
+- Protect quiet blocks for deep focus
+background: minimal desk open laptop
+category: business
+alt: person typing laptop window
+say:
+Reaching our fourth quarter goals does not mean working longer hours. Instead, we want to work smarter together by keeping weekly updates concise, flagging roadblocks early, and protecting uninterrupted time on our calendars so everyone can do their best work.
+
+--- scene ---
+layout: closing
+heading: Let Us Finish Strong
+subheading: Review the Q4 roadmap doc and share your feedback
+background: bright office skyline window
+category: business
+alt: coffee cup bright table
+say:
+Thank you again for an outstanding third quarter and for everything you bring to this team. For your next step, open the shared fourth quarter roadmap document, review your team goals, and add your questions before our next check in.
+
+```
