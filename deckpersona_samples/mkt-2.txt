@@ -1,0 +1,66 @@
+```
+DECKPERSONA SCRIPT 1
+title: How a Local Online Store Doubled Repeat Customers in 90 Days
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Doubling Repeat Customers in 90 Days
+subheading: A Retention Case Study for Growing Online Stores
+background: online store owner packing box
+category: business
+alt: small business warehouse shelves
+say:
+Acquiring a new shopper costs far more than keeping an existing one. Yet most online stores spend nearly their entire budget chasing first-time clicks while past buyers quietly slip away. [smile] Today, we are walking through how one local online store changed that pattern and doubled its repeat customer rate in just ninety days.
+
+--- scene ---
+layout: statement
+heading: Great products alone do not guarantee a second order.
+subheading: The Challenge: High one-time sales, low follow-up
+background: person browsing phone shopping online
+category: people
+alt: laptop desk coffee cup
+say:
+Before working with our agency, this local store had healthy website traffic and strong customer reviews. However, almost everyone bought once and never returned. Without a structured follow-up system, shoppers simply forgot the brand existed once their package arrived. They needed a repeatable way to bring those buyers back.
+
+--- scene ---
+layout: steps
+heading: Our 90-Day Retention Playbook
+- Personalized post-purchase email flows
+- Tailored product recommendations by past order
+- Simple loyalty perks for second-time buyers
+background: marketing team planning whiteboard office
+category: business
+alt: hands typing laptop analytics
+say:
+We built a three-part retention engine tailored to their catalog. First, we launched helpful post-purchase emails that guided buyers on getting the most from their order. Second, we sent timely recommendations based on what each shopper actually bought. Finally, we introduced a simple reward to make coming back for a second purchase an easy choice.
+
+--- scene ---
+layout: numbers
+heading: The 90-Day Impact
+- 2x | Repeat customer rate
+- 90 | Days to full rollout
+- 3 | Automated lifecycle flows
+background: retail packages ready for shipping
+category: industry
+alt: delivery van city street
+say:
+Within ninety days, the store doubled its share of repeat buyers without increasing its advertising budget. [smile] Because automated flows handled the heavy lifting, the owner spent less time chasing cold leads and more time fulfilling orders from loyal fans who already trusted the brand.
+
+--- scene ---
+layout: closing
+heading: Ready to Turn One-Time Buyers Into Regulars?
+subheading: Book your free retention audit with our team today
+background: smiling business owner tablet store
+category: business
+alt: modern office meeting table
+say:
+Your existing customer list is your biggest untapped growth channel. If you want a clear plan to turn one-time shoppers into loyal repeat buyers, reach out to our team to schedule your free retention audit today. [smile]
+
+```
