@@ -1,0 +1,75 @@
+DECKPERSONA SCRIPT 1
+title: Set Up Your Workspace in 3 Minutes
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Set Up Your Workspace in 3 Minutes
+subheading: A quick onboarding guide for new users
+background: modern office desk morning light
+category: business
+alt: laptop workspace coffee cup
+say:
+Welcome aboard. [smile] Getting started with a new tool should never feel overwhelming. In the next three minutes, we will walk through the simple setup steps that turn your blank account into a productive daily workspace. Let us get everything ready together.
+
+--- scene ---
+layout: steps
+heading: Three Quick Setup Steps
+- Complete your profile details
+- Organize your first project folder
+- Invite your core team members
+background: hands typing on laptop keyboard
+category: computer
+alt: minimal desk notebook pen
+say:
+Your entire setup comes down to three easy actions. First, you will add your basic profile details so teammates recognize you. Next, you will create a clean folder structure for your active work. Finally, you will invite the people you collaborate with every day.
+
+--- scene ---
+layout: bullets
+heading: Personalize Your Profile
+- Add your full name and role
+- Upload a clear profile photo
+- Set your local time zone
+background: smiling professional working at desk
+category: people
+alt: warm sunlit home office chair
+say:
+Start by opening your account settings in the top corner. Add your name, role, and a recognizable photo so updates feel personal. Be sure to confirm your local time zone as well. That way, deadlines and notifications always arrive at the right moment.
+
+--- scene ---
+layout: bullets
+heading: Structure Your First Project
+- Create a dedicated main folder
+- Add clear labels for active tasks
+- Pin important files to the top
+background: sticky notes organized on glass board
+category: business
+alt: clean wooden desk tablet screen
+say:
+Now head over to your main dashboard and create your first project folder. Keep things simple by grouping related files together and using clear, consistent names. You can also pin your most important documents right to the top for instant access whenever you log in.
+
+--- scene ---
+layout: statement
+heading: Great teamwork starts when everyone sees the same plan.
+subheading: Invite colleagues by email and assign their workspace roles
+background: diverse team collaborating around table
+category: business
+alt: bright meeting room glass windows
+say:
+[smile] Once your project looks tidy, click the invite button to bring your teammates on board. Enter their email addresses and choose whether they can edit files or simply view progress. Everyone gets immediate access to the exact same organized space from day one.
+
+--- scene ---
+layout: closing
+heading: Your Workspace Is Ready
+subheading: Log in now and create your first project folder
+background: person closing laptop satisfied smile
+category: people
+alt: sunrise window modern office view
+say:
+And that is all it takes. [smile] Your workspace is configured, organized, and ready for real work. Open your dashboard right now, create that first project folder, and send out your team invites. We are excited to see what you build next.

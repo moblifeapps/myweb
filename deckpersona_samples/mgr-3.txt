@@ -1,0 +1,68 @@
+```
+DECKPERSONA SCRIPT 1
+title: Monday Status Update
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Monday Status Update
+subheading: Progress, blockers, and priorities for the week ahead
+background: modern office morning light
+category: business
+alt: coffee cup laptop desk
+say:
+Skip the long status call this morning. [smile] In the next two minutes, you will get everything you need to start your week aligned. We will cover what the team finished last week, where we are currently stuck, and what needs your attention right now. Let us dive straight into the update.
+
+--- scene ---
+layout: bullets
+heading: Last Week's Progress
+- Core deliverables completed on schedule
+- Key stakeholder reviews wrapped up
+- Feedback incorporated into current drafts
+background: team working modern office
+category: business
+alt: notebook pen desk notes
+say:
+First, here is a quick look at what moved forward last week. The team wrapped up our main deliverables and completed the scheduled reviews with stakeholders. We also gathered early feedback and folded those notes into our current drafts. Everything is in a strong position as we head into this new week.
+
+--- scene ---
+layout: bullets
+heading: Current Blockers
+- Waiting on final external sign-off
+- System access permissions still pending
+- Timeline overlap on shared tasks
+background: city traffic slow motion
+category: transportation
+alt: person thinking by window
+say:
+Now let us look at what is slowing us down. [serious] We are still waiting on final sign-off from external partners before moving the next phase forward. A few pending system permissions are also holding up testing, and some shared tasks have overlapping timelines that need quick coordination today.
+
+--- scene ---
+layout: steps
+heading: This Week's Focus
+- Unblock pending approvals and access
+- Complete testing on core updates
+- Prepare deliverables for end-of-week review
+background: hands typing on laptop
+category: computer
+alt: whiteboard strategy planning office
+say:
+Here is how we are tackling the week ahead. First, project leads will follow up on those pending approvals and access requests this morning. Next, the team will finish testing our core updates once permissions clear. Finally, everyone will focus on getting deliverables ready for our end-of-week review.
+
+--- scene ---
+layout: closing
+heading: Ready for a Productive Week
+subheading: Flag new blockers or share updates in the team channel
+background: sunrise over calm city
+category: buildings
+alt: clean minimalist workspace desk
+say:
+That covers everything for Monday morning. You now have the full picture without sitting through another meeting. If you hit a new blocker or need help reprioritizing your tasks, drop a quick message in the team channel so we can resolve it fast. Have a great week ahead. [smile]
+
+```

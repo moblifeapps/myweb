@@ -9,7 +9,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.07.3">
+<meta name="dp-page-version" content="2026.12.09.2">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -4840,7 +4840,7 @@
       im.src = avImg(a.preview); b.prepend(im);
     }
     else b.insertAdjacentHTML('afterbegin', avFace(a, idx));
-    if (remote) b.insertAdjacentHTML('beforeend', prog != null ? `<span class="av-dl">${Math.round(prog * 100)}%</span><span class="av-prog"><i style="width:${prog * 100}%"></i></span>`
+    if (remote) b.insertAdjacentHTML('beforeend', prog != null ? `<span class="av-dl" data-avprogt="${esc(a.id)}">${Math.round(prog * 100)}%</span><span class="av-prog" data-avprog="${esc(a.id)}"><i style="width:${prog * 100}%"></i></span>`
       : !PRO.pro && !a.builtIn ? `<span class="av-dl av-pro-dl" title="Part of DeckPersona Pro – ${fmtSize(a.size || 0)} download"><svg class="crown"><use href="#i-crown"/></svg>Pro</span>`
       : `<span class="av-dl" title="Download">↓ ${a.size ? Math.round(a.size / 1048576) + ' MB' : ''}</span>`);
     b.classList.toggle('selected', !!selected);
@@ -5058,7 +5058,7 @@
     const img = row.querySelector('.avr-pic img'); if (img) img.onerror = () => { img.remove(); row.querySelector('.avr-pic').insertAdjacentHTML('afterbegin', avFace(a, idx)); };
     const b = row.querySelector('.avr-b');
     const inst = AV.installing.get(a.id);
-    if (inst !== undefined) b.innerHTML = `<div class="avp-prog"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
+    if (inst !== undefined) b.innerHTML = `<div class="avp-prog" data-avprog="${esc(a.id)}"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted" data-avprogt="${esc(a.id)}">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
     else if (!a.installedHere) {
       b.innerHTML = PRO.pro || a.builtIn ? `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`
         : `<button class="sm pro-buy" title="This avatar is part of DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg>Pro · Download</button>`;
@@ -5603,8 +5603,21 @@
     else { AV.noPortrait.add(p.id); console.warn('Avatar picture', p.id, p.error); avPortraits(); }
   });
   APP.on('avatarRemoteList', (l) => { AV.remote = l.items || []; avBuildGrid(); });
+  /** Moves the download bars of one avatar in place (no rebuild: rebuilding every card on each update made all the
+   *  pictures blink). False if no bar is on screen yet. */
+  function avProgUI(id, frac) {
+    const pc = Math.round((frac || 0) * 100);
+    let n = 0;
+    document.querySelectorAll('[data-avprog]').forEach(e => { if (e.dataset.avprog === id) { const i = e.querySelector('i'); if (i) i.style.width = pc + '%'; n++; } });
+    document.querySelectorAll('[data-avprogt]').forEach(e => { if (e.dataset.avprogt === id) e.textContent = e.classList.contains('av-dl') ? pc + '%' : `Downloading… ${pc}%`; });
+    return n > 0;
+  }
   APP.on('avatarProgress', (p) => {
-    if (p.stage === 'install' && p.id) { AV.installing.set(p.id, p.frac); avBuildGrid(); }
+    if (p.stage === 'install' && p.id) {
+      const had = AV.installing.has(p.id);
+      AV.installing.set(p.id, p.frac);
+      if (!had || !avProgUI(p.id, p.frac)) avBuildGrid();
+    }
     if (R.avatar && p.stage !== 'install') R.avatar.progress(p);
   });
   APP.on('avatarInstalled', (a) => { AV.installing.delete(a.id); APP.send('avatarRemoteList'); });
@@ -7187,6 +7200,7 @@ ${parts.join('\n\n')}
     clearTimeout(transTimer);
     transTimer = setTimeout(async () => {
       trans.job?.abort();
+      if (live.held) return;                             // a video is being made: no preview loop meanwhile
       stopLive();
       const ctrl = new AbortController();
       trans.job = ctrl;
@@ -7585,7 +7599,7 @@ ${parts.join('\n\n')}
         <div class="avp-b"></div>`;
       const img = el.querySelector('img'); if (img) img.onerror = () => { el.querySelector('.avp-pic').innerHTML = avFace(a, idx); };
       const b = el.querySelector('.avp-b');
-      if (inst !== undefined) b.innerHTML = `<div class="avp-prog"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
+      if (inst !== undefined) b.innerHTML = `<div class="avp-prog" data-avprog="${esc(a.id)}"><i style="width:${Math.round((inst || 0) * 100)}%"></i></div><span class="muted" data-avprogt="${esc(a.id)}">Downloading… ${Math.round((inst || 0) * 100)}%</span>`;
       else if (!a.installedHere) {
         b.innerHTML = PRO.pro || a.builtIn ? `<button class="sm primary"><svg class="ic"><use href="#i-down"/></svg>Download</button>`
           : `<button class="sm pro-buy" title="This avatar is part of DeckPersona Pro"><svg class="crown"><use href="#i-crown"/></svg>Pro · Download</button>`;
@@ -7763,8 +7777,18 @@ ${parts.join('\n\n')}
   function setJobUI(running) {
     // While a video is made, the step 2 stage must not keep playing its background and redrawing the slide 60 times a
     // second: it competes with the export for the graphics chip (it roughly doubled the export time).
-    if (running && !live.held) { live.held = true; live.token++; stopLive(); }
-    else if (!running && live.held) { live.held = false; refreshLive(); setTimeout(() => avPortraits(), 3000); }
+    // The same for the transition preview that loops in step 2 and a slide being played: stopped while the video is made.
+    if (running && !live.held) {
+      live.held = true; live.token++; stopLive();
+      clearTimeout(transTimer); trans.job?.abort(); trans.job = null; stageBusy(false);
+      slideJob?.abort();
+      $('stageMsg').textContent = 'Paused while the video is made.';
+    }
+    else if (!running && live.held) {
+      live.held = false;
+      if ($('transCard')?.style.display === 'block') restartTransPreview(); else refreshLive();
+      setTimeout(() => avPortraits(), 3000);
+    }
     if (!running && ppt.pending) { const p = ppt.pending; ppt.pending = null; setTimeout(() => pptReload(p), 500); }
     $('editor').classList.toggle('muted-off', running);
     for (const id of ['previewVideoBtn', 'exportBtn']) $(id).disabled = running;
