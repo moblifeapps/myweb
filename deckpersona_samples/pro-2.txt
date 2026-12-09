@@ -1,0 +1,72 @@
+```
+DECKPERSONA SCRIPT 1
+title: Basic Tenant Rights Before Signing a Lease
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2B5B84
+
+--- scene ---
+layout: title
+heading: Know Your Rights Before You Sign
+subheading: Essential protections every residential tenant should understand
+background: apartment living room sunlight
+category: buildings
+alt: house keys wooden table
+say:
+Signing a residential lease is a major financial and personal commitment. Once your signature is on that contract, your rights and responsibilities are legally locked in. Taking a few minutes to understand basic tenant protections can save you from unexpected fees, unfair rules, and stressful disputes down the road. Let us walk through what you should know before signing.
+
+--- scene ---
+layout: bullets
+heading: Inspect and Document Everything
+- Review every clause before signing
+- Never sign a blank agreement
+- Photograph existing damage on move-in day
+- Keep copies of all written records
+background: person reading contract desk
+category: business
+alt: signing document pen paper
+say:
+First, read the entire lease from start to finish, and make sure every blank space is filled in before you sign. You have the right to receive a complete copy of the signed agreement. [smile] When you get the keys, walk through the property and take dated photos of any existing scratches, stains, or broken fixtures so you are not blamed for them later.
+
+--- scene ---
+layout: statement
+heading: Landlords must provide a safe and livable home.
+subheading: The implied warranty of habitability protects your basic living conditions
+background: modern kitchen clean home
+category: buildings
+alt: bright bedroom window morning
+say:
+In almost every jurisdiction, landlords are legally required to maintain a safe, clean, and habitable property. This means working plumbing, reliable heating, secure locks, and structurally sound walls and roofs. Even if a lease tries to waive these basic standards, the law generally protects your right to essential utilities and timely repairs for serious issues.
+
+--- scene ---
+layout: compare
+heading: Security Deposits and Privacy
+left_title: Security Deposits
+- Must be held safely
+- Itemized list for deductions
+- Returned after moving out
+right_title: Right to Privacy
+- Quiet enjoyment of your home
+- Advance notice before entry
+- Emergencies are the exception
+background: front door house keys
+category: people
+alt: cozy apartment interior window
+say:
+Two major protections cover your money and your personal space. First, your security deposit belongs to you, and landlords typically must return it within a set timeframe or provide an itemized list of legitimate repair deductions. [serious] Second, you have a right to privacy. Except in true emergencies, a landlord must give you advance notice before entering your home.
+
+--- scene ---
+layout: closing
+heading: Sign With Confidence
+subheading: Review your lease carefully and check your local housing laws today
+background: happy couple new apartment
+category: people
+alt: city neighborhood sunny street
+say:
+Knowing these core rights puts you on solid ground as a renter. Remember that housing rules can vary depending on your city or state, and verbal promises rarely hold up if a disagreement happens later. Before you sign your next lease, take the time to read every page, get any special agreements in writing, and look up your local tenant resource guide.
+
+```

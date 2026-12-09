@@ -1,0 +1,66 @@
+```
+DECKPERSONA SCRIPT 1
+title: Four-Week Module Roadmap
+language: en
+voice: male
+presenter: on
+presenter_style: calm
+presenter_position: right
+theme: light
+accent: #3B82F6
+
+--- scene ---
+layout: title
+heading: Four-Week Project Roadmap
+subheading: Everything you will build in this module
+background: university lecture hall modern
+category: education
+alt: student notebook desk study
+say:
+Welcome to the new module. [smile] Over the next four weeks, we are moving straight from theory into hands-on creation. Instead of just reading about concepts, you will design, test, and launch a complete project from scratch. Here is a clear look at what you will build each week and how every piece fits together.
+
+--- scene ---
+layout: steps
+heading: Weeks One and Two
+- Week 1: Plan and structure your core concept
+- Week 2: Build a working foundational prototype
+background: notebook wireframe sketch desk
+category: business
+alt: hands typing laptop workspace
+say:
+During the first week, you will define your problem and map out the architecture of your solution. Getting the blueprint right early saves hours of guesswork later. In week two, you will roll up your sleeves and assemble a working prototype. It will not look polished yet, and that is completely fine. Focus on making the core mechanics work reliably.
+
+--- scene ---
+layout: steps
+heading: Weeks Three and Four
+- Week 3: Add advanced features and refine design
+- Week 4: Test, polish, and present your final build
+background: computer screen code workspace
+category: computer
+alt: team reviewing project screen
+say:
+Once your foundation is solid, week three is all about expansion. You will layer in richer features, improve the overall user experience, and troubleshoot edge cases. By week four, you will run final quality checks, smooth out any rough edges, and prepare a short walkthrough to showcase your finished work to the rest of the class.
+
+--- scene ---
+layout: bullets
+heading: What You Will Gain
+- A complete portfolio-ready project
+- Practical problem-solving workflows
+- Peer and instructor feedback
+background: creative studio workspace light
+category: people
+alt: modern office meeting table
+say:
+By the end of this module, you will have much more than lecture notes. You will walk away with a finished, portfolio-ready project that proves what you can do. [smile] Along the way, you will practice real troubleshooting workflows and receive constructive feedback from both your peers and your instructors at every major milestone.
+
+--- scene ---
+layout: closing
+heading: Ready to Start Week One?
+subheading: Open the module syllabus and review your first brief
+background: sunrise library books window
+category: education
+alt: coffee cup open planner
+say:
+You have everything you need to succeed, and we are excited to see what you create. To get started right away, open the module syllabus, read through the week one project brief, and post your initial idea in the discussion board before our next session. Let us get to work.
+
+```

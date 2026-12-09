@@ -966,6 +966,8 @@ export class PptxVideo {
   dispose() {
     for (const v of this.videos.values()) { v.pause(); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
     this.videos.clear();
+    this._gl?.dispose();                                 // its WebGL context (see TransitionGL.dispose)
+    this._gl = null;
   }
 
   // ── matte transitions: every matte frame decoded once (small, ~1–2 s clips), then picked synchronously
@@ -1223,13 +1225,22 @@ export class PptxVideo {
     };
     const prefetch = (key, t) => { if (!pre.has(key)) pre.set(key, { t, p: safeAt(key, t).catch(() => null) }); };
     let pendingEnc = null;
+    // An encoder that dies can leave its promises unsettled for ever: every wait on it has a time limit, so a stuck
+    // encoder turns into an error (and the next encoder is tried) instead of a video that never finishes.
+    const within = (p, ms, what) => {
+      let t;
+      return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error(what), { stalled: true })), ms); })])
+        .finally(() => clearTimeout(t));
+    };
+    const STUCK = 'The video encoder stopped responding';
+    const quietly = (p, ms = 3000) => within(Promise.resolve(p).catch(() => {}), ms, '').catch(() => {});
     try {
       for (const seg of this.segs) {
         await this._ensure(seg);
         const idx = this._segIdx(seg);
         const segEnd = seg.t0 + seg.ms;
         while (n < totalFrames && (n * 1000 / fps) < segEnd) {
-          if (signal?.aborted) { await pendingEnc?.catch(() => {}); for (const q of pre.values()) await q.p.catch(() => {}); await output.cancel(); return null; }
+          if (signal?.aborted) { await quietly(pendingEnc); for (const q of pre.values()) await quietly(q.p); await quietly(output.cancel()); return null; }
           const tGlobal = n * 1000 / fps;
           const bgs = {}, perSource = new Map();
           for (const i of idx) {
@@ -1246,7 +1257,7 @@ export class PptxVideo {
           }
           if (seg.kind === 'trans' && seg.t.kind === 'matte' && !seg.matte && !seg.matteFailed)
             await this._loadMatte(seg).catch(err => { seg.matteFailed = true; skip(seg.t.url, err, 'transition'); });
-          if (pendingEnc) { const t0 = performance.now(); await pendingEnc; st.encMs += performance.now() - t0; }
+          if (pendingEnc) { const t0 = performance.now(); await within(pendingEnc, 45000, STUCK); st.encMs += performance.now() - t0; }
           const t1 = performance.now();
           this._compose(seg, tGlobal - seg.t0, bgs);
           st.drawMs += performance.now() - t1;
@@ -1259,21 +1270,21 @@ export class PptxVideo {
           if (n % 5 === 0) onProgress?.(n, totalFrames, seg.kind === 'slide' ? seg.i : seg.to);
         }
       }
-      if (pendingEnc) { const t0 = performance.now(); await pendingEnc; st.encMs += performance.now() - t0; pendingEnc = null; }
-      for (const q of pre.values()) await q.p.catch(() => {});
+      if (pendingEnc) { const t0 = performance.now(); await within(pendingEnc, 45000, STUCK); st.encMs += performance.now() - t0; pendingEnc = null; }
+      for (const q of pre.values()) await quietly(q.p, 10000);
       pre.clear();
       st.frames = n; st.totalMs = performance.now() - tStart;
       source.close?.();
-      await output.finalize();
+      await within(output.finalize(), 120000, STUCK + ' while finishing the file');
     } catch (err) {
-      await pendingEnc?.catch(() => {});
-      for (const q of pre.values()) await q.p.catch(() => {});
-      try { await output.cancel(); } catch {}
+      await quietly(pendingEnc);
+      for (const q of pre.values()) await quietly(q.p);
+      await quietly(output.cancel());
       throw err;
     } finally {
-      for (const p of this.readers.values()) { try { (await p).close(); } catch {} }
+      for (const p of this.readers.values()) await quietly(Promise.resolve(p).then(r => r.close()));
       this.readers.clear();
-      await this._closeMattes();
+      await quietly(this._closeMattes());
     }
     onProgress?.(totalFrames, totalFrames, this.r.slideCount - 1);
     return new Blob([output.target.buffer], { type: container === 'mp4' ? 'video/mp4' : 'video/webm' });

@@ -1,0 +1,64 @@
+```
+DECKPERSONA SCRIPT 1
+title: Introducing Version 2.0
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: Welcome to Version 2.0
+subheading: Smarter, smoother, and built for you
+background: smartphone screen morning light
+category: computer
+alt: person smiling using phone
+say:
+Big news for everyone who uses our app every day. [smile] We listened closely to your feedback and worked hard behind the scenes to make your experience even better. Today, we are thrilled to introduce Version 2.0. Here is a quick look at the three biggest updates waiting for you right now.
+
+--- scene ---
+layout: statement
+heading: Same great app at a lower price
+subheading: More value built into every plan
+background: piggy bank coins desk
+category: business
+alt: happy shopper looking at phone
+say:
+First, let us talk about value. We believe great tools should be easy for anyone to afford. That is why we have reduced our price across the board. You now get access to everything you love for less, making it easier than ever to enjoy the full experience without stretching your budget.
+
+--- scene ---
+layout: statement
+heading: Noticeably higher quality everywhere
+subheading: Upgraded performance from top to bottom
+background: abstract light waves smooth
+category: backgrounds
+alt: modern minimalist workspace bright
+say:
+Second, we have raised the bar on quality. [smile] From the moment you open the app, everything looks sharper and feels much more refined. We focused on the fine details so that every feature works at a higher standard, giving you reliable results you can count on each time you tap the screen.
+
+--- scene ---
+layout: bullets
+heading: A smoother, bug-free experience
+- Fixed issues from version one
+- Faster, more reliable daily use
+- Built directly from user feedback
+background: typing laptop coffee shop
+category: computer
+alt: calm ocean horizon sunrise
+say:
+Third, we squashed those annoying bugs from version one. You told us what was slowing you down, and we fixed it. The app now runs smoothly without unexpected hiccups or interruptions. You can simply open it up and get things done without frustration getting in the way.
+
+--- scene ---
+layout: closing
+heading: Ready for Version 2.0?
+subheading: Open the app and update today
+background: hand holding phone bright room
+category: people
+alt: blue sky clouds peaceful
+say:
+Lower prices, better quality, and a smoother experience are all ready for you. [smile] Getting started takes just a few seconds. Head over to the app right now, tap to update to Version 2.0, and see the difference for yourself. Thanks for being part of our community.
+
+```

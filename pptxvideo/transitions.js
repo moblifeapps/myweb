@@ -295,6 +295,18 @@ function multiPanels(T, p) {
     return { m: v[0], t: v[1], c: [v[2], v[3]], k: v[4], a: v[5], r: v[6], g: v.slice(7) };
   });
 }
+/** Gives the WebGL context back at once. The browser keeps only about 16 alive: every preview and every video made
+ *  a new one and never released it, so after many videos the oldest were lost and the graphics chip ran short
+ *  (the video encoder then failed until the app was restarted). */
+TransitionGL.prototype.dispose = function () {
+  const gl = this.gl;
+  this.gl = null;
+  this.programs?.clear?.();
+  this._ms = null;
+  if (gl) { try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} }
+  this.canvas.width = this.canvas.height = 0;
+};
+
 TransitionGL.prototype._msProgram = function () {
   if (this._ms) return this._ms;
   const gl = this.gl;

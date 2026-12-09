@@ -1,0 +1,78 @@
+```text
+DECKPERSONA SCRIPT 1
+title: Coastal Suburb Neighborhood Spotlight
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #1E6B7B
+
+--- scene ---
+layout: title
+heading: Life by the Coast
+subheading: Why families choose our coastal suburb
+background: coastal town aerial sunrise
+category: places
+alt: ocean waves sandy beach
+say:
+Looking for a place where your family can truly thrive? Imagine starting every morning with fresh ocean air and peaceful neighborhood streets. Today, we are taking a closer look at why so many families are choosing to call our coastal suburb home, and what makes everyday life here feel like a breath of fresh air. [smile]
+
+--- scene ---
+layout: statement
+heading: A slower pace without giving up daily convenience.
+subheading: Where neighborhood charm meets coastal living
+background: suburban street trees morning
+category: buildings
+alt: family walking park path
+say:
+Moving to a new neighborhood is a big decision for any family. You want safety, room to grow, and a true sense of belonging. Here, you do not have to choose between a quiet coastal retreat and practical everyday living. Let us explore the three biggest reasons parents and kids love putting down roots in this community.
+
+--- scene ---
+layout: bullets
+heading: Outdoor Adventures Every Day
+- Sandy beaches just minutes away
+- Scenic parks and walking trails
+- Year-round outdoor family activities
+background: family walking beach sunset
+category: nature
+alt: green park playground trees
+say:
+First, nature is right outside your front door. Instead of spending weekends stuck in traffic, your family can head straight to the shoreline, explore wooded walking trails, or spend sunny afternoons at local neighborhood parks. Living by the water naturally encourages kids to stay active, explore outdoors, and enjoy screen-free time together throughout the seasons.
+
+--- scene ---
+layout: bullets
+heading: A Welcoming Family Community
+- Friendly neighbors and safe streets
+- Local markets and seasonal events
+- Great spaces for kids to grow
+background: farmers market fresh produce
+category: people
+alt: neighborhood houses front yard
+say:
+Second, the sense of community here is hard to beat. Neighbors actually know each other by name, and local streets feel calm and welcoming. From weekend farmers markets to seasonal town gatherings, there are always easy ways to connect with other parents while your children build lasting friendships right down the block. [smile]
+
+--- scene ---
+layout: bullets
+heading: Everyday Convenience Nearby
+- Local shops and cozy cafes
+- Easy access to daily essentials
+- Smooth commutes to nearby hubs
+background: cozy cafe outdoor seating
+category: business
+alt: quiet coastal road cars
+say:
+Third, everything your family needs is close to home. You can grab morning coffee at a local cafe, pick up groceries in minutes, and handle school runs without long drives across town. When you do need to head into the city for work or entertainment, straightforward road connections keep your daily routine simple and stress-free.
+
+--- scene ---
+layout: closing
+heading: Picture Your Family Here
+subheading: Schedule a neighborhood tour with us today
+background: ocean horizon calm water
+category: nature
+alt: coastal pier sunset view
+say:
+Ready to see what life by the coast could look like for your family? The best way to experience the charm of these streets is to walk them in person. Reach out to schedule a personal neighborhood tour today, and let us help you find the right spot to start your next chapter.
+
+```

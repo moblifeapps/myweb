@@ -1,0 +1,81 @@
+```
+DECKPERSONA SCRIPT 1
+title: 3 Public Speaking Mistakes Beginners Make
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #2563EB
+
+--- scene ---
+layout: title
+heading: 3 Public Speaking Mistakes
+subheading: And how to fix them fast
+background: speaker stage spotlight calm
+category: business
+alt: audience conference hall blurred
+say:
+Public speaking scares almost everyone at first, and that is completely normal. [smile] Yet most beginners hold themselves back by making the same three avoidable mistakes. Over the next two minutes, you will learn what those mistakes are and how simple shifts can help you sound calm, clear, and confident right away.
+
+--- scene ---
+layout: statement
+heading: Your audience wants you to succeed.
+subheading: Shift your focus from fear to service
+background: modern office meeting light
+category: people
+alt: team listening table warm
+say:
+Before we dive into the three mistakes, remember one truth. The people listening to you are on your side. They did not show up hoping you would fail. When you focus on helping your audience rather than judging yourself, your nervous energy turns into genuine connection.
+
+--- scene ---
+layout: bullets
+heading: Mistake 1: Memorizing Every Word
+- Sounds robotic under pressure
+- One forgotten word causes panic
+- Use three core bullet points instead
+background: notebook pen desk morning
+category: education
+alt: hands writing notes coffee
+say:
+The first mistake is trying to memorize your entire speech word for word. When you rely on a rigid script, you sound rehearsed, and forgetting a single line can trigger instant panic. [serious] Instead, memorize only your opening, your closing, and three main points. Speak naturally around those anchors.
+
+--- scene ---
+layout: bullets
+heading: Mistake 2: Rushing Through Your Points
+- Nerves speed up your voice
+- Listeners need time to process
+- Pause for two seconds after key ideas
+background: ocean waves slow aerial
+category: nature
+alt: hourglass sand falling close
+say:
+The second mistake is talking way too fast. Nerves naturally push you to sprint toward the finish line, which leaves your audience overwhelmed and unable to absorb your message. Slow down and pause for two full seconds after every important point. Silence makes you look confident and gives your words weight.
+
+--- scene ---
+layout: compare
+heading: Mistake 3: Apologizing Before You Start
+left_title: Avoid Saying
+- Sorry I am so nervous
+- I did not prepare enough
+right_title: Say Instead
+- Thank you for being here
+- Let us jump right in
+background: microphone stand stage dark
+category: business
+alt: person walking confidently hallway
+say:
+The third mistake is opening with an apology. Saying things like sorry I am nervous or I did not have much time to prepare immediately lowers your credibility. Most people cannot even tell you are anxious unless you announce it. [smile] Start strong with gratitude and dive straight into your topic.
+
+--- scene ---
+layout: closing
+heading: Ready for Your Next Talk?
+subheading: Download the free one-page speech checklist below
+background: sunrise mountain horizon calm
+category: backgrounds
+alt: workspace laptop clean daylight
+say:
+To recap, skip word-for-word scripts, embrace short pauses, and never apologize before you speak. Master these three habits and you will stand out immediately. [smile] Download our free one-page speech preparation checklist right below this video to plan your next presentation with total confidence.
+
+```

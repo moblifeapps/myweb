@@ -1,0 +1,85 @@
+```
+DECKPERSONA SCRIPT 1
+title: Fixed-Rate vs. Variable-Rate Home Mortgages
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #1E56A0
+
+--- scene ---
+layout: title
+heading: Fixed vs. Variable Mortgages
+subheading: Choosing the Right Home Loan Strategy
+background: modern house exterior morning
+category: buildings
+alt: keys wooden table home
+say:
+[smile] Buying a home is likely the biggest financial commitment you will ever make, and choosing how your interest is calculated shapes your monthly budget for years. Today, we will compare fixed-rate and variable-rate mortgages in plain language so you can decide which path fits your financial goals and comfort with risk.
+
+--- scene ---
+layout: statement
+heading: Fixed rates lock in your payment; variable rates move with the market.
+subheading: Predictability versus potential savings
+background: financial planning notebook desk
+category: business
+alt: calculator paperwork coffee table
+say:
+At the core, the choice comes down to certainty versus flexibility. A fixed-rate mortgage keeps your interest rate and monthly principal-and-interest payment identical for a set term. A variable-rate mortgage ties your interest to a broader market benchmark, meaning your rate and monthly payment can rise or fall over time.
+
+--- scene ---
+layout: bullets
+heading: Fixed-Rate Mortgage Essentials
+- Predictable monthly payments every month
+- Protection if market rates climb
+- Higher initial rate in many markets
+- Fees often apply for early payoff
+background: family living room warm light
+category: people
+alt: couple reviewing budget laptop
+say:
+With a fixed-rate loan, you know the exact amount due each month, which makes household budgeting simple. Even if market interest rates jump, your payment stays untouched during the fixed period. The trade-off is that fixed deals often start slightly higher, and you will not save money automatically if market rates drop.
+
+--- scene ---
+layout: bullets
+heading: Variable-Rate Mortgage Essentials
+- Lower starting rates in many cases
+- Payments drop when market rates fall
+- Greater flexibility for extra repayments
+- Monthly costs can rise unexpectedly
+background: stock market chart soft focus
+category: business
+alt: city skyline morning clouds
+say:
+A variable-rate mortgage often begins with a lower introductory rate and gives you more freedom to make extra payments or refinance without steep penalties. If benchmark rates decline, your monthly bill shrinks. However, if interest rates climb, your required payment increases, which can strain a tight monthly budget.
+
+--- scene ---
+layout: compare
+heading: Side-by-Side Comparison
+left_title: Fixed-Rate Loan
+- Steady monthly payment
+- Protected from rate hikes
+- Strict refinancing rules
+right_title: Variable-Rate Loan
+- Fluctuating monthly payment
+- Benefits from rate drops
+- Easier extra payments
+background: balance scale wooden desk
+category: business
+alt: two pathways forest sunlight
+say:
+[serious] Think about what matters most to your household right now. If an unexpected payment jump would stress your finances, or you plan to stay put for many years, a fixed rate offers reliable peace of mind. If you have strong cash reserves, expect rates to fall, or plan to move soon, a variable rate can work in your favor.
+
+--- scene ---
+layout: closing
+heading: Plan Your Next Step
+subheading: Stress-test your budget against higher interest rates before you sign.
+background: happy couple front porch house
+category: people
+alt: handshake financial advisor office
+say:
+[smile] Before locking in any mortgage, calculate what your monthly payment would look like if interest rates rose by a few percentage points. Compare total fees alongside the interest rate, and speak with a licensed mortgage advisor to match the loan structure to your timeline.
+
+```

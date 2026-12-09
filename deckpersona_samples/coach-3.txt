@@ -1,0 +1,97 @@
+```text
+DECKPERSONA SCRIPT 1
+title: How Progressive Overload Builds Strength
+language: en
+voice: male
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: dark
+accent: #E63946
+
+--- scene ---
+layout: title
+heading: How Progressive Overload Works
+subheading: The fundamental rule for building real strength
+background: gym weights dark moody
+category: sports
+alt: barbell plates rack
+say:
+Have you ever wondered why some people train for years without ever getting stronger? [smile] The answer usually comes down to one missing principle. Today, you will learn how progressive overload works and how to apply it to every single workout so your body has no choice but to adapt and grow stronger.
+
+--- scene ---
+layout: statement
+heading: Your muscles only grow when given a reason to adapt.
+subheading: Comfort is the enemy of progress.
+background: athlete lifting barbell gym
+category: sports
+alt: dumbbells floor gym
+say:
+Think of your body as an efficiency machine. It does not want to build extra muscle unless it absolutely has to. If you lift the exact same weights for the exact same repetitions every week, your body stays comfortable. To trigger strength gains, you must gradually increase the stress placed on your muscles over time.
+
+--- scene ---
+layout: steps
+heading: The Adaptation Cycle
+- Apply a new training challenge
+- Recover with rest and nutrition
+- Return stronger than before
+- Repeat the process gradually
+background: runner tying shoes gym
+category: sports
+alt: chalk hands barbell
+say:
+Every time you challenge your muscles slightly beyond their current capacity, you create tiny amounts of stress. During rest, your body repairs itself and builds back a little stronger to handle that stress next time. Once your body adapts to that level, you raise the bar again and repeat the cycle.
+
+--- scene ---
+layout: bullets
+heading: Ways to Overload
+- Add more weight to the bar
+- Perform more repetitions per set
+- Increase your total weekly sets
+- Improve your exercise form and control
+background: kettlebells gym floor
+category: sports
+alt: weight plates loading bar
+say:
+Many lifters think progressive overload only means slapping heavier plates onto the bar. While adding weight works great, it is not your only option. You can also squeeze out an extra repetition, add another set to your routine, or slow down your tempo to make a lighter weight feel much harder.
+
+--- scene ---
+layout: compare
+heading: Smart Progression vs Ego Lifting
+left_title: Smart Progression
+- Small, steady increases
+- Clean, controlled technique
+- Sustainable long-term gains
+right_title: Ego Lifting
+- Huge jumps in weight
+- Sloppy, rushed form
+- High risk of injury
+background: personal trainer spotting client
+category: sports
+alt: gym mirror workout
+say:
+Progressive overload is a marathon, not a sprint. Adding too much weight too quickly forces your form to break down, which shifts tension away from the target muscle and increases your risk of injury. [serious] True progression happens when you earn the right to go heavier by mastering your current weights with clean technique first.
+
+--- scene ---
+layout: bullets
+heading: How to Track Your Workouts
+- Write down every exercise and weight
+- Record your sets and repetitions
+- Aim to beat last week slightly
+background: notebook pen gym bench
+category: sports
+alt: person checking phone gym
+say:
+If you do not track your workouts, you are just guessing. Keep a simple training log in a notebook or on your phone. Before each session, look at what you lifted last time and aim to beat it by just a tiny margin, even if that means doing just one more repetition.
+
+--- scene ---
+layout: closing
+heading: Start Tracking Today
+subheading: Pick one exercise and beat your last session this week.
+background: sunrise over athletic track
+category: sports
+alt: gym dumbbells rack
+say:
+You do not need a complicated program to get stronger. You just need patience, consistency, and a commitment to doing a little more over time. [smile] For your next workout, pick one main lift, write down your numbers, and aim to improve by just one repetition or a small weight increase.
+
+```

@@ -1,0 +1,67 @@
+```
+DECKPERSONA SCRIPT 1
+title: Fresh Artisan Bread Every Week
+language: en
+voice: female
+presenter: on
+presenter_style: enthusiastic
+presenter_position: right
+theme: light
+accent: #B86B35
+
+--- scene ---
+layout: title
+heading: Fresh Bread Every Week
+subheading: Your neighborhood artisan bakery subscription
+background: artisan bread bakery table
+category: food
+alt: sourdough loaves cooling rack
+say:
+Nothing beats the incredible aroma of fresh bread straight out of the oven! [smile] Imagine having that warm, golden crust waiting for you every single week without ever worrying that we sold out. Our neighborhood bakery is thrilled to launch a brand-new weekly bread subscription crafted just for you.
+
+--- scene ---
+layout: statement
+heading: Real craft bread baked fresh for your table each week.
+subheading: Skip the rush and guarantee your loaf
+background: baker kneading dough flour
+category: food
+alt: rustic bread crust slicing
+say:
+We pour passion, patience, and simple wholesome ingredients into every single batch we bake. Each loaf is shaped by hand right here in our neighborhood kitchen for unforgettable flavor and texture. When you join our subscription, your weekly loaf is reserved before the doors even open.
+
+--- scene ---
+layout: bullets
+heading: Why Join Our Bread Club
+- Freshly baked loaves every single week
+- Guaranteed pickup so you never miss out
+- Exciting rotating selection of bakery favorites
+- Easy to pause or update anytime
+background: warm bread basket morning
+category: food
+alt: bakery counter display loaves
+say:
+Becoming a subscriber turns your weekly routine into something truly special! Your favorite bread is guaranteed to be waiting for you, even on our busiest mornings. Plus, you get to discover an exciting rotation of our best artisan bakes, with total flexibility whenever your schedule changes.
+
+--- scene ---
+layout: steps
+heading: How It Works
+- Choose your favorite weekly loaf style
+- Pick your ideal collection day
+- Swing by the bakery and enjoy
+background: paper bag bread counter
+category: food
+alt: coffee and toast breakfast
+say:
+Getting started is fast, easy, and delicious! First, tell us the style of bread you love most. Next, pick the weekly collection day that fits your week best. After that, just swing by the shop each week and take home your warm, freshly baked loaf.
+
+--- scene ---
+layout: closing
+heading: Reserve Your Weekly Loaf Today
+subheading: Visit our counter and ask the team to sign up
+background: bakery storefront morning light
+category: food
+alt: sliced bread butter plate
+say:
+Weekly spots are strictly limited so we can give every single loaf the care and craft it deserves. [smile] Stop by our neighborhood bakery counter today and ask our team how to claim your spot! We cannot wait to start baking for you every week.
+
+```

@@ -1,0 +1,80 @@
+```
+DECKPERSONA SCRIPT 1
+title: Our 4-Step Kitchen Remodel Process
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2B5B84
+
+--- scene ---
+layout: title
+heading: Your Dream Kitchen in 4 Simple Steps
+subheading: Stress-free remodeling from initial design to final walkthrough
+background: modern bright kitchen sunlight
+category: buildings
+alt: home interior renovation design
+say:
+Planning a kitchen remodel can feel overwhelming, especially when you are not sure where to begin. [smile] We believe updating the heart of your home should be an exciting experience rather than a stressful one. Today, we will walk you through our proven four-step renovation process so you know exactly what to expect from day one.
+
+--- scene ---
+layout: steps
+heading: Step 1: Consultation and Design
+- Discuss your vision, budget, and lifestyle needs
+- Measure your space and assess current layout
+- Create custom 3D plans and material samples
+background: architect blueprints table pencils
+category: business
+alt: interior designer color swatches
+say:
+Everything starts with a relaxed conversation in your home. We listen carefully to how you cook, gather, and use your kitchen every day. After taking precise measurements of the space, our design team creates detailed layouts and helps you choose durable cabinets, countertops, and finishes that fit both your personal style and your budget.
+
+--- scene ---
+layout: steps
+heading: Step 2: Preparation and Permits
+- Handle all local building permits and approvals
+- Order custom cabinetry, fixtures, and appliances
+- Protect surrounding floors and living areas
+background: construction plans helmet desk
+category: industry
+alt: home renovation tools organized
+say:
+Before a single hammer swings, we take care of all the behind-the-scenes details. We submit the necessary paperwork for local permits and order your materials early to help prevent unwanted delays. When work is ready to begin, we carefully seal off work zones and cover nearby floors to keep the rest of your home clean and safe.
+
+--- scene ---
+layout: steps
+heading: Step 3: Demolition and Construction
+- Safely remove old cabinets and outdated fixtures
+- Update plumbing, electrical, and ventilation systems
+- Install new cabinetry, countertops, and flooring
+background: carpenter installing kitchen cabinets
+category: industry
+alt: modern kitchen installation work
+say:
+This is the exciting phase where your new kitchen truly begins to take shape. Our skilled tradespeople safely clear out the old space and upgrade any hidden plumbing or wiring behind the walls. Once the groundwork is solid, we install your new cabinets, countertops, backsplash, and lighting with close attention to every detail.
+
+--- scene ---
+layout: steps
+heading: Step 4: Final Walkthrough and Handover
+- Inspect every cabinet, drawer, and appliance
+- Complete final touch-ups and deep cleaning
+- Review care tips and project warranty details
+background: clean luxury kitchen island
+category: buildings
+alt: happy homeowner new kitchen
+say:
+We never consider a job finished until you are completely thrilled with the results. Together, we walk through your brand-new kitchen, testing every drawer, faucet, and appliance to make sure everything works smoothly. After a thorough clean-up, we hand over your warranty information so you can start cooking and entertaining with total peace of mind.
+
+--- scene ---
+layout: closing
+heading: Ready to Transform Your Kitchen?
+subheading: Schedule your free in-home design consultation today
+background: warm family kitchen morning
+category: people
+alt: bright modern kitchen counter
+say:
+Your ideal kitchen is closer than you think, and our team is ready to guide you every step of the way. [smile] Whether you want a subtle refresh or a complete layout transformation, we would love to hear your ideas. Reach out to our team today to book your initial design consultation and get your project started.
+
+```

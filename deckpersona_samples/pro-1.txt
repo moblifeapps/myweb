@@ -1,0 +1,79 @@
+```
+DECKPERSONA SCRIPT 1
+title: Preparing for Your Routine Blood Test
+language: en
+voice: female
+presenter: on
+presenter_style: friendly
+presenter_position: right
+theme: light
+accent: #2A7B9B
+
+--- scene ---
+layout: title
+heading: Your Routine Blood Test Guide
+subheading: Simple steps before and after your visit
+background: medical clinic calm waiting room
+category: health
+alt: doctor consultation peaceful office
+say:
+Getting a routine blood test can feel stressful, especially if you are unsure how to prepare. [smile] Knowing what to do beforehand makes the process much smoother and helps ensure your results are accurate. In this short guide, we will walk through simple steps to get ready for your appointment and recover comfortably afterward.
+
+--- scene ---
+layout: steps
+heading: Before Your Appointment
+- Check if you need to fast
+- Drink plenty of plain water
+- Wear loose, comfortable sleeves
+- Bring your ID and order form
+background: glass of water morning light
+category: health
+alt: person drinking water kitchen
+say:
+First, check with your healthcare provider about whether your specific test requires fasting. Even when fasting, drinking plenty of plain water is usually encouraged because staying hydrated makes your veins easier to find. On the day of your visit, wear a shirt with loose sleeves and remember to bring your identification and lab paperwork.
+
+--- scene ---
+layout: bullets
+heading: Medications and Supplements
+- Ask your doctor before skipping doses
+- List all vitamins and herbal products
+- Mention blood thinners to your nurse
+background: medicine bottles wooden table
+category: health
+alt: pharmacist reading prescription notes
+say:
+Never stop taking prescribed medications unless your doctor specifically instructs you to do so. Some vitamins and supplements can affect lab readings, so bring a complete list of everything you take. Also, let the staff know if you take blood thinners, as they may apply extra pressure to your arm afterward.
+
+--- scene ---
+layout: statement
+heading: Relaxing your arm helps the draw go quickly and smoothly.
+subheading: Take slow, deep breaths during the procedure
+background: calm breathing clouds sky
+category: health
+alt: peaceful nature sunlight leaves
+say:
+[smile] During the blood draw, try to keep your arm still and your muscles relaxed. If you feel nervous or dislike looking at needles, simply look away and focus on taking slow, deep breaths. Telling the technician that you feel anxious is completely normal, and they can help keep you comfortable.
+
+--- scene ---
+layout: bullets
+heading: Recovery Tips Afterward
+- Keep the bandage on for hours
+- Avoid heavy lifting with that arm
+- Have a light snack and water
+background: healthy snack fruit water
+category: food
+alt: person resting comfortable couch
+say:
+Once the draw is finished, leave the bandage on for a few hours to protect the small puncture site. Avoid lifting heavy bags or doing intense exercise with that arm for the rest of the day to prevent bruising. If you fasted earlier, enjoy a light snack and some water right away.
+
+--- scene ---
+layout: closing
+heading: Ready for Your Visit
+subheading: Contact your clinic if you have specific test questions
+background: healthcare worker smiling clinic
+category: people
+alt: sunny hospital hallway walk
+say:
+With a little preparation, your blood test will be over before you know it. If you feel dizzy afterward, sit down and rest until it passes. For questions about fasting or medications, reach out to your healthcare provider before your appointment day. [smile]
+
+```
