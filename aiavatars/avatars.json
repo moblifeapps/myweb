@@ -13,15 +13,103 @@
                         "sha256":  "135a3dced8c7aa7a2a2cc12e7debd5b249cb9796ef88384609825c59a998f09c"
                     },
                     {
+                        "id":  "elena",
+                        "name":  "Elena",
+                        "gender":  "female",
+                        "chunk":  1002,
+                        "base":  "2026-12-11",
+                        "preview":  "https://mlapplications.com/aiavatars/elena.png",
+                        "url":  "https://avatars.mlapplications.com/elena-2026-12-11.zip",
+                        "size":  305010953,
+                        "sha256":  "a0359f9d1098701bd119ad89f4259c781753c7deffc988c75715d42bc6d02905"
+                    },
+                    {
+                        "id":  "adam",
+                        "name":  "Adam",
+                        "gender":  "male",
+                        "chunk":  1003,
+                        "base":  "2026-12-11",
+                        "preview":  "https://mlapplications.com/aiavatars/adam.png",
+                        "url":  "https://avatars.mlapplications.com/adam-2026-12-11.zip",
+                        "size":  252153367,
+                        "sha256":  "0eb77485dd2a8582fc016ce2bdd4ef79909774c8a84f46764dfe577ec031f9e1"
+                    },
+                    {
                         "id":  "adam",
                         "name":  "Adam",
                         "gender":  "male",
                         "chunk":  1003,
                         "base":  "2026-11-26",
-                        "preview":  "https://mlapplications.com/aiavatars/adam.png?v=2",
+                        "preview":  "https://mlapplications.com/aiavatars/adam.png",
                         "url":  "https://avatars.mlapplications.com/adam.zip",
                         "size":  264315864,
                         "sha256":  "30bada8ee42c848c3cd54194a304f48d3ce2dda7638feadcfb10aefdd2eaa5e2"
+                    },
+                    {
+                        "id":  "sofia",
+                        "name":  "Sofia",
+                        "gender":  "female",
+                        "chunk":  1004,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/sofia-2026-12-11.zip",
+                        "size":  232874412,
+                        "sha256":  "7d5ec21478c10af54ced8a43a26c8c2f6496b5f5003681eec0a1b52e9857ea24"
+                    },
+                    {
+                        "id":  "chloe",
+                        "name":  "Chloe",
+                        "gender":  "female",
+                        "chunk":  1005,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/chloe-2026-12-11.zip",
+                        "size":  246690949,
+                        "sha256":  "91e8b51b508a1a803410223cd43b4a19b7d5f9344c8c3d7da4491ddc4d624aeb"
+                    },
+                    {
+                        "id":  "amara",
+                        "name":  "Amara",
+                        "gender":  "female",
+                        "chunk":  1006,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/amara-2026-12-11.zip",
+                        "size":  231702311,
+                        "sha256":  "516e3d719c7f190d9c1c0955be2d0a7f66a9b096da956ad63c28adc860f04e57"
+                    },
+                    {
+                        "id":  "lucas",
+                        "name":  "Lucas",
+                        "gender":  "male",
+                        "chunk":  1007,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/lucas-2026-12-11.zip",
+                        "size":  292097024,
+                        "sha256":  "2ceec69536c12b716fdc0862b511dbcccc4422f668ba3fe435cefe8efaa814b9"
+                    },
+                    {
+                        "id":  "omar",
+                        "name":  "Omar",
+                        "gender":  "male",
+                        "chunk":  1008,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/omar-2026-12-11.zip",
+                        "size":  285861735,
+                        "sha256":  "d5c23a577793c9961b11d05b396f2cbcd0e45e7621dbd622b1032574b5153216"
+                    },
+                    {
+                        "id":  "kenji",
+                        "name":  "Kenji",
+                        "gender":  "male",
+                        "chunk":  1009,
+                        "base":  "2026-12-11",
+                        "preview":  "",
+                        "url":  "https://avatars.mlapplications.com/kenji-2026-12-11.zip",
+                        "size":  293890025,
+                        "sha256":  "95d64e6cfa3a552507c3fe30aa6f0a2baa2125f29720b093fb6854d99137d4e4"
                     }
                 ]
 }
