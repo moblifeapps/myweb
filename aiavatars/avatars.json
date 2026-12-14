@@ -1,115 +1,115 @@
 {
-    "_comment":  "MhTalk downloadable avatars. The app shows only avatars whose \u0027base\u0027 equals its own (the Unreal build the packs were packaged with). Upload the zip first, then publish this file.",
-    "avatars":  [
-                    {
-                        "id":  "elena",
-                        "name":  "Elena",
-                        "gender":  "female",
-                        "chunk":  1002,
-                        "base":  "2026-11-26",
-                        "preview":  "https://mlapplications.com/aiavatars/elena.png",
-                        "url":  "https://avatars.mlapplications.com/elena.zip",
-                        "size":  301757439,
-                        "sha256":  "135a3dced8c7aa7a2a2cc12e7debd5b249cb9796ef88384609825c59a998f09c"
-                    },
-                    {
-                        "id":  "elena",
-                        "name":  "Elena",
-                        "gender":  "female",
-                        "chunk":  1002,
-                        "base":  "2026-12-11",
-                        "preview":  "https://mlapplications.com/aiavatars/elena.png",
-                        "url":  "https://avatars.mlapplications.com/elena-2026-12-11.zip?v=8811964f74ad",
-                        "size":  305010937,
-                        "sha256":  "8811964f74ad7b5913dd923970b5fe7ed004f36dccd00b2235c87c5c838d7f00"
-                    },
-                    {
-                        "id":  "adam",
-                        "name":  "Adam",
-                        "gender":  "male",
-                        "chunk":  1003,
-                        "base":  "2026-12-11",
-                        "preview":  "https://mlapplications.com/aiavatars/adam.png",
-                        "url":  "https://avatars.mlapplications.com/adam-2026-12-11.zip?v=0b20f7e55d69",
-                        "size":  252153585,
-                        "sha256":  "0b20f7e55d69f15dda33f21d7a3b105e5ff5f6dc27fb88d4c902cf0ecd0c6eec"
-                    },
-                    {
-                        "id":  "adam",
-                        "name":  "Adam",
-                        "gender":  "male",
-                        "chunk":  1003,
-                        "base":  "2026-11-26",
-                        "preview":  "https://mlapplications.com/aiavatars/adam.png",
-                        "url":  "https://avatars.mlapplications.com/adam.zip",
-                        "size":  264315864,
-                        "sha256":  "30bada8ee42c848c3cd54194a304f48d3ce2dda7638feadcfb10aefdd2eaa5e2"
-                    },
-                    {
-                        "id":  "sofia",
-                        "name":  "Sofia",
-                        "gender":  "female",
-                        "chunk":  1004,
-                        "base":  "2026-12-11",
-                        "preview":  "",
-                        "url":  "https://avatars.mlapplications.com/sofia-2026-12-11.zip?v=dbdfe15b11d4",
-                        "size":  232874412,
-                        "sha256":  "dbdfe15b11d4bf65520e1f836066a7b4d821d53ead245380c95d8ddaada2ea3c"
-                    },
-                    {
-                        "id":  "chloe",
-                        "name":  "Chloe",
-                        "gender":  "female",
-                        "chunk":  1005,
-                        "base":  "2026-12-11",
-                        "preview":  "https://mlapplications.com/aiavatars/chloe.png",
-                        "url":  "https://avatars.mlapplications.com/chloe-2026-12-11.zip?v=cc3a4cdcebde",
-                        "size":  292820959,
-                        "sha256":  "cc3a4cdcebde5958c4574713f737ff8bb3d1085285422ab9c11a863b75c4d98b"
-                    },
-                    {
-                        "id":  "amara",
-                        "name":  "Amara",
-                        "gender":  "female",
-                        "chunk":  1006,
-                        "base":  "2026-12-11",
-                        "preview":  "",
-                        "url":  "https://avatars.mlapplications.com/amara-2026-12-11.zip?v=dfaa4985fd88",
-                        "size":  231702311,
-                        "sha256":  "dfaa4985fd887e2375de09523984ed16245f19b3f58369ba4aed6901447168d8"
-                    },
-                    {
-                        "id":  "lucas",
-                        "name":  "Lucas",
-                        "gender":  "male",
-                        "chunk":  1007,
-                        "base":  "2026-12-11",
-                        "preview":  "",
-                        "url":  "https://avatars.mlapplications.com/lucas-2026-12-11.zip?v=c77a141c67d0",
-                        "size":  292096974,
-                        "sha256":  "c77a141c67d0faae48ed86c9e81b364d2af5b5ae49d7eb6722faeeca3e9b197d"
-                    },
-                    {
-                        "id":  "omar",
-                        "name":  "Omar",
-                        "gender":  "male",
-                        "chunk":  1008,
-                        "base":  "2026-12-11",
-                        "preview":  "",
-                        "url":  "https://avatars.mlapplications.com/omar-2026-12-11.zip?v=798e4fc182a1",
-                        "size":  285861735,
-                        "sha256":  "798e4fc182a1f2804de8f2812adb9c3c42b4774fc400e2228970ce631ea06e1e"
-                    },
-                    {
-                        "id":  "kenji",
-                        "name":  "Kenji",
-                        "gender":  "male",
-                        "chunk":  1009,
-                        "base":  "2026-12-11",
-                        "preview":  "",
-                        "url":  "https://avatars.mlapplications.com/kenji-2026-12-11.zip?v=e8947b6823e8",
-                        "size":  293890025,
-                        "sha256":  "e8947b6823e85276606f39d262900a38fc84a3f2ef1aae833a12ac1165180487"
-                    }
-                ]
+    "_comment": "MhTalk downloadable avatars. The app shows only avatars whose 'base' equals its own (the Unreal build the packs were packaged with). Upload the zip first, then publish this file.",
+    "avatars": [
+        {
+            "id": "elena",
+            "name": "Elena",
+            "gender": "female",
+            "chunk": 1002,
+            "base": "2026-11-26",
+            "preview": "https://mlapplications.com/aiavatars/elena.png",
+            "url": "https://avatars.mlapplications.com/elena.zip",
+            "size": 301757439,
+            "sha256": "135a3dced8c7aa7a2a2cc12e7debd5b249cb9796ef88384609825c59a998f09c"
+        },
+        {
+            "id": "elena",
+            "name": "Elena",
+            "gender": "female",
+            "chunk": 1002,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/elena.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/elena-2026-12-11.zip?v=8811964f74ad",
+            "size": 305010937,
+            "sha256": "8811964f74ad7b5913dd923970b5fe7ed004f36dccd00b2235c87c5c838d7f00"
+        },
+        {
+            "id": "adam",
+            "name": "Adam",
+            "gender": "male",
+            "chunk": 1003,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/adam.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/adam-2026-12-11.zip?v=0b20f7e55d69",
+            "size": 252153585,
+            "sha256": "0b20f7e55d69f15dda33f21d7a3b105e5ff5f6dc27fb88d4c902cf0ecd0c6eec"
+        },
+        {
+            "id": "adam",
+            "name": "Adam",
+            "gender": "male",
+            "chunk": 1003,
+            "base": "2026-11-26",
+            "preview": "https://mlapplications.com/aiavatars/adam.png",
+            "url": "https://avatars.mlapplications.com/adam.zip",
+            "size": 264315864,
+            "sha256": "30bada8ee42c848c3cd54194a304f48d3ce2dda7638feadcfb10aefdd2eaa5e2"
+        },
+        {
+            "id": "sofia",
+            "name": "Sofia",
+            "gender": "female",
+            "chunk": 1004,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/sofia.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/sofia-2026-12-11.zip?v=dbdfe15b11d4",
+            "size": 232874412,
+            "sha256": "dbdfe15b11d4bf65520e1f836066a7b4d821d53ead245380c95d8ddaada2ea3c"
+        },
+        {
+            "id": "chloe",
+            "name": "Chloe",
+            "gender": "female",
+            "chunk": 1005,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/chloe.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/chloe-2026-12-11.zip?v=cc3a4cdcebde",
+            "size": 292820959,
+            "sha256": "cc3a4cdcebde5958c4574713f737ff8bb3d1085285422ab9c11a863b75c4d98b"
+        },
+        {
+            "id": "amara",
+            "name": "Amara",
+            "gender": "female",
+            "chunk": 1006,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/amara.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/amara-2026-12-11.zip?v=dfaa4985fd88",
+            "size": 231702311,
+            "sha256": "dfaa4985fd887e2375de09523984ed16245f19b3f58369ba4aed6901447168d8"
+        },
+        {
+            "id": "lucas",
+            "name": "Lucas",
+            "gender": "male",
+            "chunk": 1007,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/lucas.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/lucas-2026-12-11.zip?v=c77a141c67d0",
+            "size": 292096974,
+            "sha256": "c77a141c67d0faae48ed86c9e81b364d2af5b5ae49d7eb6722faeeca3e9b197d"
+        },
+        {
+            "id": "omar",
+            "name": "Omar",
+            "gender": "male",
+            "chunk": 1008,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/omar.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/omar-2026-12-11.zip?v=798e4fc182a1",
+            "size": 285861735,
+            "sha256": "798e4fc182a1f2804de8f2812adb9c3c42b4774fc400e2228970ce631ea06e1e"
+        },
+        {
+            "id": "kenji",
+            "name": "Kenji",
+            "gender": "male",
+            "chunk": 1009,
+            "base": "2026-12-11",
+            "preview": "https://mlapplications.com/aiavatars/kenji.png?v=20261214",
+            "url": "https://avatars.mlapplications.com/kenji-2026-12-11.zip?v=e8947b6823e8",
+            "size": 293890025,
+            "sha256": "e8947b6823e85276606f39d262900a38fc84a3f2ef1aae833a12ac1165180487"
+        }
+    ]
 }
