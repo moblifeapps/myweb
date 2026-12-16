@@ -1,0 +1,86 @@
+/* Rewarded section lock - v1
+ * The critical rules (hide card / clip section) are inlined in <head> so the
+ * lock is in place on first paint. This file only adds the visual polish.
+ */
+
+/* Fade the visible part of the locked section into the page background */
+html.rl-locked .rl-locked-section::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.97) 85%);
+  pointer-events: none;
+}
+
+/* Smooth reveal after unlocking */
+html.rl-unlocked .rl-locked-section {
+  animation: rl-reveal .4s ease-out;
+}
+@keyframes rl-reveal {
+  from { opacity: .4; }
+  to   { opacity: 1; }
+}
+
+/* Lock card */
+.rl-lock-card {
+  max-width: 520px;
+  margin: 8px auto 28px;
+  padding: 24px 22px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.rl-lock-card .rl-lock-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  color: #1565c0;
+}
+.rl-lock-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+}
+.rl-lock-card p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+.rl-lock-card button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.rl-lock-card button:hover,
+.rl-lock-card button:focus-visible { background: #0d47a1; outline: none; }
+.rl-lock-card button[disabled] { background: #90a4ae; cursor: progress; }
+.rl-lock-card button svg { width: 18px; height: 18px; fill: currentColor; }
+
+.rl-lock-card .rl-status {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #374151;
+}
+.rl-lock-card .rl-status[hidden] { display: none; }
+.rl-lock-card .rl-small {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
