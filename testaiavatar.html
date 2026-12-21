@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Avatar – Kokoro voice with lip-sync timing</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, button, select {
+      border-radius: 8px;
+      font: inherit;
+      padding: 10px 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button {
+      background: var(--accent);
+      color: #061220;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    /* the AI avatar box (LAM Gaussian-splat avatar, rendered with WebGL) */
+    #avatarBox {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 35%, #f8fafc 0%, #e2e8f0 60%, #cbd5e1 100%);
+      cursor: grab;
+    }
+    #avatarBox canvas { display: block; }
+    #avatarLoading {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      color: #334155; font-size: 0.9rem; font-weight: 600;
+      background: rgba(226, 232, 240, 0.85);
+      z-index: 2;
+    }
+    #avatarLoading .bar { width: 60%; height: 6px; border-radius: 3px; background: #cbd5e1; overflow: hidden; margin-top: 10px; }
+    #avatarLoading .bar > div { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
+    #resetAngleBtn { position: absolute; right: 10px; bottom: 10px; z-index: 3; padding: 6px 10px; font-size: 0.75rem; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .badge.warn { color: var(--warn); }
+    .badge.ok { color: var(--ok); }
+    .box {
+      min-height: 84px;
+      background: #050914;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    pre {
+      margin: 0;
+      max-height: 220px;
+      overflow: auto;
+      background: #050914;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0; font-size: 1.2rem;">AI Avatar – Kokoro voice + lip-sync from the voice's own timing</h2>
+        <span id="statusBadge" class="badge">LOADING VOICE…</span>
+      </div>
+      <form id="askForm" class="row">
+        <input id="qInput" value="Are you open right now?" placeholder="Type a question and hit Enter…" required />
+        <select id="voiceSel" title="Voice">
+          <option value="af_bella">Bella (US female)</option>
+          <option value="af_heart">Heart (US female)</option>
+          <option value="am_michael">Michael (US male)</option>
+          <option value="am_fenrir">Fenrir (US male)</option>
+          <option value="bf_emma">Emma (UK female)</option>
+          <option value="bm_george">George (UK male)</option>
+        </select>
+        <button id="sendBtn" type="submit" disabled>Send (2s Timeout)</button>
+        <button id="downloadCsvBtn" class="secondary" type="button" disabled>Download CSV</button>
+        <button id="downloadWavBtn" class="secondary" type="button" disabled>Download WAV</button>
+      </form>
+      <div class="muted" style="margin-top: 8px;">
+        Fallback sentence: <code id="fallbackText"></code><br>
+        Voice engine: <span id="engineInfo">–</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div id="avatarBox">
+          <div id="avatarLoading"><div style="text-align:center">Loading avatar…<div class="bar"><div id="avatarBar"></div></div></div></div>
+          <button id="resetAngleBtn" class="secondary" type="button" title="Back to the front view">Front view</button>
+        </div>
+        <div id="visemeReadout" class="muted" style="margin-top: 10px; text-align: center;">
+          t=0ms | viseme=sil | jaw=0.00
+        </div>
+      </div>
+
+      <div class="card" style="display: grid; gap: 12px;">
+        <div>
+          <div class="muted" style="margin-bottom: 4px;">Synced Answer Text Box</div>
+          <div id="textBox" class="box"></div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom: 4px;">Generated CSV Preview (time_ms, viseme, weight, mouth values)</div>
+          <pre id="csvPreview">No CSV generated yet.</pre>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom: 4px;">Event Log (with timings)</div>
+          <pre id="logBox"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { LamAvatar } from "./lamavatar/lam-avatar.js";
+    import { HeadTTS } from "./tts/headtts/modules/headtts.mjs";
+
+    const TIMEOUT_MS = 2000;
+    const FALLBACK_REPLY =
+      "This is the response from the shop knowledge base. If you want anything else, please tell me.";
+
+    // Oculus visemes (what the voice engine reports) -> the avatar's 5 mouth values
+    const VISEME_TO_ARKIT = {
+      sil: { jawOpen: 0.0,  mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.0 },
+      PP:  { jawOpen: 0.03, mouthClose: 0.9, mouthFunnel: 0.0,  mouthPucker: 0.2,  mouthSmile: 0.0 },
+      FF:  { jawOpen: 0.15, mouthClose: 0.2, mouthFunnel: 0.1,  mouthPucker: 0.3,  mouthSmile: 0.1 },
+      TH:  { jawOpen: 0.25, mouthClose: 0.0, mouthFunnel: 0.1,  mouthPucker: 0.0,  mouthSmile: 0.15 },
+      DD:  { jawOpen: 0.22, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.12 },
+      kk:  { jawOpen: 0.30, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.08 },
+      CH:  { jawOpen: 0.20, mouthClose: 0.0, mouthFunnel: 0.35, mouthPucker: 0.3,  mouthSmile: 0.0 },
+      SS:  { jawOpen: 0.12, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.25 },
+      nn:  { jawOpen: 0.15, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.1 },
+      RR:  { jawOpen: 0.20, mouthClose: 0.0, mouthFunnel: 0.25, mouthPucker: 0.25, mouthSmile: 0.0 },
+      aa:  { jawOpen: 0.75, mouthClose: 0.0, mouthFunnel: 0.1,  mouthPucker: 0.0,  mouthSmile: 0.1 },
+      E:   { jawOpen: 0.42, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.35 },
+      I:   { jawOpen: 0.20, mouthClose: 0.0, mouthFunnel: 0.0,  mouthPucker: 0.0,  mouthSmile: 0.55 },
+      O:   { jawOpen: 0.55, mouthClose: 0.0, mouthFunnel: 0.7,  mouthPucker: 0.45, mouthSmile: 0.0 },
+      U:   { jawOpen: 0.25, mouthClose: 0.0, mouthFunnel: 0.45, mouthPucker: 0.85, mouthSmile: 0.0 },
+    };
+    const SILENT = { viseme: "sil", ...VISEME_TO_ARKIT.sil };
+
+    const $ = (id) => document.getElementById(id);
+    const badge = $("statusBadge");
+    const textBox = $("textBox");
+    const csvPreview = $("csvPreview");
+    const logBox = $("logBox");
+    const readout = $("visemeReadout");
+    $("fallbackText").textContent = FALLBACK_REPLY;
+
+    function log(msg) {
+      const t = new Date().toISOString().slice(11, 23);
+      logBox.textContent += `[${t}] ${msg}\n`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+    function setBadge(text, cls = "") {
+      badge.textContent = text;
+      badge.className = `badge ${cls}`.trim();
+    }
+
+    // ---- the AI avatar ----
+    const avatar = new LamAvatar($("avatarBox"), "./lamavatar/avatar.zip", {
+      onProgress: (p) => { const bar = $("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
+    });
+    avatar.load()
+      .then(() => { $("avatarLoading").remove(); log("Avatar ready"); })
+      .catch((err) => { $("avatarLoading").textContent = "The avatar could not be loaded."; log("Avatar error: " + err.message); });
+    $("resetAngleBtn").addEventListener("click", () => avatar.resetAngle());
+    window.lamAvatar = avatar;                  // handy for testing from the browser console
+
+    // ---- the voice: Kokoro (timestamped model) through HeadTTS, running in the browser ----
+    // Phones: WASM with the 8-bit model (~92 MB, downloaded once, then cached by the browser).
+    // Desktops with WebGPU: the GPU with the full model (faster, ~326 MB).
+    const isPhone = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const tts = new HeadTTS({
+      endpoints: isPhone ? ["wasm"] : ["webgpu", "wasm"],
+      dtypeWebgpu: "fp32",
+      dtypeWasm: "q8",
+      languages: ["en-us"],
+      voices: [$("voiceSel").value],
+      dictionaryURL: new URL("./tts/headtts/dictionaries/", location.href).href,
+      audioCtx,
+      splitSentences: true,
+    });
+
+    let ttsReady = false;
+    const tLoad0 = performance.now();
+    tts.connect(null, (ev) => {
+      if (ev.total) setBadge(`LOADING VOICE ${Math.round(100 * ev.loaded / ev.total)}%`, "warn");
+    }).then(() => {
+      ttsReady = true;
+      $("engineInfo").textContent = isPhone ? "Kokoro in this browser – WASM, 8-bit model (~92 MB, cached after the first visit)"
+                                            : "Kokoro in this browser – WebGPU if available (full model), otherwise WASM 8-bit";
+      log(`Voice model loaded in ${((performance.now() - tLoad0) / 1000).toFixed(1)} s (${isPhone ? "phone mode: WASM q8" : "desktop mode"})`);
+      setBadge("READY", "ok");
+      $("sendBtn").disabled = false;
+    }).catch((err) => {
+      log("Voice error: " + (err?.message || err));
+      setBadge("VOICE FAILED", "warn");
+    });
+
+    // ---- what is speaking now ----
+    // segments: one per sentence, each with its AudioBuffer, start time on the audio clock and viseme/word timings (ms)
+    let segments = [];
+    let nextStartAt = 0;                         // audioCtx time where the next sentence starts
+    let activeText = "";
+    let speaking = false;
+    let synthDone = false;
+    let latestCsv = "", latestWavBlob = null;
+
+    function rowAt(seg, ms) {
+      const d = seg.data;
+      for (let i = 0; i < d.visemes.length; i++) {
+        const t0 = d.vtimes[i], t1 = t0 + d.vdurations[i];
+        if (ms >= t0 && ms < t1) {
+          const v = d.visemes[i];
+          return { viseme: v, ...(VISEME_TO_ARKIT[v] || VISEME_TO_ARKIT.sil) };
+        }
+      }
+      return SILENT;
+    }
+
+    function tick() {
+      let row = SILENT, shownWords = null;
+      if (speaking) {
+        const now = audioCtx.currentTime;
+        const seg = segments.find(s => now >= s.startAt && now < s.startAt + s.data.audio.duration);
+        if (seg) {
+          const ms = (now - seg.startAt) * 1000;
+          row = rowAt(seg, ms);
+          readout.textContent = `t=${Math.round(ms)}ms | viseme=${row.viseme} | jaw=${row.jawOpen.toFixed(2)}`;
+        }
+        // text: every word whose start time has passed
+        shownWords = [];
+        for (const s of segments) {
+          if (now < s.startAt) break;
+          const ms = (now - s.startAt) * 1000;
+          s.data.words.forEach((w, i) => { if (ms >= s.data.wtimes[i]) shownWords.push(w); });
+        }
+        textBox.textContent = shownWords.join(" ");
+        const last = segments[segments.length - 1];
+        if (synthDone && last && now >= last.startAt + last.data.audio.duration) {
+          speaking = false;
+          textBox.textContent = activeText;
+          readout.textContent = "t=0ms | viseme=sil | jaw=0.00";
+          setBadge("DONE", "ok");
+        }
+      }
+      avatar.setMouth(row.viseme === "sil" ? null : row);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // plays each sentence as soon as it is ready, back to back
+    function playSegment(msg) {
+      const data = msg.data;
+      const src = audioCtx.createBufferSource();
+      src.buffer = data.audio;
+      src.connect(audioCtx.destination);
+      const startAt = Math.max(audioCtx.currentTime + 0.05, nextStartAt);
+      src.start(startAt);
+      nextStartAt = startAt + data.audio.duration;
+      segments.push({ data, startAt });
+      speaking = true;
+    }
+
+    async function say(text) {
+      segments = []; nextStartAt = 0; synthDone = false; activeText = text;
+      await audioCtx.resume();
+      await tts.setup({ voice: $("voiceSel").value, language: "en-us", speed: 1, audioEncoding: "wav" });
+      const t0 = performance.now();
+      let first = true;
+      await tts.synthesize({ input: text }, (msg) => {
+        if (msg.type !== "audio") return;
+        if (first) { log(`First sentence ready after ${((performance.now() - t0) / 1000).toFixed(2)} s`); first = false; setBadge("SPEAKING", "warn"); }
+        playSegment(msg);
+      });
+      synthDone = true;
+      const synthSec = (performance.now() - t0) / 1000;
+      const audioSec = segments.reduce((a, s) => a + s.data.audio.duration, 0);
+      log(`Voice made: ${audioSec.toFixed(1)} s of speech in ${synthSec.toFixed(2)} s (${(synthSec / Math.max(0.01, audioSec)).toFixed(2)}× real time)`);
+      buildDownloads();
+    }
+
+    // ---- CSV (20 rows per second) and WAV of the whole answer ----
+    function buildDownloads() {
+      const rows = ["time_ms,viseme,weight,jawOpen,mouthClose,mouthFunnel,mouthPucker,mouthSmile"];
+      let offset = 0;
+      for (const s of segments) {
+        const durMs = s.data.audio.duration * 1000;
+        for (let t = 0; t < durMs; t += 50) {
+          const r = rowAt(s, t);
+          rows.push(`${Math.round(offset + t)},${r.viseme},${r.viseme === "sil" ? "0.00" : "0.85"},${r.jawOpen.toFixed(2)},${r.mouthClose.toFixed(2)},${r.mouthFunnel.toFixed(2)},${r.mouthPucker.toFixed(2)},${r.mouthSmile.toFixed(2)}`);
+        }
+        offset += durMs;
+      }
+      latestCsv = rows.join("\n");
+      csvPreview.textContent = rows.slice(0, 18).join("\n") + "\n...";
+      latestWavBlob = wavFromBuffers(segments.map(s => s.data.audio));
+      $("downloadCsvBtn").disabled = false;
+      $("downloadWavBtn").disabled = false;
+      log(`CSV rows: ${rows.length - 1}`);
+    }
+
+    function wavFromBuffers(buffers) {
+      const sr = buffers[0]?.sampleRate || 24000;
+      const count = buffers.reduce((a, b) => a + b.length, 0);
+      const buf = new ArrayBuffer(44 + count * 2);
+      const view = new DataView(buf);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      str(0, "RIFF"); view.setUint32(4, 36 + count * 2, true); str(8, "WAVE"); str(12, "fmt ");
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      str(36, "data"); view.setUint32(40, count * 2, true);
+      let p = 44;
+      for (const b of buffers) {
+        const ch = b.getChannelData(0);
+        for (let i = 0; i < ch.length; i++, p += 2) view.setInt16(p, Math.max(-1, Math.min(1, ch[i])) * 32767, true);
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    function simulateWorkerTimeout() {
+      return new Promise((_, reject) => setTimeout(() => reject(new Error("timeout after 2 seconds")), TIMEOUT_MS));
+    }
+
+    $("askForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const question = $("qInput").value.trim();
+      if (!question || !ttsReady) return;
+      audioCtx.resume();                        // unlock audio while we still have the click (phones need this)
+      $("sendBtn").disabled = true;
+      textBox.textContent = "";
+      setBadge("WAITING 2S...", "warn");
+      log(`Sent question: "${question}" (no Worker configured)`);
+      try {
+        await simulateWorkerTimeout();
+      } catch (err) {
+        log(`Response = "${err.message}" – speaking the fallback`);
+        setBadge("MAKING VOICE…", "warn");
+        try { await say(FALLBACK_REPLY); }
+        catch (e2) { log("Voice error: " + (e2?.message || e2)); setBadge("VOICE FAILED", "warn"); }
+      } finally {
+        $("sendBtn").disabled = false;
+      }
+    });
+
+    function downloadFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    $("downloadCsvBtn").addEventListener("click", () => {
+      if (latestCsv) downloadFile(new Blob([latestCsv], { type: "text/csv" }), "answer-lipsync.csv");
+    });
+    $("downloadWavBtn").addEventListener("click", () => {
+      if (latestWavBlob) downloadFile(latestWavBlob, "answer.wav");
+    });
+  </script>
+</body>
+</html>
