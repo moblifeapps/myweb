@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Avatar – Kokoro voice with lip-sync timing</title>
+  <title>AI Avatar – voice with lip-sync timing (Piper / Kokoro)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -136,19 +136,16 @@
   <div class="wrap">
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-        <h2 style="margin: 0; font-size: 1.2rem;">AI Avatar – Kokoro voice + lip-sync from the voice's own timing</h2>
+        <h2 style="margin: 0; font-size: 1.2rem;">AI Avatar – Piper / Kokoro voice + lip-sync from the voice's own timing</h2>
         <span id="statusBadge" class="badge">LOADING VOICE…</span>
       </div>
       <form id="askForm" class="row">
         <input id="qInput" value="Are you open right now?" placeholder="Type a question and hit Enter…" required />
-        <select id="voiceSel" title="Voice">
-          <option value="af_bella">Bella (US female)</option>
-          <option value="af_heart">Heart (US female)</option>
-          <option value="am_michael">Michael (US male)</option>
-          <option value="am_fenrir">Fenrir (US male)</option>
-          <option value="bf_emma">Emma (UK female)</option>
-          <option value="bm_george">George (UK male)</option>
+        <select id="engineSel" title="Voice engine">
+          <option value="piper">Piper (fast – phones)</option>
+          <option value="kokoro">Kokoro (natural – slower)</option>
         </select>
+        <select id="voiceSel" title="Voice"></select>
         <button id="sendBtn" type="submit" disabled>Send (2s Timeout)</button>
         <button id="downloadCsvBtn" class="secondary" type="button" disabled>Download CSV</button>
         <button id="downloadWavBtn" class="secondary" type="button" disabled>Download WAV</button>
@@ -210,12 +207,11 @@ Yes, we deliver to your home. Delivery is free for orders over fifty euros.</tex
         sessionStorage.setItem("coiReloaded", "1");           // reload once, so the headers apply
         const go = () => location.reload();
         if (reg.active) go(); else (reg.installing || reg.waiting)?.addEventListener("statechange", (e) => e.target.state === "activated" && go());
-      }).catch(() => {});
+      }).catch((e) => { window.__coiError = String(e && e.message || e); });
     }
   </script>
   <script type="module">
     import { LamAvatar } from "./lamavatar/lam-avatar.js";
-    import { HeadTTS } from "./tts/headtts/modules/headtts.mjs";
 
     const TIMEOUT_MS = 2000;
     const FALLBACK_REPLY =
@@ -275,39 +271,110 @@ Yes, we deliver to your home. Delivery is free for orders over fifty euros.</tex
     $("resetAngleBtn").addEventListener("click", () => avatar.resetAngle());
     window.lamAvatar = avatar;                  // handy for testing from the browser console
 
-    // ---- the voice: Kokoro (timestamped model) through HeadTTS, running in the browser ----
-    // Phones: WASM with the 8-bit model (~92 MB, downloaded once, then cached by the browser).
-    // Desktops with WebGPU: the GPU with the full model (faster, ~326 MB).
+    // ---- the voices ----
+    // Piper: small, fast on the CPU (good for phones); each sentence comes with the model's own phoneme timings.
+    // Kokoro (via HeadTTS): more natural, but ~5x slower than real time on one CPU thread. Loaded only when chosen.
     const isPhone = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const tts = new HeadTTS({
-      // WASM (CPU) by default: on integrated GPUs (Intel UHD) WebGPU Kokoro + the WebGL avatar together can hang the GPU
-      // (DXGI_ERROR_DEVICE_HUNG). Add ?tts=webgpu to the address to try the GPU voice.
-      endpoints: TTS_MODE === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
-      dtypeWebgpu: "fp32",
-      dtypeWasm: "q8",
-      languages: ["en-us"],
-      voices: [$("voiceSel").value],
-      dictionaryURL: new URL("./tts/headtts/dictionaries/", location.href).href,
-      audioCtx,
-      splitSentences: true,
-    });
-
+    const VOICES = {
+      piper: [
+        ["en_US-lessac-medium", "Lessac (US female)"], ["en_US-amy-medium", "Amy (US female)"],
+        ["en_US-ryan-medium", "Ryan (US male)"], ["en_GB-alba-medium", "Alba (UK female)"],
+        ["en_GB-northern_english_male-medium", "Northern English (UK male)"], ["el_GR-rapunzelina-low", "Rapunzelina (Greek female)"],
+      ],
+      kokoro: [
+        ["af_bella", "Bella (US female)"], ["af_heart", "Heart (US female)"], ["am_michael", "Michael (US male)"],
+        ["am_fenrir", "Fenrir (US male)"], ["bf_emma", "Emma (UK female)"], ["bm_george", "George (UK male)"],
+      ],
+    };
+    const engine = () => $("engineSel").value;
+    const threadsInfo = () => window.crossOriginIsolated ? "yes (" + (navigator.hardwareConcurrency || "?") + " cores)" : "NO – single thread";
+    function fillVoices() {
+      $("voiceSel").innerHTML = VOICES[engine()].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+    }
+    function setReady(on) {
+      $("sendBtn").disabled = !on; $("speakAnswersBtn").disabled = !on;
+      if (on) setBadge("READY", "ok");
+    }
     let ttsReady = false;
-    const tLoad0 = performance.now();
-    tts.connect(null, (ev) => {
-      if (ev.total) setBadge(`LOADING VOICE ${Math.round(100 * ev.loaded / ev.total)}%`, "warn");
-    }).then(() => {
-      ttsReady = true;
-      const ep = tts.settings.endpoints.join(" → ");
-      $("engineInfo").textContent = `Kokoro in this browser – ${ep} (WASM uses the 8-bit model) | splat sort: ${GPU_SORT ? "GPU distances" : "CPU worker"}`;
-      log(`Voice model loaded in ${((performance.now() - tLoad0) / 1000).toFixed(1)} s (${isPhone ? "phone" : "desktop"}) | CPU threads: ${window.crossOriginIsolated ? "yes (" + (navigator.hardwareConcurrency || "?") + " cores)" : "NO – single thread"}`);
-      setBadge("READY", "ok");
-      $("sendBtn").disabled = false;
-      $("speakAnswersBtn").disabled = false;
-    }).catch((err) => {
-      log("Voice error: " + (err?.message || err));
-      setBadge("VOICE FAILED", "warn");
+
+    // -- Piper (our worker) --
+    let piperWorker = null, piperVoicesList = null, piperMsgId = 0;
+    const piperWaiters = new Map();
+    function piperCall(msg, onMessage) {
+      const id = ++piperMsgId;
+      return new Promise((resolve, reject) => {
+        piperWaiters.set(id, { resolve, reject, onMessage });
+        piperWorker.postMessage({ ...msg, id });
+      });
+    }
+    async function loadPiper(key) {
+      if (!piperWorker) {
+        piperWorker = new Worker("./tts/piper-lipsync-worker.js");
+        piperWorker.onmessage = (e) => {
+          const m = e.data, w = piperWaiters.get(m.id);
+          if (!w) return;
+          if (m.type === "progress") { if (m.total) setBadge(`LOADING VOICE ${Math.round(100 * m.loaded / m.total)}%`, "warn"); }
+          else if (m.type === "sentence") w.onMessage?.(m);
+          else if (m.type === "error") { piperWaiters.delete(m.id); w.reject(new Error(m.message)); }
+          else { piperWaiters.delete(m.id); w.resolve(m); }
+        };
+        piperVoicesList = await (await fetch("./tts/piper/voices.json")).json();
+      }
+      const voice = piperVoicesList.find(v => v.key === key);
+      if (!voice) throw new Error("Unknown Piper voice " + key);
+      const t0 = performance.now();
+      const r = await piperCall({ type: "load", voice });
+      log(`Piper voice ${key} ready in ${((performance.now() - t0) / 1000).toFixed(1)} s | CPU threads: ${r.threads} | phoneme timings: ${r.durations ? "exact (from the model)" : "estimated"}`);
+    }
+    async function speakPiper(text, onSegment) {
+      await piperCall({ type: "speak", text, speed: 1 }, (m) => {
+        const buf = audioCtx.createBuffer(1, m.pcm.length, m.sampleRate);
+        buf.copyToChannel(m.pcm, 0);
+        onSegment({ data: { audio: buf, visemes: m.visemes, vtimes: m.vtimes, vdurations: m.vdurations, words: m.words, wtimes: m.wtimes } });
+      });
+    }
+
+    // -- Kokoro (HeadTTS) --
+    let kokoro = null;
+    async function loadKokoro() {
+      if (kokoro) return;
+      const { HeadTTS } = await import("./tts/headtts/modules/headtts.mjs");
+      const t = new HeadTTS({
+        // WASM (CPU) by default: on integrated GPUs WebGPU Kokoro + the WebGL avatar together can hang the GPU
+        // (DXGI_ERROR_DEVICE_HUNG). Add ?tts=webgpu to the address to try the GPU voice.
+        endpoints: TTS_MODE === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
+        dtypeWebgpu: "fp32", dtypeWasm: "q8", languages: ["en-us"], voices: [$("voiceSel").value],
+        dictionaryURL: new URL("./tts/headtts/dictionaries/", location.href).href,
+        localModelPath: new URL("./tts/models/", location.href).href,          // our copy of the Kokoro model first
+        voiceURL: new URL("./tts/voices/kokoro/", location.href).href,         // our copy of the Kokoro voices
+        audioCtx, splitSentences: true,
+      });
+      const t0 = performance.now();
+      await t.connect(null, (ev) => { if (ev.total) setBadge(`LOADING VOICE ${Math.round(100 * ev.loaded / ev.total)}%`, "warn"); });
+      kokoro = t;
+      log(`Kokoro ready in ${((performance.now() - t0) / 1000).toFixed(1)} s (${t.settings.endpoints.join(" → ")}) | CPU threads: ${threadsInfo()}`);
+    }
+    async function speakKokoro(text, onSegment) {
+      await kokoro.setup({ voice: $("voiceSel").value, language: "en-us", speed: 1, audioEncoding: "wav" });
+      await kokoro.synthesize({ input: text }, (msg) => { if (msg.type === "audio") onSegment(msg); });
+    }
+
+    // load the chosen engine + voice (on start and whenever the menus change)
+    async function prepareVoice() {
+      ttsReady = false; setReady(false); setBadge("LOADING VOICE…", "warn");
+      $("engineInfo").textContent = `${engine() === "piper" ? "Piper" : "Kokoro"} in this browser | splat sort: ${GPU_SORT ? "GPU distances" : "CPU worker"} | CPU threads: ${threadsInfo()}`;
+      try {
+        if (engine() === "piper") await loadPiper($("voiceSel").value); else await loadKokoro();
+        ttsReady = true; setReady(true);
+      } catch (err) { log("Voice error: " + (err?.message || err)); setBadge("VOICE FAILED", "warn"); }
+    }
+    $("engineSel").value = "piper";
+    fillVoices();
+    $("engineSel").addEventListener("change", () => { fillVoices(); prepareVoice(); });
+    $("voiceSel").addEventListener("change", () => { if (engine() === "piper") prepareVoice(); });
+    prepareVoice().then(() => {
+      if (!window.crossOriginIsolated) log(`Isolation helper: ${window.__coiError ? "failed – " + window.__coiError : navigator.serviceWorker?.controller ? "active, but the page is not isolated" : "not active yet (reload the page once)"}`);
     });
 
     // ---- what is speaking now ----
@@ -396,14 +463,13 @@ Yes, we deliver to your home. Delivery is free for orders over fifty euros.</tex
     async function say(text) {
       segments = []; nextStartAt = 0; synthDone = false; activeText = text;
       await audioCtx.resume();
-      await tts.setup({ voice: $("voiceSel").value, language: "en-us", speed: 1, audioEncoding: "wav" });
       const t0 = performance.now();
       let first = true;
-      await tts.synthesize({ input: text }, (msg) => {
-        if (msg.type !== "audio") return;
+      const onSegment = (msg) => {
         if (first) { log(`First sentence ready after ${((performance.now() - t0) / 1000).toFixed(2)} s`); first = false; setBadge("SPEAKING", "warn"); }
         playSegment(msg);
-      });
+      };
+      if (engine() === "piper") await speakPiper(text, onSegment); else await speakKokoro(text, onSegment);
       synthDone = true;
       const synthSec = (performance.now() - t0) / 1000;
       const audioSec = segments.reduce((a, s) => a + s.data.audio.duration, 0);

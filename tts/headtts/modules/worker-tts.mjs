@@ -130,6 +130,14 @@ async function connect() {
     // Set log level to ERROR
     env.logLevel = LogLevel.ERROR;
 
+    // mlapplications: model files from our own website first (same folder layout as Hugging Face, without "resolve/main"),
+    // Hugging Face only if a file is missing there
+    if ( settings.localModelPath ) {
+      env.allowLocalModels = true;
+      env.localModelPath = settings.localModelPath;
+      env.allowRemoteModels = true;
+    }
+
   } catch(error) {
     console.error("HeadTTS Worker: Importing modules failed, error=", error);
     throw new Error("Importing modules failed.");
