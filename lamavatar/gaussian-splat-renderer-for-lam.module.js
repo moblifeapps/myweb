@@ -152283,7 +152283,8 @@ class GaussianSplatRenderer {
                     sphericalHarmonicsDegree: 0,
                     backgroundColor: backgroundColor,
                     alpha: alpha,
-                    gpuAcceleratedSort: true
+                    // mlapplications: made switchable (true = distances on the GPU, read back every sort)
+                    gpuAcceleratedSort: (options && options.gpuAcceleratedSort !== undefined) ? !!options.gpuAcceleratedSort : true
                 });
                 renderer.viewer.useFlame = renderer.useFlame;
                 if (renderer.viewer.useFlame == true) {

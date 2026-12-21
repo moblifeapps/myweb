@@ -43,7 +43,7 @@ export class LamAvatar {
   constructor(container, zipUrl, opts = {}) {
     this.container = container;
     this.zipUrl = zipUrl;
-    this.opts = opts;                      // { onProgress(0..1), headMotion: 1 }
+    this.opts = opts;                      // { onProgress(0..1), headMotion: 1, gpuSort: false }
     this.renderer = null;
     this.target = null;                    // latest mouth values from the page (null = silent)
     this.mouth = { jawOpen: 0, mouthClose: 0, mouthFunnel: 0, mouthPucker: 0, mouthSmile: 0 };
@@ -62,6 +62,7 @@ export class LamAvatar {
       getChatState: () => "Idle",
       getExpressionData: () => this.frame(),
       backgroundColor: "0xffffff",
+      gpuAcceleratedSort: !!this.opts.gpuSort,  // false: splat depth sorting fully in the sort worker (no GPU read-back stalls)
       alpha: 0,                            // transparent: the box's own CSS background shows through
       downloadProgress: p => this.opts.onProgress?.(0.6 * p),
       loadProgress: p => { this.opts.onProgress?.(0.6 + 0.4 * p); if (p >= 1) ready(); },
@@ -69,9 +70,27 @@ export class LamAvatar {
     if (!this.renderer) throw new Error("the avatar could not be loaded (see the console)");
     this.limitCamera();
     this.takeOverHeadMotion();
+    this.countFrames();
     await drawn;                           // the splats arrive after the head model
     await new Promise(res => setTimeout(res, 1500));  // ... and fade in
     return this;
+  }
+
+  // ---------- performance counters: drawn frames and finished splat sorts ----------
+  countFrames() {
+    const v = this.renderer?.viewer;
+    this.counts = { frames: 0, sorts: 0, t: performance.now() };
+    if (!v) return;
+    const render = v.render.bind(v);
+    v.render = (...a) => { this.counts.frames++; return render(...a); };
+  }
+  /** frames drawn and sorts finished per second since the last call */
+  stats() {
+    const c = this.counts; if (!c) return { fps: 0, sortsPerSec: 0 };
+    const now = performance.now(), s = Math.max(0.001, (now - c.t) / 1000);
+    const out = { fps: c.frames / s, sortsPerSec: c.sorts / s };
+    c.frames = 0; c.sorts = 0; c.t = now;
+    return out;
   }
 
   /** mouth values for this moment, or null when not speaking */
@@ -80,6 +99,9 @@ export class LamAvatar {
   // ---------- called by the renderer once per frame ----------
   frame() {
     const t = performance.now() / 1000;
+    const sorting = !!this.renderer?.viewer?.sortRunning;          // count finished splat sorts
+    if (this.counts && this.wasSorting && !sorting) this.counts.sorts++;
+    this.wasSorting = sorting;
     const dt = Math.min(0.1, Math.max(0, t - this.lastT));
     this.lastT = t;
 

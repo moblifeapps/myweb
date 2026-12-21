@@ -159,6 +159,18 @@
       </div>
     </div>
 
+    <div class="card">
+      <div class="muted" style="margin-bottom: 6px;">Test answers – type one or more answers; each line is spoken as a separate answer, one after another.</div>
+      <textarea id="answersInput" rows="6" style="width:100%; resize:vertical; background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font:inherit;">Hello! I am the shop assistant. How can I help you today?
+We are open from nine in the morning until nine in the evening, Monday to Saturday.
+Yes, we deliver to your home. Delivery is free for orders over fifty euros.</textarea>
+      <div class="row" style="margin-top: 10px;">
+        <button id="speakAnswersBtn" type="button" disabled>Speak these answers</button>
+        <button id="stopAnswersBtn" class="secondary" type="button" disabled>Stop</button>
+        <span id="answersInfo" class="muted"></span>
+      </div>
+    </div>
+
     <div class="grid">
       <div class="card">
         <div id="avatarBox">
@@ -168,6 +180,7 @@
         <div id="visemeReadout" class="muted" style="margin-top: 10px; text-align: center;">
           t=0ms | viseme=sil | jaw=0.00
         </div>
+        <div id="perfReadout" class="muted" style="margin-top: 4px; text-align: center;">render – fps</div>
       </div>
 
       <div class="card" style="display: grid; gap: 12px;">
@@ -187,6 +200,19 @@
     </div>
   </div>
 
+  <script>
+    // Cross-origin isolation lets the voice (WebAssembly) use several CPU threads: 2-4x faster.
+    // The same small service worker as the PPTX pages adds the two headers; scope = this page only.
+    // (Safari/iPhone ignores it and keeps one thread.)
+    if (!window.crossOriginIsolated && "serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./pptx-coi-sw.js", { scope: "./testaiavatar" }).then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem("coiReloaded")) return;
+        sessionStorage.setItem("coiReloaded", "1");           // reload once, so the headers apply
+        const go = () => location.reload();
+        if (reg.active) go(); else (reg.installing || reg.waiting)?.addEventListener("statechange", (e) => e.target.state === "activated" && go());
+      }).catch(() => {});
+    }
+  </script>
   <script type="module">
     import { LamAvatar } from "./lamavatar/lam-avatar.js";
     import { HeadTTS } from "./tts/headtts/modules/headtts.mjs";
@@ -234,7 +260,13 @@
     }
 
     // ---- the AI avatar ----
+    // test switches in the address: ?sort=gpu|cpu (splat sorting, default cpu) and ?tts=webgpu|wasm (voice engine, default wasm)
+    const params = new URLSearchParams(location.search);
+    const GPU_SORT = params.get("sort") === "gpu";
+    const TTS_MODE = params.get("tts");          // null = automatic
+
     const avatar = new LamAvatar($("avatarBox"), "./lamavatar/avatar.zip", {
+      gpuSort: GPU_SORT,
       onProgress: (p) => { const bar = $("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
     });
     avatar.load()
@@ -249,7 +281,9 @@
     const isPhone = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const tts = new HeadTTS({
-      endpoints: isPhone ? ["wasm"] : ["webgpu", "wasm"],
+      // WASM (CPU) by default: on integrated GPUs (Intel UHD) WebGPU Kokoro + the WebGL avatar together can hang the GPU
+      // (DXGI_ERROR_DEVICE_HUNG). Add ?tts=webgpu to the address to try the GPU voice.
+      endpoints: TTS_MODE === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
       dtypeWebgpu: "fp32",
       dtypeWasm: "q8",
       languages: ["en-us"],
@@ -265,11 +299,12 @@
       if (ev.total) setBadge(`LOADING VOICE ${Math.round(100 * ev.loaded / ev.total)}%`, "warn");
     }).then(() => {
       ttsReady = true;
-      $("engineInfo").textContent = isPhone ? "Kokoro in this browser – WASM, 8-bit model (~92 MB, cached after the first visit)"
-                                            : "Kokoro in this browser – WebGPU if available (full model), otherwise WASM 8-bit";
-      log(`Voice model loaded in ${((performance.now() - tLoad0) / 1000).toFixed(1)} s (${isPhone ? "phone mode: WASM q8" : "desktop mode"})`);
+      const ep = tts.settings.endpoints.join(" → ");
+      $("engineInfo").textContent = `Kokoro in this browser – ${ep} (WASM uses the 8-bit model) | splat sort: ${GPU_SORT ? "GPU distances" : "CPU worker"}`;
+      log(`Voice model loaded in ${((performance.now() - tLoad0) / 1000).toFixed(1)} s (${isPhone ? "phone" : "desktop"}) | CPU threads: ${window.crossOriginIsolated ? "yes (" + (navigator.hardwareConcurrency || "?") + " cores)" : "NO – single thread"}`);
       setBadge("READY", "ok");
       $("sendBtn").disabled = false;
+      $("speakAnswersBtn").disabled = false;
     }).catch((err) => {
       log("Voice error: " + (err?.message || err));
       setBadge("VOICE FAILED", "warn");
@@ -299,7 +334,8 @@
     function tick() {
       let row = SILENT, shownWords = null;
       if (speaking) {
-        const now = audioCtx.currentTime;
+        // what the listener hears now: the audio clock minus the output delay of the sound device
+        const now = audioCtx.currentTime - (audioCtx.outputLatency || 0) - (audioCtx.baseLatency || 0);
         const seg = segments.find(s => now >= s.startAt && now < s.startAt + s.data.audio.duration);
         if (seg) {
           const ms = (now - seg.startAt) * 1000;
@@ -315,7 +351,7 @@
         }
         textBox.textContent = shownWords.join(" ");
         const last = segments[segments.length - 1];
-        if (synthDone && last && now >= last.startAt + last.data.audio.duration) {
+        if (synthDone && last && audioCtx.currentTime >= last.startAt + last.data.audio.duration) {
           speaking = false;
           textBox.textContent = activeText;
           readout.textContent = "t=0ms | viseme=sil | jaw=0.00";
@@ -326,6 +362,23 @@
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+
+    // ---- performance: avatar frames drawn and splat sorts finished, every second ----
+    let perfAcc = null;                          // averages while an answer is spoken
+    setInterval(() => {
+      const st = avatar.stats ? avatar.stats() : { fps: 0, sortsPerSec: 0 };
+      const lat = Math.round(((audioCtx.outputLatency || 0) + (audioCtx.baseLatency || 0)) * 1000);
+      $("perfReadout").textContent = `render ${st.fps.toFixed(0)} fps | sorts ${st.sortsPerSec.toFixed(0)}/s | audio delay ${lat} ms`;
+      if (speaking) {
+        perfAcc = perfAcc || { n: 0, fps: 0, sorts: 0, min: 999 };
+        perfAcc.n++; perfAcc.fps += st.fps; perfAcc.sorts += st.sortsPerSec; perfAcc.min = Math.min(perfAcc.min, st.fps);
+      }
+    }, 1000);
+    function logPerf(label) {
+      if (!perfAcc || !perfAcc.n) return;
+      log(`${label}: avatar ${(perfAcc.fps / perfAcc.n).toFixed(0)} fps average (lowest ${perfAcc.min.toFixed(0)}), ${(perfAcc.sorts / perfAcc.n).toFixed(0)} sorts/s`);
+      perfAcc = null;
+    }
 
     // plays each sentence as soon as it is ready, back to back
     function playSegment(msg) {
@@ -395,6 +448,50 @@
       }
       return new Blob([buf], { type: "audio/wav" });
     }
+
+    // resolves when everything scheduled so far has finished playing
+    function waitForPlaybackEnd() {
+      return new Promise((res) => {
+        const check = () => (audioCtx.currentTime >= nextStartAt - 0.01 ? res() : setTimeout(check, 50));
+        check();
+      });
+    }
+
+    // ---- test answers: one answer per line, made and spoken one after another ----
+    let stopAnswers = false;
+    $("speakAnswersBtn").addEventListener("click", async () => {
+      const answers = $("answersInput").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      if (!answers.length || !ttsReady) return;
+      audioCtx.resume();                        // unlock audio while we still have the click (phones need this)
+      stopAnswers = false;
+      $("speakAnswersBtn").disabled = true; $("sendBtn").disabled = true; $("stopAnswersBtn").disabled = false;
+      const t0 = performance.now();
+      let totalSpeech = 0, totalSynth = 0;
+      log(`--- ${answers.length} test answer(s) ---`);
+      try {
+        for (let i = 0; i < answers.length && !stopAnswers; i++) {
+          $("answersInfo").textContent = `Answer ${i + 1} of ${answers.length}`;
+          setBadge(`MAKING VOICE ${i + 1}/${answers.length}…`, "warn");
+          textBox.textContent = "";
+          const ts = performance.now();
+          await say(answers[i]);
+          totalSynth += (performance.now() - ts) / 1000;
+          totalSpeech += segments.reduce((a, x) => a + x.data.audio.duration, 0);
+          await waitForPlaybackEnd();
+          logPerf(`Answer ${i + 1} while speaking`);
+        }
+        log(`All answers: ${totalSpeech.toFixed(1)} s of speech, ${totalSynth.toFixed(2)} s making the voice, ${((performance.now() - t0) / 1000).toFixed(1)} s in total`);
+      } catch (e) {
+        log("Voice error: " + (e?.message || e)); setBadge("VOICE FAILED", "warn");
+      } finally {
+        $("answersInfo").textContent = stopAnswers ? "Stopped" : "Done";
+        $("speakAnswersBtn").disabled = false; $("sendBtn").disabled = false; $("stopAnswersBtn").disabled = true;
+      }
+    });
+    $("stopAnswersBtn").addEventListener("click", () => {
+      stopAnswers = true;                       // finishes the current answer, then stops
+      $("answersInfo").textContent = "Stopping after this answer…";
+    });
 
     function simulateWorkerTimeout() {
       return new Promise((_, reject) => setTimeout(() => reject(new Error("timeout after 2 seconds")), TIMEOUT_MS));
