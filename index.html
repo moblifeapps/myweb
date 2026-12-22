@@ -15,12 +15,12 @@
 <script defer src="/rwrd/rewarded-paywall.js?v=6"></script>
 -->
 
-  <title>Free DVD, Blu-Ray &amp; Video Apps for Windows | MLApplications</title>
+  <title>Free AI Video, DVD &amp; Blu-Ray Apps for Windows | MLApplications</title>
 
   <link rel="icon" id="favicon" type="image/x-icon" href="/uploads/favpreview.gif">
   <!-- SEO -->
-  <meta name="description" content="Download free DVD, Blu-Ray, video editing and 3D-photo/video apps for Windows &amp; Android — plus tutorials and 3D technology guides from MLApplications.">
-  <meta name="keywords" content="free DVD player, Blu-Ray player, video editing apps, Windows apps, Android apps, 3D tutorials, screen recorder, live wallpaper, MLApplications">
+  <meta name="description" content="Free Windows apps from MLApplications: DeckPersona turns PowerPoint into narrated videos with an AI presenter, Video Upscaler+ upscales video to 4K with AI, plus DVD, Blu-Ray, live wallpaper and video tools. Everything runs on your PC.">
+  <meta name="keywords" content="PowerPoint to video, AI presenter, AI avatar video, text to speech, AI video upscaler, free DVD player, Blu-Ray player, video editing apps, Windows apps, Android apps, screen recorder, live wallpaper, MLApplications">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://mlapplications.com/">
 
@@ -49,7 +49,48 @@
       "@type": "Organization",
       "name": "Mobility in Life LApplications Team"
     },
-    "description": "Free DVD, Blu-Ray, video editing and 3D media apps along with tutorials and 3D technology guides for Windows & Android."
+    "description": "Free AI video, DVD, Blu-Ray, video editing and 3D media apps along with tutorials and 3D technology guides for Windows & Android."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Free Windows apps by MLApplications",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "SoftwareApplication",
+          "name": "DeckPersona – Presentation to Video with AI Narrator",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Windows 10, Windows 11",
+          "description": "Turn a PowerPoint presentation or an idea into a narrated video with a lip-synced AI presenter, natural voices, background videos and transitions. Free, unlimited edits and exports, runs locally on your PC.",
+          "url": "https://mlapplications.com/deckpersona.html",
+          "downloadUrl": "https://apps.microsoft.com/detail/9PPLVPMNV1RW",
+          "image": "https://mlapplications.com/uploads/deckpersona_800.webp",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "publisher": { "@type": "Organization", "name": "Mobility in Life Applications", "url": "https://mlapplications.com/" }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "SoftwareApplication",
+          "name": "Video Upscaler+ – AI Video Upscaler & Enhancer",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Windows 10, Windows 11",
+          "description": "Upscale videos to 2K, 4K or 8K and raise 24–30 fps footage to 45 or 60 fps with AI, locally on your PC.",
+          "url": "https://mlapplications.com/ai_videoupscaler_plus.html",
+          "downloadUrl": "https://apps.microsoft.com/detail/9P54F81N7R30",
+          "image": "https://mlapplications.com/uploads/aivideoupscaler_800.webp",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "publisher": { "@type": "Organization", "name": "Mobility in Life Applications", "url": "https://mlapplications.com/" }
+        }
+      }
+    ]
   }
   </script>
 
@@ -298,6 +339,15 @@
       padding: 5px 10px;
       border-radius: 999px;
     }
+    .app-card-featured-badges {
+      position: absolute; top: 16px; left: 16px; z-index: 2;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 32px);
+    }
+    .app-card-featured-badges .app-card-featured-badge { position: static; }
+    .app-card-featured-badge.green { background: #1f9d55; }
+    .app-card-featured-badge.blue  { background: #2b6fe0; }
+    .app-card-featured-badge.gold  { background: #c58a12; }
+    .app-card-featured.has-badges .app-card-featured-media { margin-top: 52px; }
     .app-card-featured-media {
       flex: 0 0 44%;
       display: grid;
@@ -332,6 +382,8 @@
     .app-card-featured .app-card-actions { margin-top: 8px; }
 
     @media (max-width: 760px) {
+      .app-card-featured-badges { position: static; padding: 16px 16px 12px; max-width: none; }
+      .app-card-featured.has-badges .app-card-featured-media { margin-top: 0; }
       .app-card-featured { flex-direction: column; }
       .app-card-featured-media { flex: none; }
       .app-card-featured-media img { max-height: 240px; }
@@ -556,14 +608,48 @@
 <section class="section section-alt">
   <div class="container">
     <h2 class="section-title">Our <span>Free Apps</span></h2>
-    <p class="section-desc">All apps are 100% free, no ads, no registry changes — available on the Microsoft Store.</p>
+    <p class="section-desc">All apps are free, no ads, no registry changes — available on the Microsoft Store. (DeckPersona has an optional one-time Pro upgrade.)</p>
 
     <div class="apps-grid">
+
+ <!-- DeckPersona — Featured (newest) -->
+      <div class="app-card-featured has-badges">
+        <div class="app-card-featured-badges">
+          <span class="app-card-featured-badge">AI</span>
+          <span class="app-card-featured-badge green">Free</span>
+          <span class="app-card-featured-badge blue">Runs locally</span>
+          <span class="app-card-featured-badge gold">Unlimited edits &amp; exports</span>
+          <span class="app-card-featured-badge">New</span>
+        </div>
+        <div class="app-card-featured-media single">
+          <a href="/deckpersona.html"><img src="/uploads/deckpersona_800.webp" alt="DeckPersona turns a PowerPoint into a narrated video with an AI presenter" loading="lazy" width="800" height="450"></a>
+        </div>
+        <div class="app-card-featured-body">
+          <div class="app-card-featured-header">
+            <img src="/pptxvideo/deckpersona-logo-192.png" alt="DeckPersona icon" loading="lazy" width="52" height="52">
+            <h3>DeckPersona — Presentation to Video with AI Narrator</h3>
+          </div>
+          <p class="tagline">Turn a PowerPoint – or just an idea – into a narrated video with a talking AI presenter, on your own PC.</p>
+          <p class="desc">Open a .pptx and your speaker notes become the narration, read by natural voices in many languages – or record your own voice. A lip-synced AI presenter speaks over your slides, with moving backgrounds and cinematic transitions. No slides yet? Describe your idea: ChatGPT, Gemini or Claude writes the script, and DeckPersona builds the slides and the narration.</p>
+          <ul class="app-card-featured-list">
+            <li>Free, with unlimited edits and exports in HD 720p – no account, no sign-in.</li>
+            <li>Private: slides, voices, AI presenter and the final MP4 are all made on your PC – nothing is uploaded.</li>
+            <li>Export an MP4, or a YouTube kit with chapters, captions and a description, ready to upload.</li>
+            <li>Runs on ordinary laptops – Intel, AMD or NVIDIA graphics. Optional one-time Pro: 1080p/1440p, more AI presenters, no watermark.</li>
+          </ul>
+          <div class="app-card-actions">
+            <a href="https://apps.microsoft.com/detail/9PPLVPMNV1RW?referrer=appbadge&cid=myhomepg&mode=full" target="_blank" rel="noopener">
+              <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get DeckPersona from Microsoft" height="38">
+            </a>
+            <a class="btn-readmore" href="/deckpersona.html">Read more ›</a>
+            <a class="btn-readmore" href="/deckpersona_videos_samples.html">Video samples ›</a>
+          </div>
+        </div>
+      </div>
 
  <!-- Video Upscaler — Featured -->
       <div class="app-card-featured">
         <span class="app-card-featured-badge">AI</span>
-        <span style="margin-left: 40px;" class="app-card-featured-badge">New</span>
         <div class="app-card-featured-media single">
           <img src="/uploads/aivideoupscaler_800.webp" alt="Video Upscaler+ screenshot" loading="lazy" width="742" height="500">
         </div>
