@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- bump on every change: the app shows the newest of its bundled copy and the website's copy -->
+  <meta name="it-page-version" content="2026.12.22.1">
+  <title>ImTalking – talking-head videos from a photo</title>
+  <meta name="description" content="ImTalking turns a photo and a text into a talking-head video. Free Windows app, no ads.">
+  <link rel="icon" href="uploads/imtalking_icon.webp">
+  <!-- WEB_ONLY_START -->
+  <link rel="canonical" href="https://mlapplications.com/imtalking_app.html">
+  <!-- Analytics for the web page only (the app window never loads it). No ads on this page. -->
+  <!-- WEB_ONLY_END -->
+  <style>
+    :root {
+      --bg: #0f1117; --panel: #161a23; --panel2: #1c2130; --line: #262c3d;
+      --fg: #e6e9f0; --sub: #8a94a8; --blue: #4f8bff; --pink: #ff3366; --ok: #3ccf91; --warn: #f5b942;
+      --radius: 12px;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+    body { display: flex; flex-direction: column; }
+    button, select, textarea { font: inherit; color: inherit; }
+    button {
+      background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--blue); }
+    button:disabled { opacity: .45; cursor: default; }
+    button.primary { background: linear-gradient(#0058b0, #003974); border-color: #2a62a8; }
+    button.primary:hover:not(:disabled) { border-color: var(--pink); }
+
+    header {
+      display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel);
+    }
+    header .logo { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+    header .logo b { color: var(--blue); font-weight: 600; }
+    header .spacer { flex: 1; }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--sub); }
+    .badge.ok { color: var(--ok); border-color: #1f5c45; }
+    .badge.warn { color: var(--warn); border-color: #6b5420; }
+
+    main { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+    /* the avatar: preview while editing, the same renderer records the MP4 */
+    .stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 18px; min-height: 360px; }
+    #avatarBox {
+      position: relative; width: min(100%, 720px); aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eef1f6 60%, #dfe4ec 100%);
+      box-shadow: 0 10px 40px #0008;
+    }
+    #avatarBox canvas { display: block; }
+    #avatarLoading {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      color: #4a5468; font-size: 14px; z-index: 2;
+    }
+    #avatarLoading .bar { width: 200px; height: 4px; background: #c9d0dc; border-radius: 4px; overflow: hidden; }
+    #avatarLoading .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+    #frontViewBtn { position: absolute; right: 12px; bottom: 12px; z-index: 3; font-size: 12px; padding: 6px 10px;
+                    background: #ffffffcc; color: #1b2230; border-color: #c9d0dc; }
+
+    aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 900px) { aside { border-left: 0; border-top: 1px solid var(--line); } }
+    .card { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .card h2 .n { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px;
+                  display: inline-flex; align-items: center; justify-content: center; }
+    .card p { margin: 0 0 10px; color: var(--sub); font-size: 13px; line-height: 1.45; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+    textarea { min-height: 90px; resize: vertical; }
+    .soon { font-size: 11px; color: var(--sub); border: 1px dashed var(--line); border-radius: 6px; padding: 2px 6px; }
+    #notice { display: none; }
+    #notice.show { display: block; border-color: #6b5420; }
+    footer { padding: 8px 18px; font-size: 12px; color: var(--sub); border-top: 1px solid var(--line); display: flex; gap: 14px; }
+    footer a { color: var(--sub); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><b>Im</b>Talking</div>
+    <span id="connBadge" class="badge">Connecting…</span>
+    <div class="spacer"></div>
+    <button id="openBrowserBtn" type="button" hidden title="The same page in your browser, connected to this app">Open in the browser</button>
+    <!-- WEB_ONLY_START -->
+    <a id="launchAppLink" href="imtalking://open" hidden><button type="button" class="primary">Launch ImTalking</button></a>
+    <!-- WEB_ONLY_END -->
+  </header>
+
+  <main>
+    <section class="stage">
+      <div id="avatarBox">
+        <div id="avatarLoading"><span>Loading the avatar…</span><div class="bar"><i id="avatarBar"></i></div></div>
+        <button id="frontViewBtn" type="button" title="Back to the front view">Front view</button>
+      </div>
+    </section>
+
+    <aside>
+      <!-- WEB_ONLY_START -->
+      <div id="notice" class="card">
+        <h2>The ImTalking app is needed</h2>
+        <p>This page makes the video in your browser, but the avatar, the lip-sync and the Windows voices come from the free
+           ImTalking app for Windows. Start it, and this page connects by itself.</p>
+        <div class="row">
+          <a href="https://apps.microsoft.com/detail/9P2FHF89K1T2" target="_blank" rel="noopener"><button type="button" class="primary">Get it from the Microsoft Store</button></a>
+          <a href="imtalking://open"><button type="button">It's installed – start it</button></a>
+        </div>
+      </div>
+      <!-- WEB_ONLY_END -->
+
+      <div class="card">
+        <h2><span class="n">1</span> Avatar</h2>
+        <p>Turn the avatar a little with the mouse to find a better angle.</p>
+        <div class="row">
+          <button type="button" disabled>Create from a photo…</button><span class="soon">next step</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span> Text and voice</h2>
+        <textarea id="textBox">Hello! I am your ImTalking avatar. Type a text, pick a voice, and I will say it.</textarea>
+        <div style="height:8px"></div>
+        <select id="voiceSelect" disabled><option>Windows voices – waiting for the app…</option></select>
+        <div style="height:8px"></div>
+        <div class="row">
+          <button id="speakBtn" type="button" disabled>Listen</button>
+          <span class="soon">Kokoro / Piper and lip-sync: next steps</span>
+        </div>
+        <audio id="player" hidden></audio>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span> Video</h2>
+        <p>The video is recorded from this preview, in full quality, and saved as an MP4.</p>
+        <div class="row">
+          <button type="button" class="primary" disabled>Make the video</button><span class="soon">next step</span>
+          <button id="exportsBtn" type="button" disabled>My videos</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span id="versionText">ImTalking</span>
+    <a href="https://mlapplications.com/imtalking_help.html" target="_blank" rel="noopener">Help</a>
+    <a href="https://mlapplications.com/imtalking_privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <span>Avatars: LAM (CC BY-NC 4.0) – free, non-commercial use</span>
+  </footer>
+
+  <script type="module">
+    import { LamAvatar } from "./lamavatar/lam-avatar.js";
+
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const DESKTOP = params.get("mode") === "desktop";     // inside the app's window (WebView2)
+    const BEACON = "http://127.0.0.1:49199/";             // the app tells a browser tab its ports here
+
+    // ---- the avatar (preview now; the same renderer records the video later) ----
+    const avatar = new LamAvatar($("avatarBox"), "./lamavatar/avatar.zip", {
+      onProgress: (p) => { const bar = $("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
+    });
+    avatar.load()
+      .then(() => $("avatarLoading")?.remove())
+      .catch((err) => { $("avatarLoading").textContent = "The avatar could not be loaded."; console.error(err); });
+    $("frontViewBtn").addEventListener("click", () => avatar.resetAngle());
+    window.lamAvatar = avatar;
+
+    // ---- the bridge to the app: { type, payload } both ways ----
+    //   desktop: ws://127.0.0.1:<wsport> (given in the URL)
+    //   browser: the beacon gives the ports, then wss://mywbsck.mlapplications.com:<wssPort>/ws (127.0.0.1, real certificate)
+    const app = {
+      socket: null, siteOrigin: DESKTOP ? location.origin : "", handlers: new Map(), connected: false,
+      on(type, fn) { this.handlers.set(type, fn); },
+      send(type, payload = {}) {
+        if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ type, payload }));
+      },
+      url(path) { return path && path.startsWith("/") ? this.siteOrigin + path : path; },   // files the app serves
+    };
+
+    function setBadge(text, cls = "") { const b = $("connBadge"); b.textContent = text; b.className = ("badge " + cls).trim(); }
+
+    async function findAppUrl() {
+      if (DESKTOP) return `ws://127.0.0.1:${params.get("wsport")}`;
+      const r = await fetch(BEACON, { cache: "no-store" });
+      const info = await r.json();
+      if (info.app !== "imtalking" || !info.wssAvailable) throw new Error("not available");
+      app.siteOrigin = `http://127.0.0.1:${info.sitePort}`;
+      return `wss://mywbsck.mlapplications.com:${info.wssPort}/ws`;
+    }
+
+    async function connect() {
+      let url;
+      try { url = await findAppUrl(); }
+      catch { return notConnected(); }
+      const ws = new WebSocket(url);
+      app.socket = ws;
+      ws.onopen = () => { app.connected = true; setBadge(DESKTOP ? "ImTalking app" : "Connected to the app", "ok"); showNotice(false); app.send("hello"); };
+      ws.onmessage = (ev) => {
+        let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+        const fn = app.handlers.get(msg.type);
+        if (fn) fn(msg.payload || {}); else if (msg.type === "error") console.warn("[app]", msg.payload?.message);
+      };
+      ws.onclose = () => { if (app.connected) { app.connected = false; appGone(); } else notConnected(); };
+    }
+
+    function notConnected() {
+      setBadge(DESKTOP ? "Connection to the app lost" : "App not running", "warn");
+      showNotice(!DESKTOP);
+      setTimeout(connect, 3000);          // keep looking: the user may start the app now
+    }
+    function appGone() { enableAppParts(false); notConnected(); }
+
+    function showNotice(on) { $("notice")?.classList.toggle("show", on); const l = $("launchAppLink"); if (l) l.hidden = !on; }
+
+    function enableAppParts(on) {
+      for (const id of ["voiceSelect", "speakBtn", "exportsBtn"]) $(id).disabled = !on;
+      $("openBrowserBtn").hidden = !(on && DESKTOP);
+    }
+
+    // ---- what the app sends ----
+    app.on("state", (s) => {
+      $("versionText").textContent = `ImTalking ${s.appVersion}`;
+      enableAppParts(true);
+      app.send("ttsWinVoices");
+    });
+
+    app.on("ttsWinVoices", ({ voices }) => {
+      const sel = $("voiceSelect");
+      sel.innerHTML = "";
+      if (!voices?.length) { sel.innerHTML = "<option>No Windows voices installed</option>"; sel.disabled = true; $("speakBtn").disabled = true; return; }
+      const lang = (navigator.language || "en").toLowerCase();
+      voices.sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+      for (const v of voices) sel.add(new Option(`${v.name} (${v.lang})`, v.id));
+      const mine = voices.find(v => v.lang.toLowerCase() === lang) || voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+      if (mine) sel.value = mine.id;
+    });
+
+    let speakReq = 0;
+    $("speakBtn").addEventListener("click", () => {
+      const text = $("textBox").value.trim();
+      if (!text) return;
+      $("speakBtn").disabled = true;
+      app.send("ttsWinSpeak", { req: String(++speakReq), voice: $("voiceSelect").value, text, rate: 1 });
+    });
+    app.on("ttsWinSpoken", ({ req, url, error }) => {
+      if (req !== String(speakReq)) return;
+      $("speakBtn").disabled = false;
+      if (error) { alert(error); return; }
+      const p = $("player"); p.src = app.url(url); p.play().catch(console.warn);
+    });
+
+    $("openBrowserBtn").addEventListener("click", () => app.send("openInBrowser"));
+    $("exportsBtn").addEventListener("click", () => app.send("openExportsFolder"));
+
+    // links to other pages: in the app window the app opens them in the browser by itself
+    connect();
+  </script>
+</body>
+</html>
