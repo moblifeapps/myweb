@@ -153,7 +153,21 @@ export class LamAvatar {
     c.minAzimuthAngle = az - YAW_DEG * d; c.maxAzimuthAngle = az + YAW_DEG * d;
     c.minPolarAngle = pol - PITCH_DEG * d; c.maxPolarAngle = pol + PITCH_DEG * d;
     c.enableZoom = false; c.enablePan = false; c.enableKeys = false;
+    // The renderer makes TWO orbit controls (perspective + orthographic) and both listen to W/A/S/D on the whole
+    // window, cancelling those keys - so text boxes on the page lost a/w/s/d (and Greek α, ς/σ, δ). Stop both.
+    for (const k of [v.perspectiveControls, v.orthographicControls, c]) {
+      if (!k) continue;
+      try { if (k._domElementKeyEvents) k.stopListenToKeyEvents(); } catch { }
+      k.keys = {}; k.enablePan = false;
+    }
     this.home = { pos: v.camera.position.clone(), target: c.target.clone() };
+  }
+  /** the angle the user chose (camera position and target), so the video can use the same view */
+  getView() {
+    const v = this.renderer?.viewer;
+    if (!v?.controls) return null;
+    const p = v.camera.position, t = v.controls.target;
+    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z] };
   }
   resetAngle() {
     const v = this.renderer?.viewer;

@@ -1,261 +1,3211 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- bump on every change: the app shows the newest of its bundled copy and the website's copy -->
-  <meta name="it-page-version" content="2026.12.22.1">
-  <title>ImTalking – talking-head videos from a photo</title>
-  <meta name="description" content="ImTalking turns a photo and a text into a talking-head video. Free Windows app, no ads.">
-  <link rel="icon" href="uploads/imtalking_icon.webp">
-  <!-- WEB_ONLY_START -->
-  <link rel="canonical" href="https://mlapplications.com/imtalking_app.html">
-  <!-- Analytics for the web page only (the app window never loads it). No ads on this page. -->
-  <!-- WEB_ONLY_END -->
-  <style>
-    :root {
-      --bg: #0f1117; --panel: #161a23; --panel2: #1c2130; --line: #262c3d;
-      --fg: #e6e9f0; --sub: #8a94a8; --blue: #4f8bff; --pink: #ff3366; --ok: #3ccf91; --warn: #f5b942;
-      --radius: 12px;
-      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
-    body { display: flex; flex-direction: column; }
-    button, select, textarea { font: inherit; color: inherit; }
-    button {
-      background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer;
-    }
-    button:hover:not(:disabled) { border-color: var(--blue); }
-    button:disabled { opacity: .45; cursor: default; }
-    button.primary { background: linear-gradient(#0058b0, #003974); border-color: #2a62a8; }
-    button.primary:hover:not(:disabled) { border-color: var(--pink); }
+ <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    header {
-      display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel);
-    }
-    header .logo { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
-    header .logo b { color: var(--blue); font-weight: 600; }
-    header .spacer { flex: 1; }
-    .badge { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--sub); }
-    .badge.ok { color: var(--ok); border-color: #1f5c45; }
-    .badge.warn { color: var(--warn); border-color: #6b5420; }
 
-    main { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+<!-- bump on every change: the app shows the newest of its bundled copy and the website's copy -->
+<meta name="it-page-version" content="2026.12.22.2">
+<!-- WEB_ONLY_START -->
+<link rel="canonical" href="https://mlapplications.com/imtalking_app.html">
+<!-- WEB_ONLY_END -->
 
-    /* the avatar: preview while editing, the same renderer records the MP4 */
-    .stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 18px; min-height: 360px; }
-    #avatarBox {
-      position: relative; width: min(100%, 720px); aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
-      background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eef1f6 60%, #dfe4ec 100%);
-      box-shadow: 0 10px 40px #0008;
-    }
-    #avatarBox canvas { display: block; }
-    #avatarLoading {
-      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-      color: #4a5468; font-size: 14px; z-index: 2;
-    }
-    #avatarLoading .bar { width: 200px; height: 4px; background: #c9d0dc; border-radius: 4px; overflow: hidden; }
-    #avatarLoading .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
-    #frontViewBtn { position: absolute; right: 12px; bottom: 12px; z-index: 3; font-size: 12px; padding: 6px 10px;
-                    background: #ffffffcc; color: #1b2230; border-color: #c9d0dc; }
 
-    aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    @media (max-width: 900px) { aside { border-left: 0; border-top: 1px solid var(--line); } }
-    .card { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-    .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .card h2 .n { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px;
-                  display: inline-flex; align-items: center; justify-content: center; }
-    .card p { margin: 0 0 10px; color: var(--sub); font-size: 13px; line-height: 1.45; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-    textarea { min-height: 90px; resize: vertical; }
-    .soon { font-size: 11px; color: var(--sub); border: 1px dashed var(--line); border-radius: 6px; padding: 2px 6px; }
-    #notice { display: none; }
-    #notice.show { display: block; border-color: #6b5420; }
-    footer { padding: 8px 18px; font-size: 12px; color: var(--sub); border-top: 1px solid var(--line); display: flex; gap: 14px; }
-    footer a { color: var(--sub); }
-  </style>
-</head>
+<title>ImTalking 4 — Talking Head Generator</title>
+<meta name="description" content="ImTalking turns a single photo into a 3D talking avatar on your Windows PC: type a text or use an audio file, pick a voice, turn the head to the angle you like and make the video. Free, no ads.">
+<style>
+/* ── TOKENS ───────────────────────────────────────────────────── */
+:root {
+  --bg:          #0f1117;
+  --surface:     #181c27;
+  --surface2:    #1e2333;
+  --border:      #2a3148;
+  --accent:      #5b7fff;
+  --accent-glow: rgba(91,127,255,.18);
+  --green:       #3ecf82;
+  --red:         #ff5f72;
+  --amber:       #f5a623;
+  --text:        #e2e8f0;
+  --text2:       #8a94a8;
+  --text3:       #4e5a72;
+  --radius:      10px;
+  --mono:        'Cascadia Code','Fira Code','Consolas',monospace;
+}
+
+/* ── LIGHT THEME ───────────────────────────────────────────────── */
+html.light-theme {
+  --bg:          #f0f2f8;
+  --surface:     #ffffff;
+  --surface2:    #e8ecf4;
+  --border:      #d0d5e8;
+  --accent:      #4a6ef5;
+  --accent-glow: rgba(74,110,245,.14);
+  --green:       #16a34a;
+  --red:         #dc2626;
+  --amber:       #d97706;
+  --text:        #1a1f35;
+  --text2:       #4a5278;
+  --text3:       #8891b0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── DESKTOP AD BANNER ────────────────────────────────────────────── */
+/* Sits between the topbar and app-shell. Only shown in IS_DESKTOP mode.
+   Height is 56px — compact enough not to steal real estate from the UI. */
+#desktop-ad-banner {
+  --banner-bg:    linear-gradient(135deg, #0f0f14, #1c1c24);
+  --accent-color: #5b7fff;
+  --hover-color:  #7090ff;
+
+  display: none; /* shown by JS only when IS_DESKTOP */
+  position: relative; width: 100%; height: 92px;
+  background: var(--banner-bg);
+  transition: background 0.5s ease;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow: hidden;
+  font-family: 'Inter','Segoe UI',system-ui,sans-serif;
+}
+#desktop-ad-banner a { text-decoration: none; color: #fff; display: block; height: 100%; }
+.ad-body {
+  display: flex; align-items: center; height: 100%;
+  max-width: 728px; margin: 0 auto;
+  padding: 0; gap: 0; overflow: hidden;
+}
+
+/* Column 1 — App image: 90px total, image 86×86, 2px left padding */
+.ad-image-box {
+  width: 90px; height: 56px; flex-shrink: 0;
+  display: flex; align-items: center;
+  padding-left: 2px;
+}
+.ad-image-box img {
+  width: 86px; height: 86px; border-radius: 6px;
+  object-fit: cover; flex-shrink: 0;
+}
+
+/* Column 2 — Rolling text: 452px (728 - 90 - 186) */
+.ad-text-box {
+  width: 452px; flex-shrink: 0;
+  position: relative; height: 22px; overflow: hidden;
+  padding: 0 16px;
+}
+.ad-feature-text {
+  position: absolute; top: 0; left: 16px;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+  color: var(--text); opacity: 0;
+  animation: adCycleText 9s infinite ease-in-out;
+}
+.ad-feature-text.t1 { animation-delay: 0s; }
+.ad-feature-text.t2 { animation-delay: 3s; }
+.ad-feature-text.t3 { animation-delay: 6s; }
+@keyframes adCycleText {
+  0%, 5%    { opacity: 0; transform: translateY(8px); }
+  10%, 28%  { opacity: 1; transform: translateY(0); }
+  33%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+
+/* Column 3 — Microsoft Store badge: 186px */
+.ad-store-badge {
+  width: 186px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; height: 100%;
+  transition: opacity .2s;
+}
+.ad-store-badge img {
+  width: 183px; height: 50px; display: block;
+}
+#desktop-ad-banner:hover .ad-store-badge { opacity: .85; }
+.ad-close {
+  position: absolute; top: 4px; right: 10px;
+  background: transparent; border: none; color: var(--text3);
+  font-size: 18px; cursor: pointer; z-index: 10; line-height: 1;
+  transition: color .15s;
+}
+.ad-close:hover { color: var(--text); }
+body {
+  font-family: 'Inter','Segoe UI',system-ui,sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+:root {
+  --ad-height: 0px; /* set to 92px by JS when desktop ad is shown */
+}
+.app-shell {
+  flex: 1; display: flex; flex-direction: row;
+  overflow: hidden; height: calc(100vh - 120px - var(--ad-height));
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 34px; height: 120px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100; flex-shrink: 0;
+}
+.topbar-brand { display: flex; align-items: center; gap: 18px; }
+.topbar-logo {
+  width: 96px; height: 96px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.topbar-logo img { width: 96px; height: 96px; display: block; }
+.topbar-title { font-size: 30px; font-weight: 800; letter-spacing: -.6px; line-height: 1.15; }
+.topbar-sub   { font-size: 16px; color: var(--text2); margin-top: 2px; }
+.ws-pill {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 18px; font-weight: 600; color: var(--text2);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 28px; padding: 11px 24px;
+  transition: border-color .2s;
+}
+.ws-dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--text3); flex-shrink: 0; transition: background .3s;
+}
+.ws-dot.connected  { background: var(--green); box-shadow: 0 0 5px var(--green); }
+.ws-dot.connecting { background: var(--amber); animation: blink 1s infinite; }
+.ws-dot.error      { background: var(--red);   box-shadow: 0 0 5px var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+.sidebar {
+  width: 200px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden;
+}
+.sidebar-nav {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 14px 8px 8px; gap: 2px; overflow-y: auto;
+}
+
+/* ── NAV DIVIDER ─────────────────────────────────────────────── */
+.nav-divider {
+  height: 1px; background: var(--border);
+  margin: 6px 4px; flex-shrink: 0;
+}
+
+/* ── NAV GROUP — slightly tinted bg between dividers ─────────── */
+.nav-group {
+  display: flex; flex-direction: column; gap: 1px;
+  background: rgba(0,0,0,.09);
+  border-radius: 8px; padding: 2px 0;
+}
+html.light-theme .nav-group { background: rgba(0,0,0,.04); }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  cursor: pointer; user-select: none; transition: all .15s;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-glow); border-color: rgba(91,127,255,.3);
+  color: var(--accent); font-weight: 600;
+}
+.nav-icon  {
+  flex-shrink: 0; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-icon svg { width: 17px; height: 17px; stroke: currentColor; }
+.nav-label { flex: 1; }
+.nav-badge {
+  font-size: 10px; font-weight: 700; background: var(--accent);
+  color: #fff; border-radius: 20px; padding: 1px 6px; flex-shrink: 0;
+}
+
+/* ── SIDEBAR FOOTER REDESIGN ─────────────────────────────────── */
+.sidebar-footer {
+  padding: 12px 8px 14px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; gap: 5px;
+  cursor: pointer; transition: background .15s; flex-shrink: 0;
+}
+.sidebar-footer:hover { background: var(--surface2); }
+.sidebar-footer-logo {
+  width: 36px; height: 36px; border-radius: 8px; object-fit: contain;
+}
+.sidebar-footer-text {
+  font-size: 11px; color: var(--text2); text-align: center; line-height: 1.4;
+}
+
+/* ── SETTINGS TAB ────────────────────────────────────────────── */
+.settings-wrap {
+  flex: 1; padding: 0 26px 32px; max-width: 600px;
+  margin: 0 auto; width: 100%;
+}
+.settings-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.settings-sub   { font-size: 13px; color: var(--text2); margin-bottom: 28px; line-height: 1.6; }
+.settings-section { margin-bottom: 24px; }
+.settings-section h3 {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  letter-spacing: .8px; text-transform: uppercase; margin-bottom: 12px;
+}
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
+}
+.settings-row-left { display: flex; flex-direction: column; gap: 2px; }
+.settings-row-label { font-size: 14px; font-weight: 500; color: var(--text); }
+.settings-row-sub   { font-size: 12px; color: var(--text2); }
+/* Toggle switch */
+.theme-switch {
+  position: relative; width: 48px; height: 26px; flex-shrink: 0;
+}
+.theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.theme-slider {
+  position: absolute; inset: 0; cursor: pointer;
+  background: var(--border); border-radius: 26px; transition: background .2s;
+}
+.theme-slider::before {
+  content: ''; position: absolute;
+  width: 20px; height: 20px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: transform .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.theme-switch input:checked + .theme-slider { background: var(--accent); }
+.theme-switch input:checked + .theme-slider::before { transform: translateX(22px); }
+.content-area {
+  flex: 1; height: 100%; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.tab-panel {
+  display: none; flex-direction: column;
+  padding-top: 0;
+  overflow-y: auto; flex: 1;
+}
+.tab-panel.active { display: flex; }
+#splash {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 28px;
+  transition: opacity .35s;
+}
+#splash.hidden { opacity: 0; pointer-events: none; }
+.splash-logo {
+  width: 123px; height: 123px;
+}
+.splash-logo img { width: 123px; height: 123px; display: block; }
+.splash-title { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.splash-sub   { font-size: 14px; color: var(--text2); }
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#notRunning {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  text-align: center; padding: 24px;
+}
+#notRunning.visible { display: flex; }
+.nr-icon   { display: flex; align-items: center; justify-content: center; font-size: 52px; }
+.nr-title  { font-size: 22px; font-weight: 700; }
+.nr-sub    { font-size: 14px; color: var(--text2); max-width: 380px; line-height: 1.6; }
+.nr-retry  {
+  font-size: 12px; color: var(--text3); cursor: pointer;
+  text-decoration: underline; margin-top: 4px;
+}
+.nr-retry:hover { color: var(--text2); }
+
+/* ── PRIVATE NETWORK PERMISSION MODAL ───────────────────────────── */
+#permissionModal {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+}
+#permissionModal.visible { display: flex; }
+.perm-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px 28px;
+  max-width: 480px; width: 100%;
+  display: flex; flex-direction: column; gap: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  animation: permSlideIn .22s ease;
+}
+@keyframes permSlideIn { from{transform:translateY(16px);opacity:0} to{transform:none;opacity:1} }
+.perm-icon { font-size: 44px; text-align: center; }
+.perm-title { font-size: 20px; font-weight: 700; text-align: center; }
+.perm-body  { font-size: 14px; color: var(--text2); line-height: 1.7; text-align: center; }
+.perm-body strong { color: var(--text); font-weight: 600; }
+.perm-prompt-preview {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+  font-size: 13px; color: var(--text2); text-align: left; line-height: 1.6;
+}
+.perm-prompt-preview .perm-allow {
+  display: inline-block; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 700; border-radius: 5px;
+  padding: 2px 10px; margin: 0 2px; vertical-align: middle;
+}
+.perm-prompt-preview .perm-block {
+  display: inline-block; background: var(--surface); color: var(--text2);
+  border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+  border-radius: 5px; padding: 2px 10px; margin: 0 2px; vertical-align: middle;
+}
+.perm-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* ── NOT-RUNNING: BLOCKED-BY-BROWSER DISCLOSURE ─────────────────── */
+/* Folded into the notRunning screen instead of a separate auto-shown
+   screen, since fetch() can't tell us WHY discovery failed — blocked
+   permission and "app isn't running" throw the same generic error. */
+.nr-blocked-toggle {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--text2); cursor: pointer;
+  padding: 8px 16px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: all .15s; margin-top: 2px;
+}
+.nr-blocked-toggle:hover { border-color: var(--accent); color: var(--text); }
+.nr-blocked-chevron { font-size: 10px; transition: transform .2s; }
+.nr-blocked-chevron.open { transform: rotate(180deg); }
+.nr-blocked-panel {
+  display: none; width: 100%; max-width: 460px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+  text-align: left; margin-top: 2px;
+}
+.nr-blocked-panel.open { display: flex; flex-direction: column; gap: 14px; }
+.nr-blocked-intro { font-size: 12.5px; color: var(--text2); line-height: 1.6; }
+.blocked-step-card { display: flex; gap: 14px; align-items: center; }
+.blocked-step-visual { flex-shrink: 0; width: 84px; height: 50px; }
+.blocked-step-visual svg { width: 100%; height: 100%; display: block; }
+.blocked-step-text { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+.blocked-step-text strong { color: var(--text); }
+.nr-blocked-panel .btn { align-self: flex-start; margin-top: 2px; }
+.blocked-browser-tabs { display: flex; gap: 8px; justify-content: center; }
+.blocked-browser-tab {
+  font-size: 12px; font-weight: 600; padding: 5px 14px;
+  border-radius: 20px; cursor: pointer; transition: all .15s;
+  border: 1px solid var(--border); color: var(--text2); background: var(--surface);
+}
+.blocked-browser-tab.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+.main {
+  flex: 1; display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 18px;
+  padding: 18px 26px 22px;
+  width: 100%;
+  align-items: start;
+}
+/* Source image — LEFT column, full height of top section */
+.left-col  { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 13px; }
+/* Form cards — RIGHT column, stacked */
+.right-col { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 13px; }
+.right-col .card { display: flex; flex-direction: column; }
+/* Panels inside right-col must still respect visibility toggle */
+.right-col .card.panel         { display: none; }
+.right-col .card.panel.visible { display: flex; }
+/* Generate section — full width below both columns */
+.section-divider { grid-column: 1 / -1; grid-row: 2; height: 1px; background: var(--border); margin: 10px 0 0; }
+.generate-section-wrap { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: column; gap: 13px; padding-top: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  position: relative;
+}
+/* Processing Options gets a muted, lower-contrast treatment —
+   it matters but isn't the primary focus of the user's attention */
+.card.card-muted {
+  background: var(--surface2);
+  border-color: rgba(91,127,255,.25);
+  border-width: 1px;
+  opacity: .88;
+}
+html.light-theme .card.card-muted { opacity: 1; }
+.card.card-muted .card-label,
+.card.card-muted label.field-label,
+.card.card-muted .check-item {
+  color: var(--text3);
+}
+.card.card-muted select,
+.card.card-muted input[type=range] {
+  opacity: .65;
+}
+.card.card-muted input[type=range] { accent-color: var(--text3); }
+.card.card-muted .slider-val { color: var(--text3); }
+.card.card-muted:hover {
+  border-color: rgba(91,127,255,.45);
+  transition: border-color .2s;
+}
+.card.card-muted:hover select,
+.card.card-muted:hover input[type=range] { opacity: 1; transition: opacity .2s; }
+.card.card-muted:hover .card-label,
+.card.card-muted:hover label.field-label,
+.card.card-muted:hover .check-item,
+.card.card-muted:hover .slider-val { color: var(--text2); transition: color .2s; }
+.card-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  color: var(--text3); text-transform: uppercase; margin-bottom: 11px;
+}
+
+/* ── STEP BADGE ───────────────────────────────────────────────────── */
+
+/* ── Section help icons ── */
+.help-icon {
+  margin-left: auto;
+  width: 20px; height: 20px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); cursor: pointer; border-radius: 50%;
+  transition: color .15s, background .15s;
+  font-size: 13px; font-weight: 600; font-style: normal;
+  border: 1px solid var(--border); line-height: 1;
+  text-decoration: none;
+}
+.help-icon:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+
+.card-label-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 11px;
+}
+.card-label-row .card-label { margin-bottom: 0; }
+.step-badge {
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  color: #fff; font-size: 12px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 3px rgba(91,127,255,.12), 0 2px 8px rgba(91,127,255,.35);
+}
+.step-badge.step-final {
+  background: linear-gradient(135deg, var(--green), #22c55e);
+  box-shadow: 0 0 0 3px rgba(62,207,130,.12), 0 2px 8px rgba(62,207,130,.35);
+}
+
+/* ── GUIDED STEP COMPLETION ───────────────────────────────────────── */
+/* Applied to steps 1 (Source Image) and 3 (TTS / Audio) once their
+   requirement is met. Steps 2 and 4 always have valid defaults, so
+   they intentionally never get this treatment — green stays a
+   meaningful "you provided this" signal, not decoration. */
+.card.step-complete { border-color: var(--green); transition: border-color .25s ease; }
+.step-badge.done {
+  background: linear-gradient(135deg, var(--green), #22c55e);
+  box-shadow: 0 0 0 3px rgba(62,207,130,.12), 0 2px 8px rgba(62,207,130,.35);
+  transition: background .25s ease, box-shadow .25s ease;
+}
+@keyframes readyPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(91,127,255,.08), 0 4px 24px rgba(0,0,0,.15); }
+  50%      { box-shadow: 0 0 0 4px rgba(62,207,130,.4), 0 4px 28px rgba(62,207,130,.28); }
+}
+.progress-section.ready-pulse { animation: readyPulse .85s ease-in-out 2; }
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mode-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface2);
+  color: var(--text2); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .17s; user-select: none;
+}
+.mode-btn:hover  { border-color: var(--accent); color: var(--text); }
+.mode-btn.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+.panel { display: none; flex-direction: column; gap: 11px; }
+.panel.visible { display: flex; }
+label.field-label {
+  display: block; font-size: 10px; font-weight: 700;
+  letter-spacing: .8px; color: var(--text2);
+  text-transform: uppercase; margin-bottom: 5px;
+}
+textarea, input[type=text], select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text); font-size: 13px;
+  font-family: inherit; padding: 8px 11px; outline: none;
+  transition: border-color .17s; appearance: none;
+}
+textarea:focus, input[type=text]:focus, select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+}
+textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+select { cursor: pointer; }
+select option { background: var(--surface2); }
+.voice-lang-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
+  padding-right: 32px;
+}
+html.light-theme .voice-lang-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5278' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+.voice-list {
+  max-height: 280px; overflow-y: auto;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 4px;
+}
+.voice-list::-webkit-scrollbar { width: 4px; }
+.voice-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.voice-list-section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text3); padding: 8px 10px 4px;
+}
+.voice-list-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 7px; margin-bottom: 2px;
+  cursor: pointer; transition: background .13s; border: 1px solid transparent;
+}
+.voice-list-row:hover  { background: var(--surface); }
+.voice-list-row.active { background: var(--accent-glow); border-color: rgba(91,127,255,.35); }
+.voice-list-gender { flex-shrink: 0; width: 14px; text-align: center; font-size: 13px; color: var(--text3); }
+.voice-list-row.active .voice-list-gender { color: var(--accent); }
+.voice-list-label { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+.voice-list-star {
+  flex-shrink: 0; font-size: 14px; color: var(--text3); padding: 2px;
+  transition: color .15s, transform .15s;
+}
+.voice-list-star:hover   { color: var(--amber); transform: scale(1.15); }
+.voice-list-star.starred { color: var(--amber); }
+.voice-play-btn {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer; transition: all .15s;
+}
+.voice-play-btn:hover   { border-color: var(--accent); color: var(--accent); }
+.voice-play-btn.playing { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.voice-play-btn svg { width: 12px; height: 12px; }
+.voice-no-results { text-align: center; padding: 20px; color: var(--text3); font-size: 13px; }
+.img-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; gap: 6px; flex-wrap: wrap;
+}
+.img-toolbar-left { display: flex; align-items: center; gap: 6px; }
+.img-refresh-btn {
+  display: flex; align-items: center; gap: 5px;
+  background: none; border: 1px dashed var(--border);
+  color: var(--text2); font-size: 11px; border-radius: 6px;
+  padding: 5px 10px; cursor: pointer; transition: all .17s; font-family: inherit;
+}
+.img-refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+.img-import-btn {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(91,127,255,.09); border: 1px solid rgba(91,127,255,.35);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  border-radius: 6px; padding: 5px 11px; cursor: pointer;
+  transition: all .17s; font-family: inherit;
+}
+.img-import-btn:hover { background: rgba(91,127,255,.2); border-color: var(--accent); box-shadow: 0 0 9px rgba(91,127,255,.25); }
+.img-count { font-size: 11px; color: var(--text3); }
+.image-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  overflow-y: auto; align-content: start; max-height: 680px;
+}
+.image-grid::-webkit-scrollbar { width: 4px; }
+.image-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.img-thumb {
+  position: relative; aspect-ratio: 1;
+  border: 2px solid var(--border); border-radius: 8px;
+  overflow: hidden; cursor: pointer; transition: border-color .17s, transform .14s;
+}
+.img-thumb:hover { border-color: var(--accent); transform: scale(1.04); }
+.img-thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-check {
+  position: absolute; top: 4px; right: 4px;
+  width: 17px; height: 17px; background: var(--accent);
+  border-radius: 50%; display: none; align-items: center;
+  justify-content: center; font-size: 9px; color: #fff;
+}
+.img-thumb.selected .img-check { display: flex; }
+.img-empty { grid-column: 1/-1; text-align: center; color: var(--text3); font-size: 12px; padding: 20px 0; }
+.img-selected-label { font-size: 11px; color: var(--text3); margin-top: 7px; }
+.img-delete {
+  position: absolute; top: 4px; left: 4px;
+  width: 17px; height: 17px; background: rgba(255,95,114,.85);
+  border-radius: 50%; display: none; align-items: center; justify-content: center;
+  font-size: 9px; color: #fff; line-height: 1; cursor: pointer; z-index: 2;
+  transition: background .15s, transform .15s;
+}
+.img-delete:hover { background: var(--red); transform: scale(1.15); }
+.img-thumb:hover .img-delete { display: flex; }
+.img-thumb.confirm-delete { border-color: var(--red) !important; }
+.img-thumb.confirm-delete .img-delete {
+  display: flex; background: var(--red); width: 100%; height: 100%; border-radius: 0;
+  font-size: 11px; font-weight: 700; position: absolute; top: 0; left: 0; border-radius: 6px;
+}
+.opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.opts-grid .full { grid-column: 1/-1; }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.slider-val { font-size: 13px; font-weight: 600; color: var(--accent); min-width: 26px; text-align: right; }
+.checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 3px; }
+.check-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text2); cursor: pointer; user-select: none;
+}
+.check-item input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+.check-item:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 8px; border: none; font-size: 13px; font-weight: 600;
+  padding: 9px 18px; cursor: pointer; transition: all .17s; font-family: inherit; white-space: nowrap;
+}
+.btn-primary  { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled)  { background: #7090ff; box-shadow: 0 0 14px rgba(91,127,255,.4); }
+.btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.btn-danger   { background: rgba(255,95,114,.1); border: 1px solid rgba(255,95,114,.3); color: var(--red); }
+.btn-danger:hover:not(:disabled) { background: rgba(255,95,114,.2); }
+.btn-green    { background: rgba(62,207,130,.1); border: 1px solid rgba(62,207,130,.3); color: var(--green); width: 100%; }
+.btn-green:hover:not(:disabled) { background: rgba(62,207,130,.2); }
+
+/* ── AI disclosure + report content ─────────────────────────────── */
+.ai-disclosure { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; color: var(--text2); max-width: 420px; }
+.ai-disclosure .ai-disclosure-line1 { font-weight: 600; color: var(--text); }
+.ai-disclosure .ai-disclosure-line2 { color: var(--text2); }
+.btn-report {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 99px; border: none;
+  font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, #ff5f6d, #ffc371);
+  box-shadow: 0 2px 10px rgba(255,95,109,.35);
+  white-space: nowrap; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-report:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(255,95,109,.5); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-launch {
+  background: linear-gradient(135deg,var(--accent),#a78bfa);
+  color: #fff; font-size: 14px; padding: 13px 32px; border-radius: 10px;
+}
+.btn-launch:hover { filter: brightness(1.1); box-shadow: 0 0 20px rgba(91,127,255,.45); }
+.audio-preview {
+  display: none; flex-direction: column; gap: 7px;
+  background: rgba(62,207,130,.07); border: 1px solid rgba(62,207,130,.2);
+  border-radius: 8px; padding: 11px;
+}
+.audio-preview.visible { display: flex; }
+.audio-preview-label { font-size: 10px; color: var(--green); font-weight: 700; letter-spacing: .6px; }
+.audio-preview audio  { width: 100%; height: 30px; }
+
+/* ── AUDIO FILE PICK ROW ─────────────────────────────────────────── */
+.audiofile-pick-row { display: flex; gap: 8px; align-items: stretch; }
+.audiofile-pick-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  flex: 1; background: var(--surface2); border: 1px dashed var(--border);
+  border-radius: 8px; color: var(--text2);
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  padding: 10px 14px; cursor: pointer; transition: all .17s;
+}
+.audiofile-pick-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.audiofile-pick-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.audiofile-name {
+  display: none; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text2);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 11px; margin-top: 4px;
+  word-break: break-all;
+}
+.audiofile-name.visible { display: flex; }
+.audiofile-name svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--green); }
+
+/* ── BATCH QUEUE PANEL ───────────────────────────────────────────── */
+.queue-panel {
+  display: none; flex-direction: column; gap: 8px;
+  background: rgba(91,127,255,.05); border: 1px solid rgba(91,127,255,.2);
+  border-radius: 10px; padding: 12px 14px;
+}
+.queue-panel.visible { display: flex; }
+.queue-panel-header { display: flex; align-items: center; justify-content: space-between; }
+.queue-panel-title {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  letter-spacing: .6px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 7px;
+}
+.queue-count-badge {
+  font-size: 10px; font-weight: 700; background: var(--accent);
+  color: #fff; border-radius: 20px; padding: 1px 7px;
+}
+.queue-clear-btn {
+  font-size: 11px; color: var(--text3); background: none; border: none;
+  cursor: pointer; font-family: inherit; text-decoration: underline; transition: color .15s;
+}
+.queue-clear-btn:hover { color: var(--red); }
+.queue-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+.queue-list::-webkit-scrollbar { width: 4px; }
+.queue-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.queue-item {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px;
+}
+.queue-item-num {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text3); font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.queue-item-label {
+  flex: 1; min-width: 0; font-size: 12px; color: var(--text2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.queue-item-remove {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; font-size: 13px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; transition: all .15s;
+}
+.queue-item-remove:hover { background: rgba(255,95,114,.15); color: var(--red); }
+.progress-section {
+  background: var(--surface2);
+  border: 1px solid rgba(91,127,255,.35); border-radius: var(--radius);
+  padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 14px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(91,127,255,.08), 0 4px 24px rgba(0,0,0,.15);
+}
+.progress-section::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), #a78bfa, var(--green)); opacity: 1;
+}
+.progress-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.progress-left { display: flex; flex-direction: column; gap: 3px; }
+.progress-status { font-size: 14px; font-weight: 600; }
+.progress-stage  { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.progress-pct { font-size: 28px; font-weight: 800; letter-spacing: -1px; color: var(--accent); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; transition: color .3s; display: none; }
+.progress-pct.visible { display: block; }
+.progress-overall-wrap {
+  display: none; flex-direction: column; gap: 8px;
+  background: rgba(62,207,130,.06); border: 1px solid rgba(62,207,130,.25);
+  border-radius: 10px; padding: 12px 16px;
+}
+.progress-overall-wrap.visible { display: flex; }
+.progress-overall-header { display: flex; justify-content: space-between; align-items: center; }
+.progress-overall-label { font-size: 11px; color: var(--green); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.progress-overall-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex-shrink: 0; animation: overallPulse 1.6s infinite; }
+.progress-overall-dot.done { animation: none; background: var(--green); }
+@keyframes overallPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.75)} }
+.progress-overall-pct { font-size: 24px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: -0.5px; text-shadow: 0 0 12px rgba(62,207,130,.4); }
+.progress-overall-track { height: 12px; background: rgba(62,207,130,.08); border-radius: 99px; overflow: hidden; border: 1px solid rgba(62,207,130,.2); box-shadow: inset 0 1px 4px rgba(0,0,0,.4); }
+.progress-overall-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80, #22c55e); background-size: 300% 100%; border-radius: 99px; width: 0%; transition: width .7s cubic-bezier(.4,0,.2,1); box-shadow: 0 0 10px rgba(62,207,130,.6), 0 0 20px rgba(62,207,130,.25); animation: overallShimmer 2s infinite linear; }
+.progress-overall-fill.done { animation: none; }
+@keyframes overallShimmer { 0%{background-position:0% 0%} 100%{background-position:-300% 0%} }
+.progress-overall-sublabel { font-size: 10px; color: rgba(62,207,130,.6); font-weight: 500; letter-spacing: .3px; }
+.progress-segment-divider { display: none; height: 1px; background: var(--border); margin: 2px 0; }
+.progress-segment-divider.visible { display: block; }
+.progress-bar-track { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, #a78bfa 60%, var(--green) 100%); background-size: 200% 100%; border-radius: 99px; width: 0%; transition: width .5s cubic-bezier(.4,0,.2,1); position: relative; }
+.progress-bar-fill::after { content: ''; position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); animation: barShimmer 1.8s infinite; }
+@keyframes barShimmer { to { left: 160%; } }
+.progress-bar-fill.indeterminate { width: 40% !important; animation: indeterminate 1.4s infinite ease-in-out, barGradShift 2s infinite linear; }
+@keyframes indeterminate { 0%{transform:translateX(-160%)} 100%{transform:translateX(350%)} }
+@keyframes barGradShift  { 0%{background-position:0% 0%} 100%{background-position:-200% 0%} }
+.progress-frames { display: none; font-size: 11px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.progress-frames.visible { display: block; }
+.progress-frames strong { color: var(--text); font-weight: 600; }
+.action-row { display: flex; gap: 7px; justify-content: flex-end; flex-wrap: wrap; margin-top: 2px; }
+.result-card { display: none; flex-direction: column; gap: 11px; background: rgba(91,127,255,.06); border: 1px solid rgba(91,127,255,.25); border-radius: var(--radius); padding: 16px 18px; }
+.result-card.visible { display: flex; }
+.result-header { display: flex; align-items: center; justify-content: space-between; }
+.result-title { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .6px; text-transform: uppercase; }
+.result-badge { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; background: rgba(62,207,130,.12); border: 1px solid rgba(62,207,130,.3); color: var(--green); border-radius: 20px; padding: 2px 10px; }
+.result-path { font-family: var(--mono); font-size: 11px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px; word-break: break-all; }
+.result-actions { display: flex; gap: 7px; }
+.log-section { display: none; }
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+.toast { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 11px 16px; font-size: 13px; color: var(--text); box-shadow: 0 6px 28px rgba(0,0,0,.4); animation: toastIn .22s ease; pointer-events: all; max-width: 300px; }
+.toast.success { border-color: rgba(62,207,130,.4); }
+.toast.error   { border-color: rgba(255,95,114,.4); }
+@keyframes toastIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+.restore-banner { display: none; align-items: center; gap: 10px; background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.3); border-radius: 9px; padding: 11px 16px; margin-bottom: 4px; font-size: 13px; color: var(--amber); }
+.restore-banner.visible { display: flex; }
+.restore-banner strong { font-weight: 700; }
+.projects-wrap { flex: 1; padding: 0 26px 32px; max-width: 900px; margin: 0 auto; width: 100%; }
+.projects-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.projects-title { font-size: 20px; font-weight: 700; }
+.projects-sub   { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.projects-empty { text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px; }
+.projects-empty .pe-icon { font-size: 48px; margin-bottom: 14px; }
+.project-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; align-items: center; gap: 16px; margin-bottom: 10px; transition: border-color .15s; }
+.project-card:hover { border-color: var(--accent); }
+.project-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--surface2); flex-shrink: 0; border: 1px solid var(--border); }
+.project-thumb-placeholder { width: 56px; height: 56px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.project-info { flex: 1; min-width: 0; }
+.project-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.project-text { font-size: 11px; color: var(--text2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.project-btn { display: flex; align-items: center; gap: 5px; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; color: var(--text2); font-size: 11px; font-weight: 600; padding: 6px 11px; cursor: pointer; transition: all .15s; font-family: inherit; white-space: nowrap; }
+.project-btn:hover        { border-color: var(--accent); color: var(--text); }
+.project-btn.danger:hover { border-color: var(--red); color: var(--red); background: rgba(255,95,114,.08); }
+.info-wrap { flex: 1; padding: 0 26px 32px; max-width: 760px; margin: 0 auto; width: 100%; }
+.info-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.info-sub   { font-size: 13px; color: var(--text2); margin-bottom: 28px; line-height: 1.6; }
+.info-section { margin-bottom: 28px; }
+.info-section h3 { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .6px; text-transform: uppercase; margin-bottom: 10px; }
+.info-section p  { font-size: 13px; color: var(--text2); line-height: 1.75; margin-bottom: 8px; }
+.info-section ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.info-section ul li { font-size: 13px; color: var(--text2); line-height: 1.6; padding-left: 16px; position: relative; }
+.info-section ul li::before { content: '·'; position: absolute; left: 0; color: var(--accent); }
+.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; }
+.info-card-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.info-card p { font-size: 12px; color: var(--text2); line-height: 1.7; }
+.contact-link { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 12px 18px; margin-bottom: 10px; color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; transition: border-color .15s; width: 100%; }
+.contact-link:hover { border-color: var(--accent); color: var(--accent); }
+.tab-panel .main { padding-top: 18px; flex: 1; }
+#tab-projects .projects-wrap,
+#tab-help .info-wrap,
+#tab-privacy .info-wrap,
+#tab-contact .info-wrap { padding-top: 48px; }
+#cropperOverlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(10,10,20,.88); backdrop-filter: blur(6px); align-items: center; justify-content: center; animation: cropperFadeIn .2s ease; }
+#cropperOverlay.open { display: flex; }
+@keyframes cropperFadeIn { from{opacity:0} to{opacity:1} }
+.cropper-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: min(560px, 96vw); max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.7); animation: cropperSlideIn .22s ease; }
+@keyframes cropperSlideIn { from{transform:translateY(18px);opacity:0} to{transform:none;opacity:1} }
+.cropper-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.cropper-header-left { display: flex; flex-direction: column; gap: 2px; }
+.cropper-title { font-size: 14px; font-weight: 700; }
+.cropper-sub   { font-size: 11px; color: var(--text2); }
+.cropper-close { width: 28px; height: 28px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all .15s; flex-shrink: 0; }
+.cropper-close:hover { background: rgba(255,95,114,.15); border-color: rgba(255,95,114,.4); color: var(--red); }
+.cropper-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; overflow-y: auto; min-height: 0; }
+.cropper-drop { border: 2px dashed var(--border); border-radius: var(--radius); padding: 32px 20px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; background: var(--surface2); position: relative; }
+.cropper-drop:hover, .cropper-drop.drag-over { border-color: var(--accent); background: var(--accent-glow); }
+.cropper-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.cropper-drop-icon  { font-size: 28px; margin-bottom: 8px; }
+.cropper-drop-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.cropper-drop-sub   { font-size: 11px; color: var(--text3); }
+.cropper-canvas-area { display: none; flex-direction: column; gap: 10px; }
+.cropper-canvas-area.visible { display: flex; }
+.cropper-canvas-wrap { position: relative; width: 100%; border-radius: var(--radius); overflow: hidden; cursor: grab; background-color: #0a0a14; background-image: linear-gradient(45deg,#12122a 25%,transparent 25%), linear-gradient(-45deg,#12122a 25%,transparent 25%), linear-gradient(45deg,transparent 75%,#12122a 75%), linear-gradient(-45deg,transparent 75%,#12122a 75%); background-size: 16px 16px; background-position: 0 0,0 8px,8px -8px,-8px 0; touch-action: none; user-select: none; }
+.cropper-canvas-wrap:active { cursor: grabbing; }
+.cropper-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+.cropper-hint { font-size: 11px; color: var(--text3); text-align: center; line-height: 1.6; }
+.cropper-hint span { color: var(--text2); }
+.cropper-zoom-row { display: flex; align-items: center; gap: 10px; }
+.cropper-zoom-label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+.cropper-zoom-slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.cropper-zoom-val { font-size: 12px; font-weight: 600; color: var(--accent); min-width: 40px; text-align: right; }
+.cropper-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 18px; border-top: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
+.cropper-footer-left  { display: flex; gap: 8px; }
+.cropper-footer-right { display: flex; gap: 8px; }
+.cropper-status { display: none; align-items: center; gap: 8px; font-size: 12px; padding: 8px 14px; border-radius: 8px; background: rgba(62,207,130,.07); border: 1px solid rgba(62,207,130,.25); color: var(--green); }
+.cropper-status.visible { display: flex; }
+.cropper-status.error   { background: rgba(255,95,114,.07); border-color: rgba(255,95,114,.25); color: var(--red); }
+
+/* ── v4: More voices ─────────────────────────────────────────── */
+.more-voices-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.more-voices-hint { font-size: 11px; color: var(--text3); }
+#voiceCatalogOverlay { position: fixed; inset: 0; z-index: 9000; background: rgba(5,8,15,.72); display: none; align-items: center; justify-content: center; padding: 24px; }
+#voiceCatalogOverlay.open { display: flex; }
+.vc-modal { width: min(760px, 100%); max-height: min(86vh, 820px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+.vc-toolbar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.vc-toolbar select { max-width: 320px; }
+.vc-count { font-size: 12px; color: var(--text3); }
+.vc-list { overflow-y: auto; padding: 8px 12px; flex: 1; }
+.vc-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center; padding: 9px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.vc-row:last-child { border-bottom: 0; }
+.vc-name { color: var(--text); font-weight: 500; }
+.vc-name small { color: var(--text3); font-weight: 400; margin-left: 6px; }
+.vc-meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; }
+.vc-progress { width: 110px; height: 6px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.vc-progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.vc-badge { font-size: 11px; color: var(--green, #3ccf91); white-space: nowrap; }
+.vc-row .btn { padding: 5px 12px; font-size: 12px; }
+.vc-foot { padding: 10px 18px; font-size: 11px; color: var(--text3); border-top: 1px solid var(--border); }
+.vc-foot a { color: var(--text2); }
+
+/* ── v4: live preview (LAM avatar) ────────────────────────────── */
+.preview-card { padding-bottom: 14px; }
+.preview-hint { font-size: 11px; color: var(--text3); margin-left: auto; margin-right: 8px; }
+#avatarBox {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  background: #ffffff; border: 1px solid var(--border); transition: background .2s;
+}
+/* the renderer sizes its canvas to this box: keep the canvas out of the layout, or the grid column grows with it, for ever */
+.right-col { min-width: 0; }
+#avatarBox canvas { display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+#avatarLoading {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; color: #4a5468; font-size: 13px;
+}
+.avatar-bar { width: 200px; height: 4px; background: #c9d0dc; border-radius: 4px; overflow: hidden; }
+.avatar-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+#frontViewBtn {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: 12px; padding: 6px 10px; border-radius: 7px; cursor: pointer;
+  background: #ffffffd9; color: #1b2230; border: 1px solid #c9d0dc; font-family: inherit;
+}
+#frontViewBtn:hover { border-color: var(--accent); }
+.avatar-make { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.avatar-make-text { font-size: 11.5px; color: var(--text3); line-height: 1.45; }
+.soon-tag { font-size: 10px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border); color: var(--text3); margin-left: 4px; }
+.bg-swatches { display: flex; gap: 8px; }
+.bg-swatch { width: 26px; height: 26px; border-radius: 7px; cursor: pointer; border: 2px solid var(--border); }
+.bg-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.voice-engine-tag { font-size: 10px; color: var(--text3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+</style>
+
+  </head>
+
 <body>
-  <header>
-    <div class="logo"><b>Im</b>Talking</div>
-    <span id="connBadge" class="badge">Connecting…</span>
-    <div class="spacer"></div>
-    <button id="openBrowserBtn" type="button" hidden title="The same page in your browser, connected to this app">Open in the browser</button>
-    <!-- WEB_ONLY_START -->
-    <a id="launchAppLink" href="imtalking://open" hidden><button type="button" class="primary">Launch ImTalking</button></a>
-    <!-- WEB_ONLY_END -->
-  </header>
 
-  <main>
-    <section class="stage">
-      <div id="avatarBox">
-        <div id="avatarLoading"><span>Loading the avatar…</span><div class="bar"><i id="avatarBar"></i></div></div>
-        <button id="frontViewBtn" type="button" title="Back to the front view">Front view</button>
+<div id="splash">
+  <div class="splash-logo">
+    <img src="uploads/imtalkinglogo.webp" alt="ImTalking" width="123" height="123"/>
+  </div>
+  <div style="text-align:center">
+    <div class="splash-title">ImTalking</div>
+    <div class="splash-sub" id="splashMsg">Looking for the desktop app…</div>
+  </div>
+  <div class="spinner"></div>
+</div>
+
+<!-- ── PRIVATE NETWORK PERMISSION MODAL ─────────────────────────── -->
+<!-- Shown on first visit before startDiscovery() so the user knows  -->
+<!-- what the browser permission prompt is for and what to click.    -->
+<div id="permissionModal">
+  <div class="perm-card">
+    <div class="perm-icon">🔌</div>
+    <div class="perm-title">Connecting to your desktop app</div>
+    <div class="perm-body">
+      ImTalking is about to connect to the desktop app running on your PC.<br/>
+      Some browsers show a one-time permission prompt for this —
+      <strong>click Allow</strong> if you see one.
+    </div>
+    <div class="perm-prompt-preview">
+      If your browser asks, it'll look something like this:<br/><br/>
+      <em>"mlapplications.com wants to access devices and services on your local network"</em><br/><br/>
+      👉 Click <span class="perm-allow">Allow</span> to continue.
+      Clicking <span class="perm-block">Block</span> will stop ImTalking from working.
+    </div>
+    <div class="perm-actions">
+      <button class="btn btn-primary" onclick="onPermissionModalContinue()" style="padding:11px 32px;font-size:14px;">
+        Got it — Continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="notRunning">
+  <div class="nr-icon">
+    <img src="uploads/imtalkinglogo.webp" alt="ImTalking" width="96" height="96"/>
+  </div>
+  <div class="nr-title">ImTalking is not running</div>
+  <div class="nr-sub">The desktop app wasn't found. Launch it first, then return here — or click below to start it automatically.</div>
+  <button class="btn btn-launch" onclick="launchApp()">🚀  Launch ImTalking</button>
+  <span class="nr-retry" onclick="startDiscovery()">Try again manually</span>
+
+  <div class="nr-blocked-toggle" onclick="toggleBlockedHelp()">
+    <span>🔒 Blocked by your browser instead? Show me how to fix it</span>
+    <span class="nr-blocked-chevron" id="nrBlockedChevron">▾</span>
+  </div>
+  <div class="nr-blocked-panel" id="nrBlockedPanel">
+    <div class="nr-blocked-intro">If your browser blocked ImTalking from reaching apps on your PC, allow it manually:</div>
+    <div class="blocked-browser-tabs">
+      <div class="blocked-browser-tab active" id="tab-chrome" onclick="showBrowserSteps('chrome')">Chrome</div>
+      <div class="blocked-browser-tab"        id="tab-edge"   onclick="showBrowserSteps('edge')">Edge</div>
+      <div class="blocked-browser-tab"        id="tab-opera"  onclick="showBrowserSteps('opera')">Opera</div>
+    </div>
+    <div id="blockedStepsList"></div>
+    <button class="btn btn-primary" onclick="retryAfterUnblock()">✓ I've allowed it — Try again</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div id="voiceCatalogOverlay" role="dialog" aria-modal="true" aria-label="More voices">
+  <div class="vc-modal">
+    <div class="cropper-header">
+      <div class="cropper-header-left">
+        <div class="cropper-title">🗣️ More Voices</div>
+        <div class="cropper-sub">Offline Piper voices: download once, then they work without internet</div>
       </div>
-    </section>
+      <div class="cropper-close" onclick="closeVoiceCatalog()" title="Close (Esc)">✕</div>
+    </div>
+    <div class="vc-toolbar">
+      <select class="voice-lang-select" id="vcLang" onchange="renderVoiceCatalog()"><option>Loading…</option></select>
+      <span class="vc-count" id="vcCount"></span>
+    </div>
+    <div class="vc-list" id="vcList"><div class="voice-no-results">Loading the voice list…</div></div>
+    <div class="vc-foot">Voices from <a href="https://huggingface.co/rhasspy/piper-voices" target="_blank" rel="noopener">Piper</a>. Each voice has its own licence (see its model card); some are for non-commercial use only.</div>
+  </div>
+</div>
 
-    <aside>
-      <!-- WEB_ONLY_START -->
-      <div id="notice" class="card">
-        <h2>The ImTalking app is needed</h2>
-        <p>This page makes the video in your browser, but the avatar, the lip-sync and the Windows voices come from the free
-           ImTalking app for Windows. Start it, and this page connects by itself.</p>
-        <div class="row">
-          <a href="https://apps.microsoft.com/detail/9P2FHF89K1T2" target="_blank" rel="noopener"><button type="button" class="primary">Get it from the Microsoft Store</button></a>
-          <a href="imtalking://open"><button type="button">It's installed – start it</button></a>
+<div id="cropperOverlay" role="dialog" aria-modal="true" aria-label="Import image to library">
+  <div class="cropper-modal">
+    <div class="cropper-header">
+      <div class="cropper-header-left">
+        <div class="cropper-title">🖼️ Import Image to Library</div>
+        <div class="cropper-sub">Crop &amp; position, then save directly to your library</div>
+      </div>
+      <div class="cropper-close" onclick="closeCropper()" title="Close (Esc)">✕</div>
+    </div>
+    <div class="cropper-body">
+      <div class="cropper-drop" id="cropperDrop">
+        <input type="file" id="cropperFileInput" accept="image/*"/>
+        <div class="cropper-drop-icon">🖼️</div>
+        <div class="cropper-drop-title">Drop an image here, or click to browse</div>
+        <div class="cropper-drop-sub">JPG · PNG · WebP · BMP — any size</div>
+      </div>
+      <div class="cropper-canvas-area" id="cropperCanvasArea">
+        <div class="cropper-canvas-wrap" id="cropperWrap">
+          <canvas id="cropperCanvas"></canvas>
+        </div>
+        <div class="cropper-hint"><span>Drag</span> to pan &nbsp;·&nbsp; <span>Scroll / pinch</span> to zoom &nbsp;·&nbsp; <span>Corner handles</span> to scale</div>
+        <div class="cropper-zoom-row">
+          <span class="cropper-zoom-label">Zoom</span>
+          <input type="range" class="cropper-zoom-slider" id="cropperZoomSlider" min="0" max="1" step="0.001" value="0.5"/>
+          <span class="cropper-zoom-val" id="cropperZoomVal">1.00×</span>
+        </div>
+        <div class="cropper-status" id="cropperStatus"></div>
+      </div>
+    </div>
+    <div class="cropper-footer">
+      <div class="cropper-footer-left">
+        <button class="btn btn-secondary" id="cropperBtnChange" style="display:none" onclick="cropperChangeImage()">Change image</button>
+        <button class="btn btn-secondary" id="cropperBtnReset"  style="display:none" onclick="cropperResetView()">↺ Reset</button>
+      </div>
+      <div class="cropper-footer-right">
+        <button class="btn btn-secondary" onclick="closeCropper()">Cancel</button>
+        <button class="btn btn-green" id="cropperBtnSave" disabled onclick="cropperSave()">💾 Save to Library</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">
+      <img src="uploads/imtalkinglogo.webp" alt="ImTalking" width="96" height="96"/>
+    </div>
+    <div>
+      <div class="topbar-title">ImTalking</div>
+      <div class="topbar-sub" id="topbarSub">  <h1 style="font-size: 16px; color: var(--text2); margin-top: 2px;">Talking Head Generator</h1></div>
+
+    </div>
+  </div>
+
+  <div class="ai-disclosure">
+    <div class="ai-disclosure-line1">Disclosure: ImTalking uses live generative AI models to synthesize facial movements and video content based on user inputs</div>
+    <div class="ai-disclosure-line2">ToS - You must have rights/consent for any photo you animate</div>
+  </div>
+   <div class="ai-disclosure">
+                 <div class="ai-disclosure-line1"><a class="btn-report" href="mailto:mil.applications@hotmail.com" title="Report inappropriate AI-generated content">🚩 Report inappropriate content</a></div>
+                <div class="ai-disclosure-line2">Send direct email: mil.applications [at] hotmail.com</div>
+          </div>
+  <div class="ws-pill">
+    <div class="ws-dot" id="wsDot"></div>
+    <span id="wsLabel">Discovering…</span>
+  </div>
+</div>
+
+<div class="app-shell" id="mainUI" style="display:none">
+  <div class="sidebar">
+    <nav class="sidebar-nav">
+
+      <!-- GROUP 1: Core navigation — no group bg, top of list -->
+      <div class="nav-item active" id="nav-new" onclick="switchTab('new'); clearProjectState()">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 6 12l-2 6 6-2 8-8"/><path d="M14 4l4 4M10 16l-4 4"/><path d="M16 6l2 2"/></svg></span>
+        <span class="nav-label">New Project</span>
+      </div>
+      <div class="nav-item" id="nav-projects" onclick="switchTab('projects')">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h4l2 2h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/></svg></span>
+        <span class="nav-label">Projects</span>
+        <span class="nav-badge" id="projectsBadge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="nav-label">Settings</span>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- GROUP 2: How-To / Samples / Help & Tips — tinted background -->
+      <div class="nav-group">
+        <div class="nav-item" id="nav-howto" onclick="sendMsg({type:'open_url', url:HOWTO_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="nav-label">How To ..</span>
+        </div>
+        <div class="nav-item" id="nav-samples" onclick="sendMsg({type:'open_url', url:SAMPLES_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m22 8-5 4 5 4V8Z"/></svg></span>
+          <span class="nav-label">Video Samples</span>
+        </div>
+        <div class="nav-item" id="nav-help" onclick="sendMsg({type:'open_url', url:HELP_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.5 2.5 0 0 1 4.8 1c0 1.5-2.3 1.8-2.3 3.4"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></span>
+          <span class="nav-label">Help</span>
+        </div>
+        <div class="nav-item" id="nav-tips" onclick="sendMsg({type:'open_url', url:TIPS_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.9-3.5 6.2V17a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-1.8A7 7 0 0 1 12 2z"/><path d="M9 21h6"/><path d="M9 18h6"/></svg></span>
+          <span class="nav-label">Tips &amp; Tricks</span>
         </div>
       </div>
-      <!-- WEB_ONLY_END -->
 
-      <div class="card">
-        <h2><span class="n">1</span> Avatar</h2>
-        <p>Turn the avatar a little with the mouse to find a better angle.</p>
-        <div class="row">
-          <button type="button" disabled>Create from a photo…</button><span class="soon">next step</span>
+      <div class="nav-divider"></div>
+
+      <!-- GROUP 3: Rate Us — tinted -->
+      <div class="nav-group">
+        <div class="nav-item" id="nav-rateus" onclick="sendMsg({type:'open_url', url:RATEUS_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span class="nav-label">Rate Us</span>
         </div>
       </div>
 
-      <div class="card">
-        <h2><span class="n">2</span> Text and voice</h2>
-        <textarea id="textBox">Hello! I am your ImTalking avatar. Type a text, pick a voice, and I will say it.</textarea>
-        <div style="height:8px"></div>
-        <select id="voiceSelect" disabled><option>Windows voices – waiting for the app…</option></select>
-        <div style="height:8px"></div>
-        <div class="row">
-          <button id="speakBtn" type="button" disabled>Listen</button>
-          <span class="soon">Kokoro / Piper and lip-sync: next steps</span>
-        </div>
-        <audio id="player" hidden></audio>
-      </div>
+      <div class="nav-divider"></div>
 
-      <div class="card">
-        <h2><span class="n">3</span> Video</h2>
-        <p>The video is recorded from this preview, in full quality, and saved as an MP4.</p>
-        <div class="row">
-          <button type="button" class="primary" disabled>Make the video</button><span class="soon">next step</span>
-          <button id="exportsBtn" type="button" disabled>My videos</button>
+      <!-- GROUP 4: Privacy & Contact — tinted -->
+      <div class="nav-group">
+        <div class="nav-item" id="nav-privacy" onclick="sendMsg({type:'open_url', url:PRIVACY_URL})">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="nav-label">Privacy</span>
+        </div>
+        <div class="nav-item" id="nav-contact" onclick="switchTab('contact')">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <span class="nav-label">Contact</span>
         </div>
       </div>
-    </aside>
-  </main>
 
-  <footer>
-    <span id="versionText">ImTalking</span>
-    <a href="https://mlapplications.com/imtalking_help.html" target="_blank" rel="noopener">Help</a>
-    <a href="https://mlapplications.com/imtalking_privacy.html" target="_blank" rel="noopener">Privacy</a>
-    <span>Avatars: LAM (CC BY-NC 4.0) – free, non-commercial use</span>
-  </footer>
+      <div class="nav-divider"></div>
 
-  <script type="module">
-    import { LamAvatar } from "./lamavatar/lam-avatar.js";
+    </nav>
+    <div class="sidebar-footer" onclick="sendMsg({type:'open_url', url:WEBSITE_URL})">
+      <img src="https://mlapplications.com/uploads/logo-big_2.webp" alt="mlapplications" class="sidebar-footer-logo"/>
+      <div class="sidebar-footer-text" id="sidebarVersion">v4 · mlapplications.com</div>
+    </div>
+  </div>
 
-    const $ = (id) => document.getElementById(id);
-    const params = new URLSearchParams(location.search);
-    const DESKTOP = params.get("mode") === "desktop";     // inside the app's window (WebView2)
-    const BEACON = "http://127.0.0.1:49199/";             // the app tells a browser tab its ports here
+  <div class="content-area">
 
-    // ---- the avatar (preview now; the same renderer records the video later) ----
-    const avatar = new LamAvatar($("avatarBox"), "./lamavatar/avatar.zip", {
-      onProgress: (p) => { const bar = $("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
+    <div class="tab-panel active" id="tab-new">
+      <div class="main" id="newProjectGrid">
+        <div class="restore-banner" id="restoreBanner" style="grid-column:1/-1">
+          <span>⚡</span><span id="restoreBannerText">Restoring previous session state…</span>
+        </div>
+
+        <!-- LEFT COL: Source Image — the primary asset the user picks first -->
+        <div class="left-col">
+          <div class="card" id="cardStep1">
+            <div class="card-label-row">
+              <span class="step-badge" id="stepBadge1">1</span>
+              <div class="card-label">Source Photo</div>
+              <a class="help-icon" title="Help: Source Image" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#source-image'})">?</a>
+            </div>
+            <div class="img-toolbar">
+              <div class="img-toolbar-left">
+                <button class="img-refresh-btn" onclick="sendMsg({type:'get_images'})">↻ Refresh</button>
+                <button class="img-import-btn"  onclick="doImportToLibrary()">＋ Import to Library</button>
+              </div>
+              <span class="img-count" id="imgCount"></span>
+            </div>
+            <div class="image-grid" id="imageGrid"><div class="img-empty">Waiting for image list…</div></div>
+            <div class="img-selected-label" id="imgSelectedLabel">No image selected</div>
+            <div class="avatar-make">
+              <div class="avatar-make-text">A front-facing photo becomes a 3D avatar once (about 2–3 minutes); after that every video with it is quick.</div>
+              <button class="btn btn-secondary" id="btnMakeAvatar" disabled title="Arrives with the next update of this test build">🧑 Create avatar from photo <span class="soon-tag">soon</span></button>
+            </div>
+          </div>
+          <div class="result-card" id="resultCard">
+            <div class="result-header">
+              <div class="result-title">✓ Video Ready</div>
+              <div class="result-badge">Complete</div>
+            </div>
+            <div class="result-path" id="resultPath">—</div>
+            <div class="result-actions">
+              <button class="btn btn-secondary" onclick="doOpenFolder()">📁 Open Folder</button>
+              <button class="btn btn-secondary" onclick="doPlayVideo()">▶ Play</button>
+            </div>
+          </div>
+        </div><!-- /left-col -->
+
+        <!-- RIGHT COL: Input Mode → TTS/Audio → Processing Options, stacked -->
+        <div class="right-col">
+          <div class="card preview-card" id="cardPreview">
+            <div class="card-label-row">
+              <span class="step-badge done">▶</span>
+              <div class="card-label">Live Preview</div>
+              <span class="preview-hint">Drag to turn the head a little and find the best angle</span>
+              <a class="help-icon" title="Help: Live Preview" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#preview'})">?</a>
+            </div>
+            <div id="avatarBox">
+              <div id="avatarLoading"><span>Loading the avatar…</span><div class="avatar-bar"><i id="avatarBar"></i></div></div>
+              <button id="frontViewBtn" type="button" title="Back to the front view">⟲ Front view</button>
+            </div>
+          </div>
+
+          <div class="card step-complete" id="cardStep2">
+            <div class="card-label-row">
+              <span class="step-badge done" id="stepBadge2">✓</span>
+              <div class="card-label">Input Mode</div>
+              <a class="help-icon" title="Help: Input Mode" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#input-mode'})">?</a>
+            </div>
+            <div class="mode-toggle">
+              <div class="mode-btn active" id="modeTts"   onclick="setMode('tts')">  <span>🎤</span> Text to Speech</div>
+              <div class="mode-btn"        id="modeAudio" onclick="setMode('audio')"><span>🎵</span> Audio File</div>
+            </div>
+          </div>
+
+          <div class="card panel visible" id="panelTts">
+            <div class="card-label-row">
+              <span class="step-badge" id="stepBadge3tts">3</span>
+              <div class="card-label">Text to Speech</div>
+              <a class="help-icon" title="Help: Text to Speech" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#tts'})">?</a>
+            </div>
+            <div>
+              <label class="field-label" for="ttsText">Text to speak</label>
+              <textarea id="ttsText" placeholder="Type what you want the avatar to say…"></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div>
+                <label class="field-label">Pitch Adjustment — <span id="pitchVal" style="color:var(--accent)">0 Hz</span></label>
+                <div class="slider-row"><input type="range" id="ttsPitch" min="-50" max="50" step="1" value="0" oninput="document.getElementById('pitchVal').textContent=this.value+' Hz'"/></div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px"><span>−50 Hz</span><span>0</span><span>+50 Hz</span></div>
+              </div>
+              <div>
+                <label class="field-label">Speech Rate — <span id="rateVal" style="color:var(--accent)">0%</span></label>
+                <div class="slider-row"><input type="range" id="ttsRate" min="-50" max="50" step="1" value="0" oninput="document.getElementById('rateVal').textContent=this.value+'%'"/></div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px"><span>−50%</span><span>0</span><span>+50%</span></div>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Language</label>
+              <select class="voice-lang-select" id="voiceLangSelect" onchange="onLanguageChange()"><option>Loading…</option></select>
+            </div>
+            <div>
+              <label class="field-label">Gender</label>
+              <div class="mode-toggle">
+                <div class="mode-btn" id="genderMale" onclick="setVoiceGender('Male')">Male</div>
+                <div class="mode-btn active" id="genderFemale" onclick="setVoiceGender('Female')">Female</div>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Voice</label>
+              <div class="voice-list" id="voiceList"><div class="voice-no-results">Loading voices…</div></div>
+              <div class="more-voices-row">
+                <span class="more-voices-hint">Offline voices: they work without internet.</span>
+                <button type="button" class="img-import-btn" onclick="openVoiceCatalog()">＋ More voices…</button>
+              </div>
+              <input type="hidden" id="ttsVoice" value=""/>
+              <audio id="voicePreviewAudio" preload="none" style="display:none"></audio>
+            </div>
+            <button class="btn btn-green" id="btnGenerateTts" onclick="generateTts()" disabled>🔊  Generate Speech Audio</button>
+            <div class="audio-preview" id="audioPreview">
+              <div class="audio-preview-label">✓ SPEECH READY</div>
+              <audio controls id="audioPlayer"></audio>
+            </div>
+          </div>
+
+          <div class="card panel" id="panelAudio">
+            <div class="card-label-row">
+              <span class="step-badge" id="stepBadge3audio">3</span>
+              <div class="card-label">Audio File</div>
+              <a class="help-icon" title="Help: Audio File" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#audio-file'})">?</a>
+            </div>
+            <div>
+              <label class="field-label">Choose audio file</label>
+              <div class="audiofile-pick-row">
+                <button type="button" class="audiofile-pick-btn" onclick="pickAudioFile()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l9-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  Browse for MP3 / WAV…
+                </button>
+              </div>
+              <div class="audiofile-name" id="audiofileName">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span id="audiofileNameText"></span>
+              </div>
+            </div>
+            <div class="audio-preview" id="audioFilePreview">
+              <div class="audio-preview-label">▶ PREVIEW</div>
+              <audio controls id="audioFilePlayer"></audio>
+            </div>
+            <input type="text" id="audioPath" style="display:none"/>
+          </div>
+
+          <!-- Processing Options: card-muted — secondary importance to the user -->
+          <div class="card card-muted step-complete" id="cardStep4">
+            <div class="card-label-row">
+              <span class="step-badge done" id="stepBadge4">✓</span>
+              <div class="card-label">Processing Options</div>
+              <a class="help-icon" title="Help: Processing Options" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#processing-options'})">?</a>
+            </div>
+            <div class="opts-grid">
+              <div>
+                <label class="field-label" for="optSize">Video Size</label>
+                <select id="optSize">
+                  <option value="720">1280 × 720 (HD)</option>
+                  <option value="1080" selected>1920 × 1080 (Full HD)</option>
+                  <option value="square">1080 × 1080 (square)</option>
+                  <option value="portrait">1080 × 1920 (vertical)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="optFps">Frame Rate</label>
+                <select id="optFps"><option value="25">25 fps</option><option value="30" selected>30 fps</option></select>
+              </div>
+              <div class="full">
+                <label class="field-label">Expression Scale — <span id="exprVal" style="color:var(--accent)">1.0</span></label>
+                <div class="slider-row">
+                  <input type="range" id="optExpr" min="0.5" max="2.0" step="0.1" value="1.0"/>
+                  <span class="slider-val" id="exprDisp">1.0</span>
+                </div>
+              </div>
+              <div class="full">
+                <label class="field-label">Head Movement — <span id="headVal" style="color:var(--accent)">1.0</span></label>
+                <div class="slider-row">
+                  <input type="range" id="optHead" min="0" max="2" step="0.1" value="1.0"/>
+                  <span class="slider-val" id="headDisp">1.0</span>
+                </div>
+              </div>
+              <div class="full">
+                <label class="field-label" for="optBg">Background</label>
+                <div class="bg-swatches" id="bgSwatches">
+                  <span class="bg-swatch active" data-bg="#ffffff" style="background:#ffffff" title="White"></span>
+                  <span class="bg-swatch" data-bg="#e9edf3" style="background:#e9edf3" title="Light grey"></span>
+                  <span class="bg-swatch" data-bg="#1e2333" style="background:#1e2333" title="Dark"></span>
+                  <span class="bg-swatch" data-bg="#00b140" style="background:#00b140" title="Green screen"></span>
+                  <span class="bg-swatch" data-bg="#0047bb" style="background:#0047bb" title="Blue screen"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /right-col -->
+
+        <div class="section-divider"></div>
+
+        <div class="generate-section-wrap" id="generateSection">
+          <div class="progress-section" id="progressSectionCard">
+            <div class="card-label-row" style="margin-bottom:-2px">
+              <span class="step-badge step-final">5</span>
+              <div class="card-label">Generate</div>
+            </div>
+            <div class="progress-overall-wrap" id="overallWrap">
+              <div class="progress-overall-header">
+                <span class="progress-overall-label"><span class="progress-overall-dot" id="overallDot"></span><span id="overallLabel">Overall Pipeline</span></span>
+                <span class="progress-overall-pct" id="overallPct">0%</span>
+              </div>
+              <div class="progress-overall-track"><div class="progress-overall-fill" id="overallFill"></div></div>
+              <div class="progress-overall-sublabel" id="overallSublabel"></div>
+            </div>
+            <div class="progress-segment-divider" id="segmentDivider"></div>
+            <div class="progress-header">
+              <div class="progress-left">
+                <span class="progress-status" id="progressStatus">Ready</span>
+                <span class="progress-stage"  id="progressStage"></span>
+              </div>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+            <div class="progress-frames" id="progressFrames">Frame <strong id="frameCurrent">0</strong> of <strong id="frameTotal">0</strong></div>
+            <div class="action-row">
+              <button class="btn btn-secondary" id="btnNewProject" onclick="clearProjectState()" title="Clear all fields and start fresh">✦ New Project</button>
+              <button class="btn btn-secondary" id="btnOpenFolder" style="display:none" onclick="doOpenFolder()">📁 Open Folder</button>
+              <button class="btn btn-secondary" id="btnPlayVideo"  style="display:none" onclick="doPlayVideo()">▶ Play</button>
+              <button class="btn btn-danger"    id="btnCancel"     style="display:none" onclick="sendMsg({type:'cancel'})">✕ Cancel</button>
+              <button class="btn btn-primary"   id="btnGenerate"   onclick="startGeneration()">🎬 Generate Video</button>
+            </div>
+
+            <!-- Batch queue — shows items waiting behind the one currently running -->
+            <div class="queue-panel" id="queuePanel">
+              <div class="queue-panel-header">
+                <span class="queue-panel-title">
+                  ⏳ Queued <span class="queue-count-badge" id="queueCountBadge">0</span>
+                </span>
+                <button class="queue-clear-btn" onclick="clearQueue()">Clear all</button>
+              </div>
+              <div class="queue-list" id="queueList"></div>
+            </div>
+          </div>
+          <div class="log-section">
+            <div class="log-header" id="logHeader" onclick="toggleLog()">
+              <div class="log-header-left"><span class="log-chevron" id="logChevron">▶</span> Console Log</div>
+              <button class="log-clear" onclick="event.stopPropagation();clearLog()">Clear</button>
+            </div>
+            <div class="log-body" id="logBody"><div id="logOutput"></div></div>
+          </div>
+        </div><!-- /generate-section-wrap -->
+
+      </div><!-- /main -->
+    </div><!-- /tab-new -->
+
+    <div class="tab-panel" id="tab-projects">
+      <div class="projects-wrap">
+        <div class="projects-header">
+          <div><div class="projects-title">Projects</div><div class="projects-sub">Your generation history — stored locally in the desktop app.</div></div>
+          <button class="btn btn-secondary" onclick="loadProjects()" style="font-size:12px;padding:7px 14px">↻ Refresh</button>
+        </div>
+        <div id="projectsList"><div class="projects-empty"><div class="pe-icon">📂</div>Click Refresh to load your project history.</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-help">
+      <div class="info-wrap">
+        <div class="info-title">Help &amp; Examples</div>
+        <div class="info-sub">Everything you need to get the best results from ImTalking.</div>
+        <div class="info-section"><h3>Getting Started</h3><ul><li>Select a photo from the library on the left, or import your own with <strong>＋ Import to Library</strong>, and create its 3D avatar once.</li><li>Type your text in the <strong>Text to Speak</strong> field, pick a voice and click <strong>Generate Speech Audio</strong> to preview it.</li><li>Turn the head in the <strong>Live Preview</strong> to the angle you like, then hit <strong>Generate Video</strong>.</li></ul></div>
+        <div class="info-section"><h3>Tips for Best Quality</h3><ul><li>Use a <strong>square, well-lit, front-facing photo</strong> with a clean background.</li><li>Keep individual sentences <strong>short</strong> (under 15 words).</li><li>Lower <strong>Head Movement</strong> for a calm presenter, raise it for a livelier one; 0 keeps the head still.</li><li>Pitch and Rate sliders adjust the voice before generation — use them subtly (±10–20 range).</li></ul></div>
+        <div class="info-section"><h3>Processing Options Explained</h3><div class="info-card"><div class="info-card-title">Video Size</div><p>The size of the MP4. The avatar is drawn again at that size, so 1080p is as sharp as the preview.</p></div><div class="info-card"><div class="info-card-title">Expression Scale</div><p>How wide the mouth moves. 1.0 is natural; 1.2–1.5 suits fast or emphatic speech.</p></div><div class="info-card"><div class="info-card-title">Head Movement</div><p>Small nods and turns while the avatar speaks. 0 keeps the head still.</p></div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-privacy">
+      <div class="info-wrap">
+        <div class="info-title">Privacy</div>
+        <div class="info-sub">ImTalking processes everything locally on your machine. No data is sent to any cloud or external server.</div>
+        <div class="info-section"><h3>What Stays on Your Computer</h3><ul><li>All avatar images you import are stored in your app's local temp folder.</li><li>The 3D avatars made from your photos and the speech audio stay in the app's own folder.</li><li>All videos are saved to <code style="color:var(--accent);font-family:var(--mono);font-size:11px">C:\Users\[you]\Videos\ImTalking\</code> and never leave your device.</li><li>Project history is stored only inside the desktop app's local storage.</li></ul></div>
+        <div class="info-section"><h3>Network Usage</h3><ul><li>ImTalking connects to the internet only to: download TTS voices via Microsoft Edge TTS, and check for SSL certificate updates for the local WebSocket connection.</li><li>The webpage communicates exclusively with the desktop app running on your own machine (127.0.0.1).</li><li>No analytics, no telemetry, no usage tracking of any kind.</li></ul></div>
+        <div class="info-section"><h3>Face Data</h3><p>ImTalking builds the 3D avatar (LAM) on your PC from the photo you choose. It is stored only in the app's own folder, and you can delete it at any time. No biometric data is transmitted.</p></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-contact">
+      <div class="info-wrap">
+        <div class="info-title">Contact</div>
+        <div class="info-sub">Get in touch, report a bug or request a feature.</div>
+        <div class="info-section"><h3>Reach Us</h3><a class="contact-link" href="https://mlapplications.com" target="_blank">🌐 &nbsp; mlapplications.com — our main website</a><a class="contact-link" href="mailto:mil.applications@hotmail.com">✉️ &nbsp; support@mlapplications.com — support &amp; bug reports</a></div>
+        <div class="info-section"><h3>About</h3><div class="info-card"><div class="info-card-title">ImTalking 4</div><p>Built by mlapplications.com · Avatars: LAM (CC BY-NC 4.0) · Lip-sync: NeuroSync · Running on your own PC, no Python.</p></div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-settings">
+      <div class="settings-wrap">
+        <div class="settings-title">Settings</div>
+        <div class="settings-sub">Customize your ImTalking experience.</div>
+
+        <div class="settings-section">
+          <h3>Appearance</h3>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-label">Light Theme</div>
+              <div class="settings-row-sub">Switch between dark and light interface</div>
+            </div>
+            <label class="theme-switch" title="Toggle light/dark theme">
+              <input type="checkbox" id="themeToggle" onchange="onThemeToggle(this.checked)"/>
+              <span class="theme-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>System</h3>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-label">Start with Windows</div>
+              <div class="settings-row-sub">Launch ImTalking automatically when you log in</div>
+            </div>
+            <label class="theme-switch" title="Toggle startup with Windows">
+              <input type="checkbox" id="autostartToggle" onchange="onAutostartToggle(this.checked)"/>
+              <span class="theme-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>About</h3>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-label">ImTalking</div>
+              <div class="settings-row-sub" id="settingsVersion">Version 4 · Built by mlapplications.com</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Content &amp; Safety</h3>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="ai-disclosure">
+                <div class="ai-disclosure-line1">Disclosure: ImTalking uses live generative AI models to synthesize facial movements and video content based on user inputs</div>
+                <div class="ai-disclosure-line2">ToS - You must have rights/consent for any photo you animate</div>
+              </div>
+            </div>
+            <div class="ai-disclosure">
+                 <div class="ai-disclosure-line1"><a class="btn-report" href="mailto:mil.applications@hotmail.com" title="Report inappropriate AI-generated content">🚩 Report inappropriate content</a></div>
+                <div class="ai-disclosure-line2">Send us direct email to mil.applications [at] hotmail.com</div>
+          </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-tips">
+      <div class="info-wrap">
+        <div class="info-title">Tips &amp; Tricks</div>
+        <div class="info-sub">Get the most out of ImTalking with these tips.</div>
+        <div class="info-section"><h3>Best Results</h3><ul>
+          <li>Use a square, well-lit, front-facing portrait photo with a clean background for the sharpest output.</li>
+          <li>Keep sentences short (under 15 words) — ImTalking splits your text by sentence and renders each one separately.</li>
+          <li>Find the best angle in the <strong>Live Preview</strong> before you generate: the video uses exactly that view.</li>
+        </ul></div>
+        <div class="info-section"><h3>Voice Tips</h3><ul>
+          <li>Use the <strong>Pitch</strong> slider (±10–20 Hz) for subtle tone changes — large values can sound unnatural.</li>
+          <li>Slow down dense text with a negative <strong>Rate</strong> value for clearer delivery.</li>
+          <li>Star your favourite voices — they appear at the top of the voice list for quick access.</li>
+        </ul></div>
+        <div class="info-section"><h3>Batch Processing</h3><ul>
+          <li>Click <strong>Generate Video</strong> again while a job is running to add it to the queue — it starts automatically when the current job finishes.</li>
+          <li>The queue keeps running even if you close the UI window — you'll get a Windows notification when each video is ready.</li>
+        </ul></div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /app-shell -->
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════════════════
+const DISCOVERY_URL        = 'http://127.0.0.1:49199/';
+const WS_HOST              = 'mywbsck.mlapplications.com';
+const APP_PROTOCOL         = 'imtalking://';
+const DISCOVERY_TIMEOUT_MS = 3000;
+
+// ── Detect desktop (WebView2) vs browser mode ───────────────────────
+// WebView2 window navigates to: imtalking.html?mode=desktop
+// Browser opens:                imtalking.html          (no param)
+const _urlParams = new URLSearchParams(window.location.search);
+const IS_DESKTOP = _urlParams.get('mode') === 'desktop'
+                   || window.__FORCE_DESKTOP === true;
+
+// ── URLs sent from WPF on connect via 'init_urls' message ──────────
+// Fallback values used in browser mode or before WPF sends the URLs.
+let HELP_URL    = 'https://mlapplications.com/imtalking_help.html';
+let PRIVACY_URL = 'https://mlapplications.com/imtalking_privacy.html';
+let WEBSITE_URL = 'https://mlapplications.com/';
+let RATEUS_URL  = 'ms-windows-store://review/?ProductId=9P2FHF89K1T2';
+let TIPS_URL    = 'https://mlapplications.com/imtalking_tips_and_tricks.html';
+let HOWTO_URL   = 'https://mlapplications.com/imtalking_how_to.html';
+let SAMPLES_URL = 'https://mlapplications.com/imtalking_videos_samples.html';
+
+// ════════════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════════════
+let ws            = null;
+let httpBase      = '';
+let mode          = 'tts';
+let selImage      = null;
+let selImageName  = '';
+let ttsAudioPath  = null;
+let isRunning     = false;
+let lastVideoPath = null;
+let reconnectDelay    = 1000;
+const MAX_RECONNECT   = 15000;
+let wssPort       = null;
+let wsLocalPort   = null;   // plain ws:// port for WebView2 desktop mode
+let reconnectTimer    = null;
+let queuePendingCount = 0;  // kept in sync via 'queue_update' broadcasts
+let generateReadyShown = false;
+let userHasEdited     = false;   // true once user types in the textarea this session
+
+// ── Clear state / New Project ──────────────────────────────────────────
+function clearProjectState() {
+  // Text & voice
+  document.getElementById('ttsText').value = '';
+  document.getElementById('ttsVoice').value = '';
+  activeVoice = '';
+  document.getElementById('voiceSelectedLabel').textContent = 'Select a voice…';
+  closeVoiceDropdown();
+
+  // Audio
+  ttsAudioPath = null;
+  document.getElementById('audioPlayer').src = '';
+  document.getElementById('audioPreview').classList.remove('visible');
+  document.getElementById('audioPath').value = '';
+  document.getElementById('audiofileName').classList.remove('visible');
+  document.getElementById('audioFilePlayer').src = '';
+  document.getElementById('audioFilePreview').classList.remove('visible');
+
+  // Image selection
+  selImage = null; selImageName = '';
+  document.querySelectorAll('.img-thumb.selected').forEach(el => el.classList.remove('selected'));
+  document.getElementById('imgSelectedLabel').textContent = 'No image selected';
+
+  // Result card
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('btnOpenFolder').style.display = 'none';
+  document.getElementById('btnPlayVideo').style.display  = 'none';
+  lastVideoPath = null;
+
+  // Progress
+  setProgress(0, '', 'Ready', false);
+  document.getElementById('progressStatus').style.color = '';
+  document.getElementById('overallWrap').classList.remove('visible');
+  document.getElementById('segmentDivider').classList.remove('visible');
+
+  // Reset flags
+  userHasEdited     = false;
+  generateReadyShown = false;
+  hideRestoreBanner();
+  updateGenerateBtn();
+  toast('Ready for a new project', 'success');
+} // guided scroll+pulse fires once per page session
+
+// ════════════════════════════════════════════════════════════════════
+//  SPLASH
+// ════════════════════════════════════════════════════════════════════
+function showSplash(msg) {
+  document.getElementById('splashMsg').textContent = msg || 'Looking for the desktop app…';
+  const s = document.getElementById('splash');
+  s.classList.remove('hidden'); s.style.display = 'flex';
+}
+function hideSplash() {
+  const s = document.getElementById('splash');
+  s.classList.add('hidden');
+  setTimeout(() => s.style.display = 'none', 380);
+}
+function showNotRunning() { hideSplash(); document.getElementById('notRunning').classList.add('visible'); }
+function hideNotRunning() { document.getElementById('notRunning').classList.remove('visible'); }
+function showMainUI() {
+  document.getElementById('mainUI').style.display = 'flex';
+  if (ws && ws.readyState === WebSocket.OPEN) loadProjects(true);
+  updateGenerateBtn();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + tab);
+  if (navEl) navEl.classList.add('active');
+  const panelEl = document.getElementById('tab-' + tab);
+  if (panelEl) panelEl.classList.add('active');
+  if (tab === 'projects') loadProjects();
+}
+function loadProjects(badgeOnly) {
+  if (!sendMsg({ type: 'get_projects' })) return;
+  if (!badgeOnly)
+    document.getElementById('projectsList').innerHTML =
+      '<div class="projects-empty"><div class="pe-icon">⏳</div>Loading…</div>';
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  PRIVATE NETWORK PERMISSION HANDLING
+//
+//  Chrome/Edge can require explicit user permission for a public HTTPS
+//  page to connect to localhost. Both the control endpoint and the
+//  Kestrel/WSS server now send the Access-Control-Allow-Private-Network
+//  header, so in practice this usually no longer triggers a prompt —
+//  but we still prime first-time visitors with permissionModal as a
+//  safety net, since browser behavior here isn't fully guaranteed.
+//
+//  fetch() can't tell us WHETHER a later discovery failure was a
+//  blocked permission or the app genuinely not running — both throw
+//  the same generic error — so instead of trying to auto-detect that
+//  case, the recovery steps live as a collapsible section right inside
+//  the "not running" screen, and the user picks whichever applies.
+//
+//  Storage keys (localStorage):
+//    pna_allowed     — "1" once the user has successfully connected at
+//                      least once (skip the priming modal from then on)
+//    pna_modal_shown — "1" once the priming modal has been shown, even
+//                      if the connection then failed (don't nag on retry —
+//                      the notRunning disclosure takes over from here)
+//    pna_browser     — last browser tab shown in the recovery steps
+// ════════════════════════════════════════════════════════════════════
+
+// Two schematic diagrams (not real screenshots — browser UI changes
+// too often for those to stay accurate) shared across all three
+// browsers, since the underlying steps are the same shape everywhere:
+// find the lock icon, then flip "Local network devices" to Allow.
+const STEP_VISUAL_LOCK = `<svg viewBox="0 0 100 56" xmlns="http://www.w3.org/2000/svg">
+  <rect x="4" y="20" width="92" height="20" rx="10" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+  <circle cx="18" cy="30" r="10" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M14 27v-2a4 4 0 0 1 8 0v2" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/>
+  <rect x="13" y="27" width="10" height="8" rx="1.5" fill="var(--accent)"/>
+  <rect x="38" y="28" width="48" height="4" rx="2" fill="var(--border)"/>
+</svg>`;
+const STEP_VISUAL_TOGGLE = `<svg viewBox="0 0 100 56" xmlns="http://www.w3.org/2000/svg">
+  <rect x="4" y="4" width="92" height="48" rx="8" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+  <rect x="12" y="14" width="50" height="5" rx="2.5" fill="var(--text3)"/>
+  <rect x="12" y="24" width="34" height="4" rx="2" fill="var(--border)"/>
+  <rect x="12" y="36" width="26" height="13" rx="6.5" fill="var(--border)"/>
+  <circle cx="18.5" cy="42.5" r="5" fill="var(--text3)"/>
+  <path d="M44 42h10" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <path d="M52 39l4 3-4 3" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="62" y="36" width="26" height="13" rx="6.5" fill="var(--accent)"/>
+  <circle cx="81.5" cy="42.5" r="5" fill="#fff"/>
+</svg>`;
+const STEP_VISUALS = [STEP_VISUAL_LOCK, STEP_VISUAL_TOGGLE];
+
+const BROWSER_STEPS = {
+  chrome: [
+    'Click the <strong>lock icon</strong> in the address bar, then <strong>Site settings</strong>.',
+    'Find <strong>"Local network devices"</strong> and set it to <strong>Allow</strong>.',
+  ],
+  edge: [
+    'Click the <strong>lock icon</strong> in the address bar, then <strong>Permissions for this site</strong>.',
+    'Find <strong>"Local network devices"</strong> and set it to <strong>Allow</strong>.',
+  ],
+  opera: [
+    'Click the <strong>lock icon</strong> in the address bar, then <strong>Site settings</strong>.',
+    'Find <strong>"Local network devices"</strong> and set it to <strong>Allow</strong>.',
+  ],
+};
+
+// Detect the likely browser from the user agent
+function detectBrowser() {
+  const ua = navigator.userAgent.toLowerCase();
+  if (ua.includes('edg/'))  return 'edge';
+  if (ua.includes('opr/') || ua.includes('opera')) return 'opera';
+  return 'chrome'; // default / Chrome / Chromium
+}
+
+function showBrowserSteps(browser) {
+  // Update tab highlight
+  ['chrome','edge','opera'].forEach(b => {
+    document.getElementById('tab-' + b)?.classList.toggle('active', b === browser);
+  });
+  // Render step cards (schematic diagram + text)
+  const steps = BROWSER_STEPS[browser] || BROWSER_STEPS.chrome;
+  document.getElementById('blockedStepsList').innerHTML = steps.map((s, i) => `
+    <div class="blocked-step-card">
+      <div class="blocked-step-visual">${STEP_VISUALS[i] || STEP_VISUALS[0]}</div>
+      <div class="blocked-step-text">${i + 1}. ${s}</div>
+    </div>`).join('');
+  try { localStorage.setItem('pna_browser', browser); } catch {}
+}
+
+function toggleBlockedHelp() {
+  const panel   = document.getElementById('nrBlockedPanel');
+  const chevron = document.getElementById('nrBlockedChevron');
+  const opening = !panel.classList.contains('open');
+  panel.classList.toggle('open', opening);
+  chevron.classList.toggle('open', opening);
+  if (opening) {
+    const saved = (() => { try { return localStorage.getItem('pna_browser'); } catch { return null; } })();
+    showBrowserSteps(saved || detectBrowser());
+  }
+}
+
+function retryAfterUnblock() {
+  // Clear the blocked flag so any future first-run priming can re-check
+  try { localStorage.removeItem('pna_allowed'); } catch {}
+  startDiscovery();
+}
+
+function onPermissionModalContinue() {
+  document.getElementById('permissionModal').classList.remove('visible');
+  // Mark that we've primed the user — don't show the modal again on
+  // future visits, successful or not (the notRunning screen's own
+  // "Blocked by your browser?" disclosure covers the retry case).
+  try { localStorage.setItem('pna_modal_shown', '1'); } catch {}
+  _startDiscoveryInternal();
+}
+
+// ── DISCOVERY ─────────────────────────────────────────────────────
+
+async function startDiscovery() {
+  // Desktop edition (WebView2) never touches a browser permission UI.
+  if (IS_DESKTOP) {
+    _startDiscoveryInternal();
+    return;
+  }
+
+  // Browser edition: both the discovery control endpoint and the main
+  // Kestrel/WSS server now send the Access-Control-Allow-Private-Network
+  // header, so in practice Chrome/Edge usually won't show a permission
+  // prompt at all anymore. We can't guarantee that across every browser
+  // and version though, so on a genuinely first visit we still prime
+  // the user with the modal as a safety net — it just no longer claims
+  // a prompt is guaranteed to appear.
+  const alreadyConnected  = (() => { try { return localStorage.getItem('pna_allowed')    === '1'; } catch { return false; } })();
+  const modalAlreadyShown = (() => { try { return localStorage.getItem('pna_modal_shown') === '1'; } catch { return false; } })();
+
+  if (!alreadyConnected && !modalAlreadyShown) {
+    hideSplash();
+    document.getElementById('permissionModal').classList.add('visible');
+    return; // onPermissionModalContinue() carries on to _startDiscoveryInternal()
+  }
+
+  _startDiscoveryInternal();
+}
+
+async function _startDiscoveryInternal() {
+  hideNotRunning();
+  // Collapse the recovery disclosure too, in case this is a retry
+  document.getElementById('nrBlockedPanel')?.classList.remove('open');
+  document.getElementById('nrBlockedChevron')?.classList.remove('open');
+  showSplash('Looking for the desktop app…');
+
+  // Desktop edition: WPF injects port values directly into the page
+  // so we can skip the beacon fetch entirely and connect immediately.
+  const _wsParam = parseInt(_urlParams.get('wsport') || '', 10) || window.__WS_LOCAL_PORT;
+  if (IS_DESKTOP && _wsParam) {
+    wsLocalPort = _wsParam;
+    wssPort     = _wsParam;
+    httpBase    = location.origin;                     // the app's own page site (http://127.0.0.1:<port>)
+    splashMsg('Connecting to app…');
+    connectWs(null, null);
+    return;
+  }
+
+  let info;
+  try {
+    const ctrl = new AbortController();
+    const tid  = setTimeout(() => ctrl.abort(), DISCOVERY_TIMEOUT_MS);
+    const res  = await fetch(DISCOVERY_URL, { signal: ctrl.signal });
+    clearTimeout(tid);
+    info = await res.json();
+  } catch(e) {
+    // Fetch failed — app is not running (PNA permission is no longer
+    // an issue since it's handled by the server-side header).
+    showNotRunning();
+    return;
+  }
+
+  // Success
+  try { localStorage.setItem('pna_allowed', '1'); } catch {}
+
+  if (info.app && info.app !== 'imtalking') { showNotRunning(); return; }
+  if (info.version && !/^4\./.test(info.version)) {
+    // ImTalking 3 is running: this page needs version 4 (the Store updates it)
+    showNotRunning();
+    splashMsg('');
+    toast('Please update ImTalking from the Microsoft Store to use this page', 'error');
+    return;
+  }
+  const { wssPort: wp, wsLocalPort: wlp, sitePort: sp, state, job } = info;
+  wssPort     = wp;
+  wsLocalPort = wlp;
+  httpBase    = `http://127.0.0.1:${sp}`;
+  splashMsg('Connecting to app…');
+  connectWs(state, job);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  WEBSOCKET
+//  IS_DESKTOP=true  → ws://127.0.0.1:<wsLocalPort>   (no TLS, offline-capable)
+//  IS_DESKTOP=false → wss://mywbsck.mlapplications.com:<wssPort>  (browser)
+// ════════════════════════════════════════════════════════════════════
+function buildWsUrl() {
+  return IS_DESKTOP
+    ? `ws://127.0.0.1:${wsLocalPort}/`
+    : `wss://${WS_HOST}:${wssPort}/ws`;
+}
+
+function connectWs(initialState, initialJob) {
+  const url = buildWsUrl();
+  setWsDot('connecting', IS_DESKTOP ? 'Desktop…' : 'Connecting…');
+  logLine(`[WS] ${IS_DESKTOP ? 'Desktop' : 'Browser'} → ${url}`);
+  ws = new WebSocket(url);
+
+  ws.onopen = () => {
+    setWsDot('connected', IS_DESKTOP ? 'Desktop' : 'Connected');
+    reconnectDelay = 1000;
+    logLine('WebSocket open.');
+    hideSplash();
+    showMainUI();
+    toast('Connected to ImTalking', 'success');
+    sendMsg({ type: 'init' });
+    sendMsg({ type: 'get_images' });
+    sendMsg({ type: 'get_queue' });
+    loadVoicesAndFavorites();
+    if (initialState === 'running' && initialJob) {
+      restoreRunningState(initialJob);
+    } else if (initialState === 'idle' && initialJob) {
+      restoreIdleState(initialJob);
+    }
+  };
+
+  ws.onmessage = (ev) => {
+    let msg;
+    try { msg = JSON.parse(ev.data); } catch { return; }
+    if (msg && msg.payload && typeof msg.payload === 'object') msg = { ...msg.payload, type: msg.type };   // { type, payload } -> flat
+    // state_restore is pushed by the local WS server immediately on connect
+    // so the desktop WebView2 window can resume the last session
+    if (msg.type === 'state_restore') {
+      if (msg.state === 'running' && msg.job) restoreRunningState(msg.job);
+      else if (msg.job) restoreIdleState(msg.job);
+      return;
+    }
+    handleMessage(msg);
+  };
+
+  ws.onerror = () => { logLine('WebSocket error.'); };
+
+  ws.onclose = (ev) => {
+    setWsDot('error', 'Disconnected');
+    logLine(`Connection closed (${ev.code}). Reconnecting in ${reconnectDelay/1000}s…`);
+    reconnectTimer = setTimeout(() => {
+      if (wssPort || wsLocalPort) connectWs();
+    }, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT);
+  };
+}
+
+function sendMsg(obj) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+  const { type, ...payload } = obj;                       // the app reads { type, payload }
+  ws.send(JSON.stringify({ type, payload })); return true;
+}
+function setWsDot(state, label) {
+  const d = document.getElementById('wsDot');
+  d.className = 'ws-dot' + (state ? ' ' + state : '');
+  document.getElementById('wsLabel').textContent = label;
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  OPEN FOLDER / PLAY VIDEO
+// ════════════════════════════════════════════════════════════════════
+function doOpenFolder() {
+  if (!sendMsg({ type: 'open_folder', video_path: lastVideoPath })) toast('Not connected', 'error');
+}
+function doPlayVideo() {
+  if (!lastVideoPath) { toast('No video to play yet', ''); return; }
+  if (!sendMsg({ type: 'play_video', video_path: lastVideoPath })) toast('Not connected', 'error');
+}
+function doImportToLibrary() { openCropper(); }
+
+function pickAudioFile() {
+  if (!sendMsg({ type: 'pick_audio_file' })) { toast('Not connected', 'error'); return; }
+  logLine('[AUDIO] Requesting file picker from WPF…');
+}
+
+function onAudioFilePicked(msg) {
+  if (!msg.path) return;
+  document.getElementById('audioPath').value = msg.path;
+  const nameEl = document.getElementById('audiofileName');
+  document.getElementById('audiofileNameText').textContent = msg.filename || msg.path;
+  nameEl.classList.add('visible');
+  if (msg.url) {
+    document.getElementById('audioFilePlayer').src = msg.url;
+    document.getElementById('audioFilePreview').classList.add('visible');
+  }
+  logLine(`[AUDIO] Selected → ${msg.path}`);
+  updateGenerateBtn();
+}
+
+function renderQueue(pending, count) {
+  queuePendingCount = count;
+  const panel = document.getElementById('queuePanel');
+  const badge = document.getElementById('queueCountBadge');
+  const list  = document.getElementById('queueList');
+  badge.textContent = count;
+  panel.classList.toggle('visible', count > 0);
+  list.innerHTML = pending.map((item, i) => {
+    const label = item.is_tts
+      ? (item.tts_text ? item.tts_text.slice(0, 60) + (item.tts_text.length > 60 ? '…' : '') : 'Text to speech')
+      : (item.audio_name || 'Audio file');
+    const imgPart = item.image_name ? ` · ${item.image_name}` : '';
+    return `<div class="queue-item">
+      <span class="queue-item-num">${i + 1}</span>
+      <span class="queue-item-label">${escHtml(label + imgPart)}</span>
+      <button class="queue-item-remove" data-id="${item.id}" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.queue-item-remove').forEach(btn => {
+    btn.addEventListener('click', () => sendMsg({ type: 'remove_from_queue', id: btn.dataset.id }));
+  });
+}
+
+function clearQueue() {
+  sendMsg({ type: 'clear_queue' });
+  toast('Queue cleared', '');
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  STATE RESTORATION
+// ════════════════════════════════════════════════════════════════════
+function restoreRunningState(job) {
+  showRestoreBanner('⚡ A generation is already in progress — resuming view.');
+  applyJobSettings(job);
+  setRunning(true);
+  setProgress(job.progress || 0, job.stage || 'Running…', job.status || 'In progress…', job.progress == null);
+}
+function restoreIdleState(job) {
+  if (job.video_path) {
+    showRestoreBanner('🎬 Last session produced a video — shown below.');
+    applyJobSettings(job);
+    lastVideoPath = job.video_path;
+    setProgress(100, 'Complete', 'Last video ready', false);
+    document.getElementById('resultPath').textContent = job.video_path;
+    document.getElementById('resultCard').classList.add('visible');
+    document.getElementById('btnOpenFolder').style.display = '';
+    document.getElementById('btnPlayVideo').style.display  = '';
+  } else {
+    applyJobSettings(job);
+  }
+}
+function applyJobSettings(job) {
+  if (!job) return;
+  if (job.is_tts != null) setMode(job.is_tts ? 'tts' : 'audio');
+
+  // Only restore text/audio/voice if the user hasn't already started
+  // editing this session — prevents WS reconnects from stomping new input.
+  const textEl = document.getElementById('ttsText');
+  const userTypedSomething = userHasEdited || textEl.value.trim().length > 0;
+
+  if (job.tts_text && !userTypedSomething)
+    textEl.value = job.tts_text;
+  if (job.tts_voice && !userTypedSomething)
+    restoreVoice(job.tts_voice);
+  if (job.mp3_path && job.mp3_url && !userTypedSomething) {
+    ttsAudioPath = job.mp3_path;
+    document.getElementById('audioPlayer').src = job.mp3_url;
+    document.getElementById('audioPreview').classList.add('visible');
+  }
+  if (!job.is_tts && job.audio_path && !userTypedSomething) {
+    document.getElementById('audioPath').value = job.audio_path;
+    const nameEl = document.getElementById('audiofileName');
+    document.getElementById('audiofileNameText').textContent = job.audio_name || job.audio_path;
+    nameEl.classList.add('visible');
+    if (job.audio_url) {
+      document.getElementById('audioFilePlayer').src = job.audio_url;
+      document.getElementById('audioFilePreview').classList.add('visible');
+    }
+  }
+  if (job.fps)  setSelect('optFps',  String(job.fps));
+  if (job.size) setSelect('optSize', String(job.size));
+  if (job.expression_scale != null) {
+    document.getElementById('optExpr').value = job.expression_scale;
+    const v = parseFloat(job.expression_scale).toFixed(1);
+    document.getElementById('exprVal').textContent  = v;
+    document.getElementById('exprDisp').textContent = v;
+  }
+  if (job.image_path) {
+    selImage = job.image_path; selImageName = job.image_name || job.image_path;
+    document.getElementById('imgSelectedLabel').textContent = `Selected: ${selImageName}`;
+  }
+  updateGenerateBtn();
+}
+function setSelect(id, val) {
+  const el = document.getElementById(id);
+  [...el.options].forEach(o => { if (o.value === val) o.selected = true; });
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  INCOMING MESSAGES
+// ════════════════════════════════════════════════════════════════════
+function handleMessage(msg) {
+  switch (msg.type) {
+    case 'images':
+      renderImageGrid(msg.images || []);
+      if (selImage) highlightThumb(selImage);
+      break;
+    case 'tts_done':
+      ttsAudioPath = msg.mp3_path;
+      document.getElementById('audioPlayer').src = msg.mp3_url || '';
+      document.getElementById('audioPreview').classList.add('visible');
+      document.getElementById('btnGenerateTts').disabled = false;
+      document.getElementById('btnGenerateTts').innerHTML = '🔊&nbsp; Generate Speech Audio';
+      logLine(`[TTS] Audio ready → ${msg.mp3_path}`);
+      toast('Speech audio ready ✓', 'success');
+      updateGenerateBtn();
+      break;
+    case 'progress':
+      setProgress(msg.value, msg.stage, msg.status, false, msg.frame_current, msg.frame_total, msg.overall_pct, msg.total_segments);
+      break;
+    case 'progress_indeterminate':
+      setProgress(0, msg.stage, msg.status, true, null, null, msg.overall_pct, msg.total_segments);
+      break;
+    case 'log':
+      logLine(msg.text);
+      break;
+    case 'done':
+      lastVideoPath = msg.video_path || null;
+      setProgress(100, 'Complete', 'Video generated!', false);
+      setRunning(queuePendingCount > 0);
+      document.getElementById('resultPath').textContent = msg.video_path || '—';
+      document.getElementById('resultCard').classList.add('visible');
+      document.getElementById('btnOpenFolder').style.display = '';
+      document.getElementById('btnPlayVideo').style.display  = '';
+      toast('Video ready 🎉', 'success');
+      logLine(`[DONE] ${msg.video_path}`);
+      break;
+    case 'queue_update':
+      renderQueue(msg.pending || [], msg.pending_count || 0);
+      break;
+    case 'error':
+      setRunning(false);
+      setProgress(0, '', msg.message || 'Error', false);
+      document.getElementById('progressStatus').style.color = 'var(--red)';
+      toast(`Error: ${msg.message}`, 'error');
+      logLine(`[ERROR] ${msg.message}`);
+      break;
+    case 'cancelled':
+      setRunning(false);
+      setProgress(0, '', 'Cancelled', false);
+      toast('Generation cancelled', '');
+      logLine('[CANCELLED]');
+      break;
+    case 'voices':
+      onVoicesReceived(msg);
+      break;
+    case 'tts_error':
+      document.getElementById('btnGenerateTts').disabled = false;
+      document.getElementById('btnGenerateTts').innerHTML = '🔊&nbsp; Generate Speech Audio';
+      toast(`Speech failed: ${msg.message}`, 'error');
+      logLine(`[TTS] ${msg.message}`);
+      break;
+    case 'voice_preview':       onVoicePreview(msg);  break;
+    case 'voice_catalog':        onVoiceCatalog(msg.voices || []); break;
+    case 'voice_catalog_error':  document.getElementById('vcList').innerHTML = `<div class="voice-no-results">${escHtml(msg.message)}</div>`; break;
+    case 'voice_download_progress': onVoiceDownloadProgress(msg.key, msg.pct); break;
+    case 'voice_downloaded':
+      vcDownloading.delete(msg.key);
+      vcCatalog.forEach(v => { if (v.key === msg.key) v.installed = true; });
+      renderVoiceCatalog();
+      loadVoicesAndFavorites();
+      toast('Voice installed ✓', 'success');
+      break;
+    case 'voice_download_error':
+      vcDownloading.delete(msg.key);
+      renderVoiceCatalog();
+      if (msg.message !== 'Cancelled.') toast(`Download failed: ${msg.message}`, 'error');
+      break;
+    case 'voice_deleted':
+      vcCatalog.forEach(v => { if (v.key === msg.key) v.installed = false; });
+      renderVoiceCatalog();
+      loadVoicesAndFavorites();
+      break;
+    case 'voice_preview_error': toast(`Preview failed: ${msg.message}`, 'error'); stopVoicePreview(); break;
+    case 'image_saved':      cropperOnSaved(msg);      break;
+    case 'image_save_error': cropperOnSaveError(msg);  break;
+    case 'audio_file_picked': onAudioFilePicked(msg);  break;
+
+    // WPF sends the real URI values from App.xaml.cs static fields
+    case 'init_urls':
+      if (msg.help_url)    HELP_URL    = msg.help_url;
+      if (msg.privacy_url) PRIVACY_URL = msg.privacy_url;
+      if (msg.website_url) WEBSITE_URL = msg.website_url;
+      if (msg.rateus_url)  RATEUS_URL  = msg.rateus_url;
+      if (msg.tips_url)    TIPS_URL    = msg.tips_url;
+      if (msg.howto_url)   HOWTO_URL   = msg.howto_url;
+      if (msg.samples_url) SAMPLES_URL = msg.samples_url;
+      if (msg.app_version) {
+        document.getElementById('sidebarVersion').textContent  = `v${msg.app_version} · mlapplications.com`;
+        document.getElementById('settingsVersion').textContent = `Version ${msg.app_version} · Built by mlapplications.com`;
+      }
+      // Apply the stored theme (Dark/Light) from WPF settings
+      if (msg.theme) applyTheme(msg.theme === 'Light');
+      // Restore autostart toggle state from WPF settings
+      if (msg.autostart !== undefined) {
+        const tog = document.getElementById('autostartToggle');
+        if (tog) tog.checked = msg.autostart === '1';
+      }
+      break;
+
+    // WPF broadcasts this when the theme is changed from *another*
+    // window (not this page's own Settings tab) — e.g. a tray menu
+    // or a separate settings window — so every connected client
+    // (this page, and any other open browser tab) stays in sync.
+    case 'theme_changed':
+      if (msg.theme) applyTheme(msg.theme === 'Light');
+      break;
+
+    case 'library_updated':
+      sendMsg({ type: 'get_images' });
+      toast('Image added to library ✓', 'success');
+      logLine('[LIBRARY] New image saved — refreshing grid…');
+      break;
+    case 'image_deleted':
+      sendMsg({ type: 'get_images' });
+      toast(`Deleted ${msg.filename || 'image'}`, '');
+      logLine(`[LIBRARY] Deleted ${msg.filename}`);
+      break;
+    case 'image_delete_error':
+      toast(`Delete failed: ${msg.message}`, 'error');
+      logLine(`[LIBRARY] Delete error: ${msg.message}`);
+      break;
+    case 'projects':
+      renderProjects(msg.projects || []);
+      break;
+    case 'load_project':
+      if (msg.tts_text)  { document.getElementById('ttsText').value = msg.tts_text; updateTtsBtn(); }
+      if (msg.tts_voice) restoreVoice(msg.tts_voice);
+      toast('Settings loaded — pick a new image and generate!', 'success');
+      break;
+    case 'project_deleted':
+      toast('Project deleted', '');
+      loadProjects();
+      break;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  IMAGE GRID
+// ════════════════════════════════════════════════════════════════════
+function renderImageGrid(images) {
+  const grid = document.getElementById('imageGrid');
+  document.getElementById('imgCount').textContent =
+    images.length ? `${images.length} image${images.length > 1 ? 's' : ''}` : '';
+  if (!images.length) { grid.innerHTML = '<div class="img-empty">No images found.</div>'; return; }
+  grid.innerHTML = images.map(() => `
+    <div class="img-thumb">
+      <div class="img-delete" title="Delete image">×</div>
+      <img loading="lazy"/>
+      <div class="img-check">✓</div>
+    </div>`).join('');
+  const thumbs = grid.querySelectorAll('.img-thumb');
+  thumbs.forEach((el, i) => {
+    const img = images[i];
+    el._imgPath = img.path; el._imgName = img.name;
+    el.querySelector('img').src = img.url;
+    el.querySelector('img').alt = img.name;
+    el.addEventListener('click', (e) => {
+      if (e.target.classList.contains('img-delete')) return;
+      selectImage(el._imgPath, el._imgName);
     });
-    avatar.load()
-      .then(() => $("avatarLoading")?.remove())
-      .catch((err) => { $("avatarLoading").textContent = "The avatar could not be loaded."; console.error(err); });
-    $("frontViewBtn").addEventListener("click", () => avatar.resetAngle());
-    window.lamAvatar = avatar;
+    el.querySelector('.img-delete').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (el.classList.contains('confirm-delete')) {
+        deleteImage(el._imgPath, el._imgName);
+      } else {
+        el.classList.add('confirm-delete');
+        el.querySelector('.img-delete').textContent = '🗑 Delete?';
+        setTimeout(() => {
+          el.classList.remove('confirm-delete');
+          if (el.querySelector('.img-delete')) el.querySelector('.img-delete').textContent = '×';
+        }, 3000);
+      }
+    });
+  });
+  if (selImage) highlightThumb(selImage);
+}
+function selectImage(path, name) {
+  document.querySelectorAll('.img-thumb.selected').forEach(el => el.classList.remove('selected'));
+  selImage = path; selImageName = name;
+  highlightThumb(path);
+  document.getElementById('imgSelectedLabel').textContent = `Selected: ${name}`;
+  updateGenerateBtn();
+}
+function highlightThumb(path) {
+  document.querySelectorAll('.img-thumb').forEach(el => { if (el._imgPath === path) el.classList.add('selected'); });
+}
+function deleteImage(path, name) {
+  if (!sendMsg({ type: 'delete_image', image_path: path })) { toast('Not connected', 'error'); return; }
+  logLine(`[LIBRARY] Deleting ${name}…`);
+  if (selImage === path) {
+    selImage = null; selImageName = '';
+    document.getElementById('imgSelectedLabel').textContent = 'No image selected';
+    updateGenerateBtn();
+  }
+}
 
-    // ---- the bridge to the app: { type, payload } both ways ----
-    //   desktop: ws://127.0.0.1:<wsport> (given in the URL)
-    //   browser: the beacon gives the ports, then wss://mywbsck.mlapplications.com:<wssPort>/ws (127.0.0.1, real certificate)
-    const app = {
-      socket: null, siteOrigin: DESKTOP ? location.origin : "", handlers: new Map(), connected: false,
-      on(type, fn) { this.handlers.set(type, fn); },
-      send(type, payload = {}) {
-        if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ type, payload }));
-      },
-      url(path) { return path && path.startsWith("/") ? this.siteOrigin + path : path; },   // files the app serves
+// ════════════════════════════════════════════════════════════════════
+//  MODE / TTS / GENERATE
+// ════════════════════════════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeTts').classList.toggle('active',   m === 'tts');
+  document.getElementById('modeAudio').classList.toggle('active', m === 'audio');
+  document.getElementById('panelTts').classList.toggle('visible',   m === 'tts');
+  document.getElementById('panelAudio').classList.toggle('visible', m === 'audio');
+  updateGenerateBtn();
+}
+document.getElementById('ttsText').addEventListener('input', () => {
+  userHasEdited = true;
+  updateTtsBtn();
+});
+function updateTtsBtn() {
+  const ok = document.getElementById('ttsText').value.trim().length > 0
+             && document.getElementById('ttsVoice').value.length > 0
+             && ws && ws.readyState === WebSocket.OPEN;
+  document.getElementById('btnGenerateTts').disabled = !ok;
+}
+function generateTts() {
+  const text  = document.getElementById('ttsText').value.trim();
+  const voice = document.getElementById('ttsVoice').value;
+  const pitch = parseInt(document.getElementById('ttsPitch').value, 10);
+  const rate  = parseInt(document.getElementById('ttsRate').value,  10);
+  if (!text) { toast('Enter some text first', ''); return; }
+  ttsAudioPath = null;
+  document.getElementById('audioPreview').classList.remove('visible');
+  document.getElementById('btnGenerateTts').disabled = true;
+  document.getElementById('btnGenerateTts').innerHTML = '⏳&nbsp; Generating…';
+  sendMsg({ type: 'generate_tts', text, voice, pitch, rate });
+  logLine(`[TTS] voice:${voice} pitch:${pitch}Hz rate:${rate}%`);
+}
+function updateGenerateBtn() {
+  updateTtsBtn();
+  const hasImage = !!selImage;
+  const hasAudio = mode === 'tts'
+    ? !!ttsAudioPath
+    : document.getElementById('audioPath').value.trim().length > 0;
+  const connected = ws && ws.readyState === WebSocket.OPEN;
+
+  // ── Step 1 — Source Image ──────────────────────────────────────
+  document.getElementById('cardStep1').classList.toggle('step-complete', hasImage);
+  document.getElementById('stepBadge1').textContent = hasImage ? '✓' : '1';
+  document.getElementById('stepBadge1').classList.toggle('done', hasImage);
+
+  // ── Step 2 — Input Mode (always complete — a mode is always selected) ──
+  document.getElementById('cardStep2').classList.add('step-complete');
+  document.getElementById('stepBadge2').textContent = '✓';
+  document.getElementById('stepBadge2').classList.add('done');
+
+  // ── Step 3 — TTS / Audio (only the active panel can be "done") ──
+  const ttsDone   = mode === 'tts'   && hasAudio;
+  const audioDone = mode === 'audio' && hasAudio;
+  document.getElementById('panelTts').classList.toggle('step-complete', ttsDone);
+  document.getElementById('panelAudio').classList.toggle('step-complete', audioDone);
+  document.getElementById('stepBadge3tts').textContent = ttsDone ? '✓' : '3';
+  document.getElementById('stepBadge3tts').classList.toggle('done', ttsDone);
+  document.getElementById('stepBadge3audio').textContent = audioDone ? '✓' : '3';
+  document.getElementById('stepBadge3audio').classList.toggle('done', audioDone);
+
+  // ── Step 4 — Processing Options (always complete — has good defaults) ──
+  document.getElementById('cardStep4').classList.add('step-complete');
+  document.getElementById('stepBadge4').textContent = '✓';
+  document.getElementById('stepBadge4').classList.add('done');
+
+  // ── Step 5 — Generate ────────────────────────────────────────────
+  // Generate stays enabled while running — subsequent clicks auto-queue
+  const btnGenerate = document.getElementById('btnGenerate');
+  const wasDisabled = btnGenerate.disabled;
+  const nowReady    = hasImage && hasAudio && connected;
+  btnGenerate.disabled = !nowReady;
+
+  // First time everything lines up this session: draw the eye to
+  // Generate without stealing keyboard focus from whatever the user
+  // is doing (e.g. still adjusting a slider).
+  if (nowReady && wasDisabled && !generateReadyShown) {
+    generateReadyShown = true;
+    document.getElementById('generateSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const card = document.getElementById('progressSectionCard');
+    card.classList.add('ready-pulse');
+    card.addEventListener('animationend', () => card.classList.remove('ready-pulse'), { once: true });
+  }
+}
+function startGeneration() {
+  if (!selImage) { toast('Select a source image first', ''); return; }
+  const audioPath = mode === 'tts'
+    ? ttsAudioPath
+    : document.getElementById('audioPath').value.trim();
+  if (!audioPath) { toast(mode==='tts' ? 'Generate speech audio first' : 'Choose an audio file first', ''); return; }
+
+  const pitch    = parseInt(document.getElementById('ttsPitch').value, 10);
+  const rate     = parseInt(document.getElementById('ttsRate').value,  10);
+  const enhancer = false;
+  const view     = window.lamAvatar?.getView?.() || null;     // the angle chosen in the preview
+
+  sendMsg({
+    type: 'generate', image_path: selImage, audio_path: audioPath,
+    fps: parseInt(document.getElementById('optFps').value, 10),
+    size: document.getElementById('optSize').value,
+    expression_scale: parseFloat(document.getElementById('optExpr').value),
+    head_motion: parseFloat(document.getElementById('optHead').value),
+    background: currentBackground, view, pitch, rate,
+  });
+
+  if (!isRunning) {
+    hideRestoreBanner();
+    document.getElementById('resultCard').classList.remove('visible');
+    document.getElementById('progressStatus').style.color = '';
+    document.getElementById('btnOpenFolder').style.display = 'none';
+    document.getElementById('btnPlayVideo').style.display  = 'none';
+    document.getElementById('overallWrap').classList.remove('visible');
+    document.getElementById('segmentDivider').classList.remove('visible');
+    document.getElementById('overallFill').style.width = '0%';
+    lastVideoPath = null;
+    setRunning(true);
+    setProgress(0, 'Starting…', 'Request sent to WPF…', true);
+    logLine('[GENERATE] Request sent' + (enhancer ? ' (+enhancer gfpgan)' : ''));
+  } else {
+    // Job silently queued — will start automatically when current one finishes
+    toast('Added to queue — will start automatically', 'success');
+    logLine('[GENERATE] Queued' + (enhancer ? ' (+enhancer gfpgan)' : ''));
+  }
+}
+function setRunning(r) {
+  isRunning = r;
+  document.getElementById('btnCancel').style.display    = r ? '' : 'none';
+  document.getElementById('btnNewProject').style.display = r ? 'none' : '';
+  updateGenerateBtn();
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  PROGRESS
+// ════════════════════════════════════════════════════════════════════
+function setProgress(value, stage, status, indeterminate, frameCurrent, frameTotal, overallPct, totalSegments) {
+  document.getElementById('progressStatus').textContent = status || '';
+  document.getElementById('progressStage').textContent  = stage  || '';
+  const fill = document.getElementById('progressFill');
+  const pctEl = document.getElementById('progressPct');
+  const frEl  = document.getElementById('progressFrames');
+  const overallWrap  = document.getElementById('overallWrap');
+  const overallFill  = document.getElementById('overallFill');
+  const overallPctEl = document.getElementById('overallPct');
+  const overallLbl   = document.getElementById('overallLabel');
+  const overallDot   = document.getElementById('overallDot');
+  const overallSub   = document.getElementById('overallSublabel');
+  const divider      = document.getElementById('segmentDivider');
+  const isBatch = totalSegments > 1;
+  overallWrap.classList.toggle('visible', isBatch);
+  divider.classList.toggle('visible', isBatch);
+  if (isBatch && overallPct != null) {
+    const op = Math.round(Math.max(0, Math.min(100, overallPct)));
+    const done = op >= 100;
+    overallFill.style.width  = op + '%';
+    overallPctEl.textContent = op + '%';
+    overallLbl.textContent   = `Pipeline · ${totalSegments} segments`;
+    overallSub.textContent   = stage || '';
+    overallFill.classList.toggle('done', done);
+    overallDot.classList.toggle('done', done);
+  }
+  fill.classList.toggle('indeterminate', !!indeterminate);
+  if (!indeterminate) {
+    const pct = Math.round(Math.max(0, Math.min(100, value || 0)));
+    fill.style.width = pct + '%';
+    if (pct > 0 && pct < 100) { pctEl.textContent = pct + '%'; pctEl.classList.add('visible'); }
+    else { pctEl.classList.remove('visible'); }
+  } else {
+    pctEl.classList.remove('visible');
+  }
+  if (frameCurrent && frameTotal) {
+    document.getElementById('frameCurrent').textContent = frameCurrent;
+    document.getElementById('frameTotal').textContent   = frameTotal;
+    frEl.classList.add('visible');
+  } else { frEl.classList.remove('visible'); }
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LOG / UTIL
+// ════════════════════════════════════════════════════════════════════
+function logLine(text) {
+  const el = document.getElementById('logOutput');
+  const ts = new Date().toLocaleTimeString('en-GB');
+  el.textContent += `[${ts}] ${text}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+function toggleLog() {
+  const body = document.getElementById('logBody');
+  const chevron = document.getElementById('logChevron');
+  const header  = document.getElementById('logHeader');
+  const open = body.classList.toggle('open');
+  chevron.classList.toggle('open', open);
+  header.classList.toggle('open', open);
+}
+function clearLog() { document.getElementById('logOutput').textContent = ''; }
+function showRestoreBanner(text) {
+  document.getElementById('restoreBannerText').textContent = text;
+  document.getElementById('restoreBanner').classList.add('visible');
+}
+function hideRestoreBanner() { document.getElementById('restoreBanner').classList.remove('visible'); }
+function launchApp() { window.location.href = APP_PROTOCOL; setTimeout(_startDiscoveryInternal, 4000); }
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function splashMsg(t) { document.getElementById('splashMsg').textContent = t; }
+document.getElementById('optExpr').addEventListener('input', function() {
+  const v = parseFloat(this.value).toFixed(1);
+  document.getElementById('exprVal').textContent  = v;
+  document.getElementById('exprDisp').textContent = v;
+});
+document.getElementById('optHead').addEventListener('input', function() {
+  const v = parseFloat(this.value).toFixed(1);
+  document.getElementById('headVal').textContent  = v;
+  document.getElementById('headDisp').textContent = v;
+  if (window.lamAvatar) window.lamAvatar.headMotion = parseFloat(this.value);
+});
+let currentBackground = '#ffffff';
+document.querySelectorAll('#bgSwatches .bg-swatch').forEach(el => el.addEventListener('click', () => {
+  document.querySelectorAll('#bgSwatches .bg-swatch').forEach(x => x.classList.toggle('active', x === el));
+  currentBackground = el.dataset.bg;
+  document.getElementById('avatarBox').style.background = currentBackground;
+}));
+// audioPath is set programmatically by onAudioFilePicked() — no input listener needed.
+
+// ════════════════════════════════════════════════════════════════════
+//  PROJECTS
+// ════════════════════════════════════════════════════════════════════
+function renderProjects(projects) {
+  const badge = document.getElementById('projectsBadge');
+  if (projects.length > 0) { badge.textContent = projects.length; badge.style.display = ''; }
+  else { badge.style.display = 'none'; }
+  const list = document.getElementById('projectsList');
+  if (!list) return;
+  if (!projects.length) {
+    list.innerHTML = `<div class="projects-empty"><div class="pe-icon">🎬</div>No projects yet. Generate your first video to see it here.</div>`;
+    return;
+  }
+  window._projectsCache = projects;
+  list.innerHTML = projects.map((p, i) => `
+    <div class="project-card">
+      <div class="project-thumb-placeholder">🎬</div>
+      <div class="project-info">
+        <div class="project-name">${escHtml(p.name || p.id || '—')}</div>
+        <div class="project-meta">${escHtml(p.date || '')} · ${escHtml(p.voice || '')} · ${escHtml(p.outputSize || '')}</div>
+        <div class="project-text">${escHtml((p.text || '').slice(0, 120))}${(p.text||'').length > 120 ? '…' : ''}</div>
+      </div>
+      <div class="project-actions">
+        <button class="project-btn"        data-idx="${i}" data-action="play">▶ Play</button>
+        <button class="project-btn"        data-idx="${i}" data-action="folder">📁</button>
+        <button class="project-btn"        data-idx="${i}" data-action="load">⧉ Load</button>
+        <button class="project-btn danger" data-idx="${i}" data-action="delete">🗑</button>
+      </div>
+    </div>`).join('');
+  list.querySelectorAll('.project-btn[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = window._projectsCache[parseInt(btn.dataset.idx, 10)];
+      if (!p) return;
+      switch (btn.dataset.action) {
+        case 'play':   playProject(p.videoPath); break;
+        case 'folder': openProjectFolder(p.videoPath); break;
+        case 'load':   duplicateProject(p.id); break;
+        case 'delete': deleteProject(p.id, btn); break;
+      }
+    });
+  });
+}
+function playProject(videoPath) {
+  if (!videoPath) { toast('No video path stored', 'error'); return; }
+  sendMsg({ type: 'play_video', video_path: videoPath });
+}
+function openProjectFolder(videoPath) {
+  if (!videoPath) { toast('No video path stored', 'error'); return; }
+  sendMsg({ type: 'open_folder', video_path: videoPath });
+}
+function duplicateProject(id) {
+  sendMsg({ type: 'load_project', id });
+  switchTab('new');
+  toast('Settings loaded — pick a new image and generate!', 'success');
+}
+function deleteProject(id, btn) {
+  if (!btn._confirmPending) {
+    btn._confirmPending = true;
+    const orig = btn.textContent;
+    btn.textContent = 'Confirm?';
+    btn.style.background = 'rgba(255,95,114,.2)';
+    btn.style.borderColor = 'var(--red)'; btn.style.color = 'var(--red)';
+    setTimeout(() => { btn._confirmPending = false; btn.textContent = orig; btn.removeAttribute('style'); }, 3000);
+    return;
+  }
+  btn._confirmPending = false;
+  sendMsg({ type: 'delete_project', id });
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════════════════
+// Mark topbar with mode so user can tell at a glance
+if (IS_DESKTOP) {
+  document.getElementById('topbarSub').textContent = 'Desktop Edition';
+}
+startDiscovery();
+
+// ── THEME ──────────────────────────────────────────────────────────
+// Theme is stored in WPF (App.setting_theme) and sent on connect via
+// init_urls. The HTML class on <html> element drives all CSS variables.
+
+function applyTheme(isLight) {
+  document.documentElement.classList.toggle('light-theme', isLight);
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) toggle.checked = isLight;
+}
+
+function onThemeToggle(isLight) {
+  applyTheme(isLight);
+  // Persist to WPF so it survives app restarts
+  sendMsg({ type: 'set_theme', theme: isLight ? 'Light' : 'Dark' });
+}
+
+function onAutostartToggle(enabled) {
+  // Persist to WPF — "1" = start with Windows, "0" = don't
+  sendMsg({ type: 'set_autostart', value: enabled ? '1' : '0' });
+}
+
+// ── DESKTOP AD BANNER ──────────────────────────────────────────────
+// Only runs in WebView2 (IS_DESKTOP). Fetches myapps.json from the
+// mlapplications.com push folder — requires internet connection.
+
+// ── GLOBAL LINK INTERCEPTOR ────────────────────────────────────────
+// Every <a href> in the page — Contact links, Help links, etc. —
+// is intercepted and sent to WPF as an open_url message so WPF opens
+// the URL in the user's default browser rather than navigating the
+// WebView2 window away from the app UI. Works for both browser and
+// desktop modes (in browser mode the WS message achieves the same
+// effect as the default target="_blank" behavior).
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href || href.startsWith('#')) return;   // ignore hash anchors
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (sendMsg({ type: 'open_url', url: href })) {
+    // WPF will open it in the default browser
+    return;
+  }
+
+  // Fallback if WS isn't connected yet: open normally in a new tab
+  if (href.startsWith('mailto:')) {
+    window.location.href = href;
+  } else {
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
+}, true); // capture phase so it fires before any inline onclick
+
+// ════════════════════════════════════════════════════════════════════
+//  VOICE PICKER
+//  Language dropdown → Gender toggle → Voice list (rows with a
+//  favorite star and a preview Play button). Language/region display
+//  names are derived from the locale embedded in each voice's short
+//  name (e.g. "el-GR-AthinaNeural") via Intl.DisplayNames rather than
+//  a hand-maintained lookup table, so it stays correct as voices are
+//  added without needing to touch this file.
+// ════════════════════════════════════════════════════════════════════
+let allVoices      = [];
+let favorites      = [];
+let activeVoice    = '';
+let currentLangCode = '';
+let currentGender   = 'Female';
+let currentlyPlayingBtn = null;
+
+const ENGINE_NAMES = { windows: 'Windows', piper: 'Piper', kokoro: 'Kokoro' };
+const PLAY_ICON  = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+
+const _langDisplay   = (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }); } catch { return null; } })();
+const _regionDisplay = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region'   }); } catch { return null; } })();
+
+
+// Adds languageCode / languageName / regionName / shortName / label
+// (e.g. "Chinese - China - Xiaoxiao") derived from the voice name.
+// { name, label, lang: "el-GR", gender: "Male"|"Female", engine } -> + languageCode / languageName / regionName / label
+function enrichVoice(v) {
+  const [langCode = '', regionCode = ''] = String(v.lang || '').split('-');
+  let languageName = langCode, regionName = regionCode;
+  try { if (_langDisplay && langCode)     languageName = _langDisplay.of(langCode)     || langCode;   } catch {}
+  try { if (_regionDisplay && regionCode) regionName   = _regionDisplay.of(regionCode) || regionCode; } catch {}
+  const shortName = v.label || v.name;
+  return { ...v, languageCode: langCode.toLowerCase(), languageName, regionName, shortName,
+           label: regionName ? `${languageName} - ${regionName} - ${shortName}` : `${languageName} - ${shortName}` };
+}
+
+function loadVoicesAndFavorites() {
+  if (!sendMsg({ type: 'get_voices' })) return;
+  document.getElementById('voiceList').innerHTML = '<div class="voice-no-results">Loading voices…</div>';
+}
+
+// ── MORE VOICES (Piper's catalogue) ─────────────────────────────────
+let vcCatalog = [];
+const vcDownloading = new Map();   // key -> pct
+function openVoiceCatalog() {
+  document.getElementById('voiceCatalogOverlay').classList.add('open');
+  if (!vcCatalog.length) {
+    document.getElementById('vcList').innerHTML = '<div class="voice-no-results">Loading the voice list…</div>';
+    if (!sendMsg({ type: 'get_voice_catalog' })) toast('Not connected', 'error');
+  }
+}
+function closeVoiceCatalog() { document.getElementById('voiceCatalogOverlay').classList.remove('open'); }
+document.getElementById('voiceCatalogOverlay').addEventListener('click', e => { if (e.target.id === 'voiceCatalogOverlay') closeVoiceCatalog(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVoiceCatalog(); });
+function langLabel(lang) {
+  const [l, r] = lang.split('-');
+  let ln = l, rn = r || '';
+  try { if (_langDisplay) ln = _langDisplay.of(l) || l; } catch {}
+  try { if (_regionDisplay && r) rn = _regionDisplay.of(r) || r; } catch {}
+  return rn ? `${ln} (${rn})` : ln;
+}
+function onVoiceCatalog(list) {
+  vcCatalog = list;
+  const sel = document.getElementById('vcLang');
+  const langs = [...new Set(list.map(v => v.lang))].sort((a, b) => langLabel(a).localeCompare(langLabel(b)));
+  const keep = sel.value;
+  sel.innerHTML = langs.map(l => `<option value="${escHtml(l)}">${escHtml(langLabel(l))} · ${list.filter(v => v.lang === l).length}</option>`).join('');
+  const want = langs.includes(keep) ? keep
+             : langs.find(l => l.startsWith((currentLangCode || 'en') + '-')) || langs[0];
+  if (want) sel.value = want;
+  renderVoiceCatalog();
+}
+function renderVoiceCatalog() {
+  const lang = document.getElementById('vcLang').value;
+  const rows = vcCatalog.filter(v => v.lang === lang)
+    .sort((a, b) => (b.installed - a.installed) || a.name.localeCompare(b.name) || a.quality.localeCompare(b.quality));
+  document.getElementById('vcCount').textContent = `${rows.length} voice${rows.length === 1 ? '' : 's'}`;
+  const list = document.getElementById('vcList');
+  if (!rows.length) { list.innerHTML = '<div class="voice-no-results">No voices for this language</div>'; return; }
+  list.innerHTML = rows.map(v => {
+    const mb = Math.round(v.size / 1048576);
+    const who = v.speakers > 1 ? `${v.speakers} speakers` : '1 speaker';
+    let action;
+    if (vcDownloading.has(v.key)) action = `<div class="vc-progress"><i style="width:${vcDownloading.get(v.key)}%"></i></div><button class="btn btn-secondary" data-cancel="${escHtml(v.key)}">Cancel</button>`;
+    else if (v.bundled) action = `<span class="vc-badge">✓ Built in</span><span></span>`;
+    else if (v.installed) action = `<span class="vc-badge">✓ Installed</span><button class="btn btn-secondary" data-delete="${escHtml(v.key)}">Delete</button>`;
+    else action = `<span></span><button class="btn btn-primary" data-download="${escHtml(v.key)}">Download</button>`;
+    return `<div class="vc-row" id="vc-${escHtml(v.key)}">
+      <div class="vc-name">${escHtml(v.name)}<small>${escHtml(v.quality)}</small></div>
+      <div class="vc-meta">${who} · ${mb} MB</div>${action}</div>`;
+  }).join('');
+  list.querySelectorAll('[data-download]').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.download; vcDownloading.set(key, 0); renderVoiceCatalog();
+    sendMsg({ type: 'download_voice', key });
+  }));
+  list.querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', () => sendMsg({ type: 'cancel_voice_download', key: b.dataset.cancel })));
+  list.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.confirm) { sendMsg({ type: 'delete_voice', key: b.dataset.delete }); return; }
+    b.dataset.confirm = '1'; b.textContent = 'Delete?';
+    setTimeout(() => { delete b.dataset.confirm; b.textContent = 'Delete'; }, 3000);
+  }));
+}
+function onVoiceDownloadProgress(key, pct) {
+  const first = !vcDownloading.has(key);
+  vcDownloading.set(key, pct);
+  const bar = document.querySelector(`#vc-${CSS.escape(key)} .vc-progress i`);
+  if (bar) bar.style.width = pct + '%';
+  else if (first) renderVoiceCatalog();   // started from another window / tab
+}
+
+function onVoicesReceived(msg) {
+  allVoices = (msg.voices || []).map(enrichVoice);
+  favorites = Array.isArray(msg.favorites) ? msg.favorites : [];
+  if (!currentLangCode && msg.last_voice) {
+    const last = allVoices.find(v => v.name === msg.last_voice);
+    if (last) { currentLangCode = last.languageCode; currentGender = last.gender; }
+  }
+  if (!currentLangCode) {
+    // the language of the browser / Windows, when there is a voice for it
+    const mine = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (allVoices.some(v => v.languageCode === mine)) currentLangCode = mine;
+  }
+  if (!allVoices.some(v => v.languageCode === currentLangCode && v.gender === currentGender)) {
+    const other = allVoices.find(v => v.languageCode === currentLangCode);
+    if (other) currentGender = other.gender;
+  }
+  document.getElementById('genderMale').classList.toggle('active', currentGender === 'Male');
+  document.getElementById('genderFemale').classList.toggle('active', currentGender === 'Female');
+  buildLanguageOptions();
+  if (!allVoices.length) {
+    document.getElementById('voiceList').innerHTML = '<div class="voice-no-results">No voices found</div>';
+    return;
+  }
+  renderVoiceList();
+  if (msg.last_voice && !activeVoice && allVoices.some(v => v.name === msg.last_voice)) pickVoice(msg.last_voice);
+}
+
+function buildLanguageOptions() {
+  const seen = new Map(); // langCode -> languageName
+  allVoices.forEach(v => { if (v.languageCode && !seen.has(v.languageCode)) seen.set(v.languageCode, v.languageName); });
+  const langs = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const sel = document.getElementById('voiceLangSelect');
+  sel.innerHTML = langs.map(([code, name]) => `<option value="${escHtml(code)}">${escHtml(name)}</option>`).join('');
+  // Default to English; fall back to first available language
+  if (!currentLangCode) {
+    const enEntry = langs.find(([code]) => code === 'en');
+    currentLangCode = enEntry ? enEntry[0] : (langs[0]?.[0] ?? '');
+  }
+  sel.value = currentLangCode;
+}
+
+function onLanguageChange() {
+  currentLangCode = document.getElementById('voiceLangSelect').value;
+  // a language with voices of one gender only (e.g. one Windows voice): show those instead of an empty list
+  if (!allVoices.some(v => v.languageCode === currentLangCode && v.gender === currentGender)) {
+    const other = allVoices.find(v => v.languageCode === currentLangCode);
+    if (other) { setVoiceGender(other.gender); return; }
+  }
+  renderVoiceList();
+}
+
+function setVoiceGender(g) {
+  currentGender = g;
+  document.getElementById('genderMale').classList.toggle('active', g === 'Male');
+  document.getElementById('genderFemale').classList.toggle('active', g === 'Female');
+  renderVoiceList();
+}
+
+function renderVoiceList() {
+  stopVoicePreview();
+  const list = document.getElementById('voiceList');
+  if (!allVoices.length) { list.innerHTML = '<div class="voice-no-results">Loading voices…</div>'; return; }
+  const favSet   = new Set(favorites);
+  const matched  = allVoices.filter(v => v.languageCode === currentLangCode && v.gender === currentGender);
+  if (!matched.length) { list.innerHTML = '<div class="voice-no-results">No voices for this language/gender</div>'; return; }
+  const favMatched   = matched.filter(v =>  favSet.has(v.name));
+  const otherMatched = matched.filter(v => !favSet.has(v.name));
+  let html = '';
+  if (favMatched.length)   { html += '<div class="voice-list-section-label">⭐ Favorites</div>'; html += favMatched.map(voiceListRowHtml).join(''); }
+  if (otherMatched.length) { if (favMatched.length) html += '<div class="voice-list-section-label">All Voices</div>'; html += otherMatched.map(voiceListRowHtml).join(''); }
+  list.innerHTML = html;
+  list.querySelectorAll('.voice-list-row').forEach(row => {
+    const name = row.dataset.name;
+    row.addEventListener('click', () => pickVoice(name));
+    row.querySelector('.voice-list-star').addEventListener('click', e => { e.stopPropagation(); toggleFavorite(name); });
+    row.querySelector('.voice-play-btn').addEventListener('click',  e => { e.stopPropagation(); playVoicePreview(name, row.querySelector('.voice-play-btn')); });
+  });
+}
+
+function voiceListRowHtml(v) {
+  const isActive  = v.name === activeVoice ? ' active' : '';
+  const starClass = favorites.includes(v.name) ? ' starred' : '';
+  const genderIcon = v.gender === 'Female' ? '♀' : '♂';
+  return `<div class="voice-list-row${isActive}" data-name="${escHtml(v.name)}">
+    <span class="voice-list-gender">${genderIcon}</span>
+    <span class="voice-list-label">${escHtml(v.label)}${v.engine === 'windows' ? `<span class="voice-engine-tag">${escHtml(ENGINE_NAMES[v.engine] || v.engine)}</span>` : ''}</span>
+    <span class="voice-list-star${starClass}" title="Toggle favorite">★</span>
+    <span class="voice-play-btn" title="Preview voice">${PLAY_ICON}</span>
+  </div>`;
+}
+
+function pickVoice(name) {
+  const v = allVoices.find(x => x.name === name);
+  if (!v) return;
+  activeVoice = name;
+  document.getElementById('ttsVoice').value = name;
+  currentLangCode = v.languageCode || currentLangCode;
+  currentGender   = v.gender || currentGender;
+  document.getElementById('voiceLangSelect').value = currentLangCode;
+  document.getElementById('genderMale').classList.toggle('active', currentGender === 'Male');
+  document.getElementById('genderFemale').classList.toggle('active', currentGender === 'Female');
+  renderVoiceList();
+  updateTtsBtn();
+}
+
+function restoreVoice(name) {
+  if (!name) return;
+  const attempt = () => { if (!allVoices.length) { setTimeout(attempt, 200); return; } pickVoice(name); };
+  attempt();
+}
+
+function toggleFavorite(name) {
+  favorites = favorites.includes(name) ? favorites.filter(f => f !== name) : [name, ...favorites];
+  renderVoiceList();
+  if (!sendMsg({ type: 'set_favorites', favorites })) toast('Could not save favorite to app', 'error');
+}
+
+// ── VOICE PREVIEW PLAYBACK ──────────────────────────────────────────
+// Samples are hosted at a predictable URL per voice, e.g. for
+// "el-GR-AthinaNeural" → https://mlapplications.com/voice_samples/sample_el-GR-AthinaNeural.mp3
+function playVoicePreview(name, btnEl) {
+  const audio = document.getElementById('voicePreviewAudio');
+  if (currentlyPlayingBtn === btnEl) { stopVoicePreview(); return; }
+  stopVoicePreview();
+  btnEl.classList.add('playing');
+  btnEl.innerHTML = PAUSE_ICON;
+  currentlyPlayingBtn = btnEl;
+  const v = allVoices.find(x => x.name === name);
+  if (v && v.engine === 'edge') {
+    // Microsoft neural voices: recorded samples on the website
+    audio.src = `https://mlapplications.com/voice_samples/sample_${name}.mp3`;
+    audio.play().catch(() => { toast('Preview not available for this voice', 'error'); stopVoicePreview(); });
+  } else {
+    // voices on this PC: the app speaks a short sentence
+    previewPending = name;
+    sendMsg({ type: 'preview_voice', voice: name });
+  }
+}
+let previewPending = '';
+function onVoicePreview(msg) {
+  if (msg.voice !== previewPending || !currentlyPlayingBtn) return;
+  previewPending = '';
+  const audio = document.getElementById('voicePreviewAudio');
+  audio.src = msg.url;
+  audio.play().catch(() => { toast('Preview not available for this voice', 'error'); stopVoicePreview(); });
+}
+function stopVoicePreview() {
+  const audio = document.getElementById('voicePreviewAudio');
+  audio.pause();
+  if (currentlyPlayingBtn) {
+    currentlyPlayingBtn.classList.remove('playing');
+    currentlyPlayingBtn.innerHTML = PLAY_ICON;
+    currentlyPlayingBtn = null;
+  }
+}
+document.getElementById('voicePreviewAudio').addEventListener('ended', stopVoicePreview);
+document.getElementById('voicePreviewAudio').addEventListener('error', () => {
+  if (currentlyPlayingBtn) toast('Preview not available for this voice', 'error');
+  stopVoicePreview();
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  INLINE CROPPER MODAL
+// ════════════════════════════════════════════════════════════════════
+(function() {
+  const OUTPUT_SIZE  = 512;
+  const HANDLE_R     = 9;
+  const MIN_ZOOM     = 0.05;
+  const MAX_ZOOM     = 20;
+  const ZOOM_MIN_LOG = Math.log(MIN_ZOOM);
+  const ZOOM_MAX_LOG = Math.log(MAX_ZOOM);
+
+  const overlay   = document.getElementById('cropperOverlay');
+  const cvs       = document.getElementById('cropperCanvas');
+  const ctx       = cvs.getContext('2d');
+  const wrap      = document.getElementById('cropperWrap');
+  const dropZone  = document.getElementById('cropperDrop');
+  const fileInput = document.getElementById('cropperFileInput');
+  const canvasArea= document.getElementById('cropperCanvasArea');
+  const zoomSlider= document.getElementById('cropperZoomSlider');
+  const zoomVal   = document.getElementById('cropperZoomVal');
+  const btnSave   = document.getElementById('cropperBtnSave');
+  const btnChange = document.getElementById('cropperBtnChange');
+  const btnReset  = document.getElementById('cropperBtnReset');
+  const statusEl  = document.getElementById('cropperStatus');
+
+  let cImg = null, cImgW = 0, cImgH = 0;
+  let cw = 0, ch = 0;
+  let frameX = 0, frameY = 0, frameS = 0;
+  let tx = 0, ty = 0, sc = 1;
+  let dragging = false, dragX = 0, dragY = 0, txD = 0, tyD = 0;
+  let scCorner = -1, scStart = null, scAtStart = 1, txAtSc = 0, tyAtSc = 0;
+  let lastPinch = null;
+
+  window.openCropper = function() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    resetCropperState();
+    requestAnimationFrame(() => { resizeCvs(); draw(); });
+  };
+  window.closeCropper = function() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeCropper(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeCropper(); });
+
+  function resetCropperState() {
+    cImg = null;
+    dropZone.style.display = '';
+    canvasArea.classList.remove('visible');
+    btnSave.disabled = true;
+    btnChange.style.display = 'none';
+    btnReset.style.display  = 'none';
+    setCropperStatus('');
+    fileInput.value = '';
+  }
+
+  const ro = new ResizeObserver(resizeCvs);
+  ro.observe(wrap);
+
+  function resizeCvs() {
+    const dpr  = window.devicePixelRatio || 1;
+    const cssW = wrap.clientWidth;
+    if (!cssW) return;
+    wrap.style.height = cssW + 'px';
+    cw = Math.round(cssW * dpr); ch = cw;
+    cvs.width = cw; cvs.height = ch;
+    cvs.style.width = cssW + 'px'; cvs.style.height = cssW + 'px';
+    frameS = cw * 0.84;
+    frameX = (cw - frameS) / 2;
+    frameY = (ch - frameS) / 2;
+    if (cImg) draw();
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) { toast('Please pick an image file','error'); return; }
+    const url = URL.createObjectURL(file);
+    const i   = new Image();
+    i.onload  = () => {
+      cImg = i; cImgW = i.naturalWidth; cImgH = i.naturalHeight;
+      URL.revokeObjectURL(url);
+      cropperFitCover();
+      dropZone.style.display = 'none';
+      canvasArea.classList.add('visible');
+      btnSave.disabled = false;
+      btnChange.style.display = '';
+      btnReset.style.display  = '';
+      setCropperStatus('');
+      requestAnimationFrame(() => { resizeCvs(); cropperFitCover(); });
     };
+    i.onerror = () => toast('Could not load image','error');
+    i.src = url;
+  }
 
-    function setBadge(text, cls = "") { const b = $("connBadge"); b.textContent = text; b.className = ("badge " + cls).trim(); }
+  window.cropperChangeImage = function() {
+    cImg = null; dropZone.style.display = '';
+    canvasArea.classList.remove('visible');
+    btnSave.disabled = true; btnChange.style.display = 'none'; btnReset.style.display = 'none';
+    setCropperStatus(''); fileInput.value = '';
+  };
+  window.cropperResetView = function() { if (cImg) cropperFitCover(); };
 
-    async function findAppUrl() {
-      if (DESKTOP) return `ws://127.0.0.1:${params.get("wsport")}`;
-      const r = await fetch(BEACON, { cache: "no-store" });
-      const info = await r.json();
-      if (info.app !== "imtalking" || !info.wssAvailable) throw new Error("not available");
-      app.siteOrigin = `http://127.0.0.1:${info.sitePort}`;
-      return `wss://mywbsck.mlapplications.com:${info.wssPort}/ws`;
+  function cropperFitCover() {
+    if (!cImg || !frameS) return;
+    const scX = frameS / cImgW, scY = frameS / cImgH;
+    sc = Math.max(scX, scY);
+    tx = frameX + (frameS - cImgW * sc) / 2;
+    ty = frameY + (frameS - cImgH * sc) / 2;
+    syncSlider(); draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cw, ch);
+    if (!cImg) return;
+    ctx.drawImage(cImg, tx, ty, cImgW * sc, cImgH * sc);
+    ctx.fillStyle = 'rgba(10,10,20,0.72)';
+    ctx.fillRect(0, 0, cw, frameY);
+    ctx.fillRect(0, frameY + frameS, cw, ch - frameY - frameS);
+    ctx.fillRect(0, frameY, frameX, frameS);
+    ctx.fillRect(frameX+frameS, frameY, cw-frameX-frameS, frameS);
+    ctx.strokeStyle = '#5b7fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(frameX, frameY, frameS, frameS);
+    ctx.strokeStyle = 'rgba(91,127,255,0.32)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 3; i++) {
+      const x = frameX + frameS * i / 3, y = frameY + frameS * i / 3;
+      ctx.beginPath(); ctx.moveTo(x, frameY); ctx.lineTo(x, frameY+frameS); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(frameX, y); ctx.lineTo(frameX+frameS, y); ctx.stroke();
     }
+    corners().forEach(({x,y}) => {
+      ctx.beginPath(); ctx.arc(x, y, HANDLE_R, 0, Math.PI*2);
+      ctx.fillStyle = '#5b7fff'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+  }
 
-    async function connect() {
-      let url;
-      try { url = await findAppUrl(); }
-      catch { return notConnected(); }
-      const ws = new WebSocket(url);
-      app.socket = ws;
-      ws.onopen = () => { app.connected = true; setBadge(DESKTOP ? "ImTalking app" : "Connected to the app", "ok"); showNotice(false); app.send("hello"); };
-      ws.onmessage = (ev) => {
-        let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-        const fn = app.handlers.get(msg.type);
-        if (fn) fn(msg.payload || {}); else if (msg.type === "error") console.warn("[app]", msg.payload?.message);
-      };
-      ws.onclose = () => { if (app.connected) { app.connected = false; appGone(); } else notConnected(); };
+  function corners() {
+    return [
+      {x:frameX,        y:frameY},
+      {x:frameX+frameS, y:frameY},
+      {x:frameX+frameS, y:frameY+frameS},
+      {x:frameX,        y:frameY+frameS},
+    ];
+  }
+  function hitCorner(px, py) {
+    return corners().findIndex(({x,y}) => Math.hypot(px-x, py-y) <= HANDLE_R + 7);
+  }
+  function cxy(e) {
+    const dpr = window.devicePixelRatio || 1;
+    const r   = cvs.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - r.left) * dpr, y: (src.clientY - r.top) * dpr };
+  }
+
+  cvs.addEventListener('mousedown',  onDown);
+  cvs.addEventListener('touchstart', onDown, {passive:false});
+  window.addEventListener('mousemove',  onMove);
+  window.addEventListener('touchmove',  onMove, {passive:false});
+  window.addEventListener('mouseup',    onUp);
+  window.addEventListener('touchend',   onUp);
+
+  function onDown(e) {
+    if (!cImg) return; e.preventDefault();
+    const p = cxy(e), ci = hitCorner(p.x, p.y);
+    if (ci !== -1) { scCorner = ci; scStart = p; scAtStart = sc; txAtSc = tx; tyAtSc = ty; }
+    else { dragging = true; dragX = p.x; dragY = p.y; txD = tx; tyD = ty; }
+  }
+  function onMove(e) {
+    if (!cImg) return;
+    if (dragging) { e.preventDefault(); const p = cxy(e); tx = txD + (p.x - dragX); ty = tyD + (p.y - dragY); draw(); }
+    else if (scCorner !== -1) {
+      e.preventDefault();
+      const p = cxy(e), dx = p.x - scStart.x, dy = p.y - scStart.y;
+      let diag;
+      switch(scCorner) { case 0: diag=(-dx-dy)/2; break; case 1: diag=(dx-dy)/2; break; case 2: diag=(dx+dy)/2; break; case 3: diag=(-dx+dy)/2; break; }
+      const sens  = scAtStart / 300;
+      const newSc = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, scAtStart + diag * sens));
+      const ratio = newSc / scAtStart;
+      const ax = (scCorner===0||scCorner===3) ? frameX+frameS : frameX;
+      const ay = (scCorner===0||scCorner===1) ? frameY+frameS : frameY;
+      tx = ax - (ax - txAtSc) * ratio; ty = ay - (ay - tyAtSc) * ratio; sc = newSc;
+      syncSlider(); draw();
     }
+  }
+  function onUp() { dragging = false; scCorner = -1; }
 
-    function notConnected() {
-      setBadge(DESKTOP ? "Connection to the app lost" : "App not running", "warn");
-      showNotice(!DESKTOP);
-      setTimeout(connect, 3000);          // keep looking: the user may start the app now
-    }
-    function appGone() { enableAppParts(false); notConnected(); }
+  cvs.addEventListener('wheel', e => {
+    if (!cImg) return; e.preventDefault();
+    const p = cxy(e), factor = e.deltaY < 0 ? 1.09 : 1/1.09;
+    const newSc = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, sc * factor));
+    const ratio = newSc / sc;
+    tx = p.x + (tx - p.x) * ratio; ty = p.y + (ty - p.y) * ratio; sc = newSc;
+    syncSlider(); draw();
+  }, {passive:false});
 
-    function showNotice(on) { $("notice")?.classList.toggle("show", on); const l = $("launchAppLink"); if (l) l.hidden = !on; }
+  cvs.addEventListener('touchstart', e => { if (e.touches.length===2) lastPinch=pinchD(e); }, {passive:true});
+  cvs.addEventListener('touchmove',  e => {
+    if (e.touches.length!==2||!lastPinch) return; e.preventDefault();
+    const d = pinchD(e), ratio = d / lastPinch; lastPinch = d;
+    const dpr = window.devicePixelRatio||1, r = cvs.getBoundingClientRect();
+    const mx = ((e.touches[0].clientX+e.touches[1].clientX)/2-r.left)*dpr;
+    const my = ((e.touches[0].clientY+e.touches[1].clientY)/2-r.top)*dpr;
+    const newSc = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, sc*ratio)), r2 = newSc/sc;
+    tx = mx+(tx-mx)*r2; ty = my+(ty-my)*r2; sc = newSc;
+    syncSlider(); draw();
+  }, {passive:false});
+  cvs.addEventListener('touchend', () => lastPinch = null);
+  function pinchD(e) {
+    const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+  }
 
-    function enableAppParts(on) {
-      for (const id of ["voiceSelect", "speakBtn", "exportsBtn"]) $(id).disabled = !on;
-      $("openBrowserBtn").hidden = !(on && DESKTOP);
-    }
+  zoomSlider.addEventListener('input', function() {
+    if (!cImg) return;
+    const newSc = Math.exp(ZOOM_MIN_LOG + parseFloat(this.value)*(ZOOM_MAX_LOG-ZOOM_MIN_LOG));
+    const ratio = newSc / sc, cx = frameX + frameS/2, cy = frameY + frameS/2;
+    tx = cx+(tx-cx)*ratio; ty = cy+(ty-cy)*ratio; sc = newSc;
+    zoomVal.textContent = sc.toFixed(2)+'×'; draw();
+  });
+  function syncSlider() {
+    zoomSlider.value = (Math.log(sc)-ZOOM_MIN_LOG)/(ZOOM_MAX_LOG-ZOOM_MIN_LOG);
+    zoomVal.textContent = sc.toFixed(2)+'×';
+  }
 
-    // ---- what the app sends ----
-    app.on("state", (s) => {
-      $("versionText").textContent = `ImTalking ${s.appVersion}`;
-      enableAppParts(true);
-      app.send("ttsWinVoices");
-    });
+  fileInput.addEventListener('change', function() { if (this.files[0]) loadFile(this.files[0]); });
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
 
-    app.on("ttsWinVoices", ({ voices }) => {
-      const sel = $("voiceSelect");
-      sel.innerHTML = "";
-      if (!voices?.length) { sel.innerHTML = "<option>No Windows voices installed</option>"; sel.disabled = true; $("speakBtn").disabled = true; return; }
-      const lang = (navigator.language || "en").toLowerCase();
-      voices.sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
-      for (const v of voices) sel.add(new Option(`${v.name} (${v.lang})`, v.id));
-      const mine = voices.find(v => v.lang.toLowerCase() === lang) || voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-      if (mine) sel.value = mine.id;
-    });
+  window.cropperSave = function() {
+    if (!cImg) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN) { toast('Not connected to ImTalking','error'); return; }
+    const off = document.createElement('canvas');
+    off.width = OUTPUT_SIZE; off.height = OUTPUT_SIZE;
+    const oc  = off.getContext('2d');
+    const scOut = OUTPUT_SIZE / frameS;
+    oc.drawImage(cImg, (tx-frameX)*scOut, (ty-frameY)*scOut, cImgW*sc*scOut, cImgH*sc*scOut);
+    const b64 = off.toDataURL('image/png').split(',')[1];
+    btnSave.disabled = true; btnSave.textContent = '⏳ Saving…';
+    setCropperStatus('');
+    sendMsg({ type:'save_library_image', data:b64, format:'png' });
+    logLine('[LIBRARY] Sending cropped image to WPF…');
+  };
 
-    let speakReq = 0;
-    $("speakBtn").addEventListener("click", () => {
-      const text = $("textBox").value.trim();
-      if (!text) return;
-      $("speakBtn").disabled = true;
-      app.send("ttsWinSpeak", { req: String(++speakReq), voice: $("voiceSelect").value, text, rate: 1 });
-    });
-    app.on("ttsWinSpoken", ({ req, url, error }) => {
-      if (req !== String(speakReq)) return;
-      $("speakBtn").disabled = false;
-      if (error) { alert(error); return; }
-      const p = $("player"); p.src = app.url(url); p.play().catch(console.warn);
-    });
+  window.cropperOnSaved = function(msg) {
+    btnSave.disabled = false; btnSave.textContent = '💾 Save to Library';
+    setCropperStatus('✓ Saved: ' + (msg.filename||''), false);
+    toast('Image saved to library ✓','success');
+    logLine('[LIBRARY] Saved → ' + (msg.path||msg.filename||''));
+    sendMsg({ type:'get_images' });
+    setTimeout(closeCropper, 1200);
+  };
+  window.cropperOnSaveError = function(msg) {
+    btnSave.disabled = false; btnSave.textContent = '💾 Save to Library';
+    setCropperStatus('Error: ' + (msg.message||'Unknown error'), true);
+    toast('Save failed','error');
+    logLine('[LIBRARY] Save error: ' + (msg.message||''));
+  };
 
-    $("openBrowserBtn").addEventListener("click", () => app.send("openInBrowser"));
-    $("exportsBtn").addEventListener("click", () => app.send("openExportsFolder"));
+  function setCropperStatus(text, isError) {
+    if (!text) { statusEl.classList.remove('visible','error'); statusEl.textContent=''; return; }
+    statusEl.textContent = text;
+    statusEl.classList.add('visible');
+    statusEl.classList.toggle('error', !!isError);
+  }
+})();
+</script>
 
-    // links to other pages: in the app window the app opens them in the browser by itself
-    connect();
-  </script>
+<script type="module">
+  // ── LIVE PREVIEW: the LAM avatar (lamavatar/lam-avatar.js) ──────────
+  import { LamAvatar } from "./lamavatar/lam-avatar.js";
+  const box = document.getElementById("avatarBox");
+  const avatar = new LamAvatar(box, "./lamavatar/avatar.zip", {
+    onProgress: (p) => { const bar = document.getElementById("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
+  });
+  // the renderer measures its box when it starts: wait until the main UI is on screen
+  const start = () => avatar.load()
+    .then(() => document.getElementById("avatarLoading")?.remove())
+    .catch((err) => { document.getElementById("avatarLoading").textContent = "The avatar could not be loaded."; console.error(err); });
+  const ui = document.getElementById("mainUI");
+  if (ui.style.display !== "none") start();
+  else new MutationObserver((_, mo) => { if (ui.style.display !== "none") { mo.disconnect(); start(); } })
+         .observe(ui, { attributes: true, attributeFilter: ["style"] });
+  document.getElementById("frontViewBtn").addEventListener("click", () => avatar.resetAngle());
+  window.lamAvatar = avatar;
+</script>
+
+<!-- WEB_ONLY_START -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-87MTDXTF59"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-87MTDXTF59');
+</script>
+<!-- WEB_ONLY_END -->
 </body>
+
 </html>
