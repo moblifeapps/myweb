@@ -6,7 +6,7 @@
 
 
 <!-- bump on every change: the app shows the newest of its bundled copy and the website's copy -->
-<meta name="it-page-version" content="2026.12.24.2">
+<meta name="it-page-version" content="2026.12.24.3">
 <!-- WEB_ONLY_START -->
 <link rel="canonical" href="https://mlapplications.com/imtalking_app.html">
 <!-- WEB_ONLY_END -->
@@ -1008,7 +1008,7 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
 .img-thumb .img-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.35); display: none; }
 .img-thumb .img-progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .8s linear; }
 .img-thumb.working .img-progress { display: block; }
-.avatar-make-bar { height: 4px; border-radius: 3px; background: var(--surface2); overflow: hidden; display: none; }
+.avatar-make-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; display: none; }
 .avatar-make-bar.show { display: block; }
 .avatar-make-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .8s linear; }
 .avatar-bar { width: 200px; height: 4px; background: #c9d0dc; border-radius: 4px; overflow: hidden; }
@@ -1018,8 +1018,15 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
   background: #ffffffd9; color: #1b2230; border: 1px solid #c9d0dc; font-family: inherit;
 }
 #frontViewBtn:hover { border-color: var(--accent); }
-.avatar-make { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.avatar-make-text { font-size: 11.5px; color: var(--text3); line-height: 1.45; }
+/* in the middle of the Live Preview while the chosen photo has no avatar yet */
+.avatar-make { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: min(380px, 84%);
+  display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 14px; text-align: center;
+  background: rgba(20, 24, 36, .88); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 34px rgba(0,0,0,.35);
+  backdrop-filter: blur(6px); color: #e8ecf4; }
+.avatar-make[hidden] { display: none; }
+.avatar-make-title { font-size: 14.5px; font-weight: 700; }
+.avatar-make-text { font-size: 12px; color: #aab3c5; line-height: 1.45; }
+.avatar-make .btn { align-self: center; min-width: 200px; justify-content: center; }
 .soon-tag { font-size: 10px; padding: 1px 6px; border-radius: 5px; border: 1px dashed var(--border); color: var(--text3); margin-left: 4px; }
 .bg-swatches { display: flex; gap: 8px; }
 .bg-swatch { width: 26px; height: 26px; border-radius: 7px; cursor: pointer; border: 2px solid var(--border); }
@@ -1301,11 +1308,6 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
             </div>
             <div class="image-grid" id="imageGrid"><div class="img-empty">Waiting for image list…</div></div>
             <div class="img-selected-label" id="imgSelectedLabel">No image selected</div>
-            <div class="avatar-make">
-              <div class="avatar-make-text" id="avatarMakeText">A front-facing photo becomes a 3D avatar once (about 2–3 minutes); new photos start by themselves.</div>
-              <div class="avatar-make-bar" id="avatarMakeBar"><i></i></div>
-              <button class="btn btn-secondary" id="btnMakeAvatar" disabled onclick="onMakeAvatarClick()">🧑 Create avatar from photo</button>
-            </div>
           </div>
           <div class="result-card" id="resultCard">
             <div class="result-header">
@@ -1332,6 +1334,12 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
             <div id="avatarBox">
               <video id="bgVideo" muted loop playsinline hidden></video>
               <div id="avatarLoading" class="show"><span id="avatarLoadingText">Choose an avatar on the left</span><div class="avatar-bar" id="avatarBarWrap"><i id="avatarBar"></i></div></div>
+              <div class="avatar-make" id="avatarMakePanel" hidden>
+                <div class="avatar-make-title" id="avatarMakeTitle">This photo has no avatar yet</div>
+                <div class="avatar-make-text" id="avatarMakeText">A front-facing photo becomes a 3D avatar once (about 2–3 minutes).</div>
+                <div class="avatar-make-bar" id="avatarMakeBar"><i></i></div>
+                <button class="btn btn-primary" id="btnMakeAvatar" disabled onclick="onMakeAvatarClick()">🧑 Create avatar from photo</button>
+              </div>
               <button id="previewPlayBtn" type="button" disabled title="Make the speech first">▶ Play</button>
               <button id="frontViewBtn" type="button" title="Back to the front view">⟲ Front view</button>
             </div>
@@ -3249,6 +3257,11 @@ function fmtLeft(s) { if (!s) return ''; s = Math.round(s); return s >= 60 ? `${
 // the selected photo: its avatar in the preview, and what the button below the library does
 function onSelectedImageChanged() {
   const info = selImage ? imageInfo.get(selImage) : null;
+  const panel = document.getElementById('avatarMakePanel'), title = document.getElementById('avatarMakeTitle');
+  panel.hidden = !info || info.avatar === 'ready';
+  title.textContent = !info ? '' : info.avatar === 'working' ? 'Creating the avatar…'
+                    : info.avatar === 'queued' ? 'Waiting to create the avatar'
+                    : info.avatar === 'failed' ? 'The avatar could not be created' : 'This photo has no avatar yet';
   const btn = document.getElementById('btnMakeAvatar');
   const text = document.getElementById('avatarMakeText');
   const bar = document.getElementById('avatarMakeBar');
@@ -3267,23 +3280,23 @@ function onSelectedImageChanged() {
       break;
     case 'working':
       btn.disabled = false; btn.textContent = '✕ Stop';
-      text.textContent = `Creating the avatar… ${info.pct || 0}%${info.left ? ` · about ${fmtLeft(info.left)} left` : ''}${info.stage ? ` · ${info.stage}` : ''}`;
-      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('Creating this avatar…'); }
+      text.textContent = `${info.pct || 0}%${info.left ? ` · about ${fmtLeft(info.left)} left` : ''}${info.stage ? ` · ${info.stage}` : ''}`;
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay(null); }
       break;
     case 'queued':
       btn.disabled = false; btn.textContent = '✕ Remove from queue';
-      text.textContent = 'Waiting: another avatar is being created first.';
-      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('Waiting to create this avatar…'); }
+      text.textContent = 'Another avatar is being created first.';
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay(null); }
       break;
     case 'failed':
       btn.disabled = false; btn.textContent = '↻ Try again';
-      text.textContent = `The avatar could not be created: ${info.error || 'unknown error'}`;
-      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('The avatar could not be created'); }
+      text.textContent = info.error || 'Unknown error';
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay(null); }
       break;
     default:
       btn.disabled = false; btn.textContent = '🧑 Create avatar from photo';
-      text.textContent = 'This photo has no avatar yet: creating it takes about 2–3 minutes, once.';
-      if (!avatarLoadingUrl) showAvatar(null);
+      text.textContent = 'Creating it takes about 2–3 minutes, once. After that every video with it is quick.';
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay(null); }
   }
 }
 

@@ -19,14 +19,20 @@ const NAMES = ["browDownLeft", "browDownRight", "browInnerUp", "browOuterUpLeft"
 
 // how far the visitor may turn the avatar with the mouse
 const YAW_DEG = 8, PITCH_DEG = 4;
-// framings: a portrait lens (20°) from about 1 m, the camera at eye height (the eyes are at y = 1.678 in every
-// LAM avatar: the head is the FLAME template). A wide lens close to the face (the old 50° at 42 cm) makes the head
-// look tilted back: the forehead and the top of the hair shrink away from the camera.
-const EYE_Y = 1.678, FOV = 20;
+// Camera: a portrait lens (20°) from about 1 m, a little above the eyes, looking slightly down (ELEV_DEG): the
+// most natural pose (a wide lens close to the face, or a camera below the eyes, makes the head look tilted back).
+// Each avatar is framed by its own outline, measured once after loading (fitToAvatar): the bottom of the picture
+// where the body is still solid (LAM avatars fade out below the shoulders, at a height that depends on the
+// photo), the top of the hair with a little room above it. The eyes are at y = 1.678 in every LAM avatar.
+const EYE_Y = 1.678, FOV = 20, ELEV_DEG = 6;
 export const FRAMINGS = {
-  closeup:   { fov: FOV, lookAt: [0, EYE_Y - 0.035, 0], camera: [0, EYE_Y, 1.021] },   // the face fills the picture (default)
-  shoulders: { fov: FOV, lookAt: [0, EYE_Y - 0.060, 0], camera: [0, EYE_Y, 1.361] },   // head and shoulders
+  closeup:   { h: [0.26, 0.36], headroom: 0.06, fallback: 0.000 },   // visible height at the face, metres (default)
+  shoulders: { h: [0.36, 0.50], headroom: 0.09, fallback: -0.030 },  // head and shoulders
 };   // no wider shot: LAM avatars end just below the shoulders
+const T0 = [0, EYE_Y - 0.04, 0];                       // the reference point the framing is measured from
+const RAD = Math.PI / 180;
+const VIEW = { dir: [0, Math.sin(ELEV_DEG * RAD), Math.cos(ELEV_DEG * RAD)],   // from the target to the camera
+               up:  [0, Math.cos(ELEV_DEG * RAD), -Math.sin(ELEV_DEG * RAD)] }; // "up" in the picture
 
 // resting expression: lips gently closed, a hint of a smile. Lip-closing shapes fade out while the jaw opens.
 const REST = { mouthPressLeft: 0.2, mouthPressRight: 0.2, mouthSmileLeft: 0.06, mouthSmileRight: 0.06 };
@@ -118,6 +124,8 @@ export class LamAvatar {
     this.countFrames();
     await drawn;                           // the splats arrive after the head model
     await new Promise(res => setTimeout(res, 1500));  // ... and fade in
+    try { await this.fitToAvatar(); } catch (e) { console.warn("framing:", e); }
+    this.limitCamera();
     return this;
   }
 
@@ -386,15 +394,87 @@ export class LamAvatar {
     this.framing = name;
     this.limitCamera();
   }
+  /** camera target and position for a framing: from the avatar's measured outline, or a fixed fallback */
+  placement(name = this.framing) {
+    const f = FRAMINGS[name] || FRAMINGS.closeup, tan = Math.tan(FOV * RAD / 2);
+    let H = f.h[1], center = f.fallback;                 // centre: along the picture's "up", from T0
+    if (this.fit) {
+      const { top, cut } = this.fit;
+      let bottom = cut + 0.010;                          // a centimetre above the fade: all solid in the picture
+      H = (top - bottom) / (1 - f.headroom);
+      if (H > f.h[1]) { H = f.h[1]; bottom = top + f.headroom * H - H; }   // long bust: keep the face big
+      if (H < f.h[0]) H = f.h[0];                                          // short bust: more room above
+      center = bottom + H / 2;
+    }
+    const target = T0.map((x, i) => x + VIEW.up[i] * center);
+    const D = H / (2 * tan);
+    return { target, camera: target.map((x, i) => x + VIEW.dir[i] * D), height: H };
+  }
+
+  /**
+   * Measures the avatar's outline once: one small frame from far away (hidden: the loop is paused), then from its
+   * alpha the top of the hair and the lowest height where the body is still solid, in metres along the picture's
+   * up direction from T0. -> this.fit = { top, cut }
+   */
+  async fitToAvatar() {
+    const r = this.renderer, v = r?.viewer, c = v?.controls;
+    if (!c) return;
+    const N = 192, H0 = 0.72, D0 = H0 / (2 * Math.tan(FOV * RAD / 2));
+    if (v.camera.isPerspectiveCamera && v.camera.fov !== FOV) { v.camera.fov = FOV; v.camera.updateProjectionMatrix(); }
+    c.minAzimuthAngle = c.minPolarAngle = -Infinity; c.maxAzimuthAngle = c.maxPolarAngle = Infinity;
+    c.minPolarAngle = 0; c.maxPolarAngle = Math.PI;
+    c.target.set(...T0);
+    v.camera.position.set(...T0.map((x, i) => x + VIEW.dir[i] * D0));
+    c.update();
+    cancelAnimationFrame(v.requestFrameId);
+    const restore = this.renderAtSize(N, N);
+    const gl = v.renderer.domElement;
+    const probe = document.createElement("canvas"); probe.width = probe.height = N;
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    const mesh = v.splatMesh;
+    if (mesh) { const full = mesh.visibleRegionBufferRadius || mesh.maxSplatDistanceFromSceneCenter || mesh.visibleRegionRadius;
+                mesh.visibleRegionRadius = mesh.visibleRegionFadeStartRadius = full; }
+    const wasT = this.exportT, wasHead = this.headMotion;
+    this.exportT = 0; this.headMotion = 0;
+    let px = null;
+    try {
+      for (let k = 0; k < 40; k++) {
+        await new Promise(res => setTimeout(res, 0));
+        await this.stepFrame(0);
+        ctx.clearRect(0, 0, N, N); ctx.drawImage(gl, 0, 0, N, N);
+        const d = ctx.getImageData(0, 0, N, N).data;
+        let drawn = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 200) drawn++;
+        if (k >= 3 && drawn > N) { px = d; break; }
+      }
+    } finally {
+      this.exportT = wasT; this.headMotion = wasHead;
+      restore();
+      r.clock?.getDelta();
+      r.render();                                        // the live loop again
+    }
+    if (!px) return;
+    const a = (x, y) => px[(y * N + x) * 4 + 3];
+    let topRow = -1, cutRow = -1;
+    for (let y = 0; y < N && topRow < 0; y++) { let n = 0; for (let x = 0; x < N; x++) if (a(x, y) > 100) n++; if (n >= 3) topRow = y; }
+    const x0 = Math.round(N * 0.42), x1 = Math.round(N * 0.58);
+    for (let y = N - 1; y >= 0 && cutRow < 0; y--) {      // the lowest row whose middle is solid (neck, chest)
+      let sum = 0; for (let x = x0; x < x1; x++) sum += a(x, y);
+      if (sum / (x1 - x0) >= 245) cutRow = y;
+    }
+    if (topRow < 0 || cutRow <= topRow) return;
+    const u = row => H0 * (0.5 - (row + 0.5) / N);
+    this.fit = { top: u(topRow), cut: u(cutRow) };
+  }
+
   limitCamera() {
     const v = this.renderer?.viewer, c = v?.controls;
     if (!c) return;
-    const f = FRAMINGS[this.framing];
-    if (v.camera.isPerspectiveCamera && v.camera.fov !== f.fov) { v.camera.fov = f.fov; v.camera.updateProjectionMatrix(); }
+    const pl = this.placement();
+    if (v.camera.isPerspectiveCamera && v.camera.fov !== FOV) { v.camera.fov = FOV; v.camera.updateProjectionMatrix(); }
     c.minAzimuthAngle = c.minPolarAngle = -Infinity; c.maxAzimuthAngle = c.maxPolarAngle = Infinity;
     c.minPolarAngle = 0; c.maxPolarAngle = Math.PI;
-    c.target.set(...f.lookAt);
-    v.camera.position.set(...f.camera);
+    c.target.set(...pl.target);
+    v.camera.position.set(...pl.camera);
     c.update();
     const az = c.getAzimuthalAngle(), pol = c.getPolarAngle(), d = Math.PI / 180;
     c.minAzimuthAngle = az - YAW_DEG * d; c.maxAzimuthAngle = az + YAW_DEG * d;
