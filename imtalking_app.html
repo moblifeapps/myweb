@@ -6,7 +6,7 @@
 
 
 <!-- bump on every change: the app shows the newest of its bundled copy and the website's copy -->
-<meta name="it-page-version" content="2026.12.22.2">
+<meta name="it-page-version" content="2026.12.24.2">
 <!-- WEB_ONLY_START -->
 <link rel="canonical" href="https://mlapplications.com/imtalking_app.html">
 <!-- WEB_ONLY_END -->
@@ -168,7 +168,41 @@ body {
   width: 200px; flex-shrink: 0;
   background: var(--surface); border-right: 1px solid var(--border);
   display: flex; flex-direction: column;
-  height: 100%; overflow: hidden;
+  height: 100%; overflow: hidden; transition: width .18s ease;
+}
+.app-shell { position: relative; }
+.sidebar { height: auto; align-self: stretch; }          /* height:100% isn't resolved in the flexed row: stretch instead */
+.main .left-col .image-grid { grid-template-columns: 1fr 1fr; }
+.nav-item { white-space: nowrap; overflow: hidden; position: relative; }
+.nav-toggle { background: transparent; font-family: inherit; width: 100%; text-align: left; margin-bottom: 4px; }
+.nav-label, .sidebar-footer-text { transition: opacity .12s; }
+/* folded = icons only (WinUI NavigationView, compact) */
+.app-shell.compact .sidebar { width: 62px; }
+.app-shell.compact .nav-label, .app-shell.compact .sidebar-footer-text { opacity: 0; pointer-events: none; }
+.app-shell.compact .sidebar-footer-text { height: 0; }
+.app-shell.compact .sidebar-footer-logo { width: 30px; height: 30px; }
+.app-shell.compact .nav-badge { position: absolute; top: 2px; left: 26px; padding: 0 4px; font-size: 9.5px; line-height: 15px;
+  box-shadow: 0 0 0 2px var(--surface); }
+/* top bar on narrower windows: smaller, the disclosure always readable */
+@media (max-width: 1280px) {
+  .topbar { padding: 0 18px; gap: 12px; }
+  .topbar-logo, .topbar-logo img { width: 64px; height: 64px; }
+  .topbar-title { font-size: 23px; } .topbar-sub, .topbar-sub h1 { font-size: 13px !important; }
+  .ai-disclosure-line1, .ai-disclosure-line2 { font-size: 11px; }
+  .ws-pill { font-size: 14px; padding: 8px 14px; }
+}
+@media (max-width: 980px) {
+  .topbar-sub { display: none; } .topbar-logo, .topbar-logo img { width: 48px; height: 48px; }
+  .ai-disclosure-line1, .ai-disclosure-line2 { font-size: 10.5px; line-height: 1.35; }
+  .ws-pill #wsLabel { display: none; } .ws-pill { padding: 10px; }
+  .btn-report { font-size: 11.5px !important; padding: 6px 10px !important; white-space: nowrap; }
+}
+/* small windows: folded by default; unfolding lays the menu over the page */
+@media (max-width: 900px) {
+  .sidebar { width: 62px; }
+  .app-shell { padding-left: 62px; }
+  .app-shell .sidebar { position: absolute; top: 0; bottom: 0; left: 0; z-index: 60; }
+  .app-shell:not(.compact) .sidebar { width: 200px; box-shadow: 8px 0 24px rgba(0,0,0,.35); }
 }
 .sidebar-nav {
   flex: 1; display: flex; flex-direction: column;
@@ -389,8 +423,8 @@ html.light-theme .nav-group { background: rgba(0,0,0,.04); }
 .blocked-browser-tab.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
 .main {
   flex: 1; display: grid;
-  grid-template-columns: 320px 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: var(--lib-w, 320px) minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: auto;
   column-gap: 18px;
   padding: 18px 26px 22px;
   width: 100%;
@@ -399,14 +433,46 @@ html.light-theme .nav-group { background: rgba(0,0,0,.04); }
 /* Source image — LEFT column, full height of top section */
 .left-col  { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 13px; }
 /* Form cards — RIGHT column, stacked */
-.right-col { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 13px; }
-.right-col .card { display: flex; flex-direction: column; }
+.center-col { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+.right-col { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+.right-col .card, .center-col .card { display: flex; flex-direction: column; }
 /* Panels inside right-col must still respect visibility toggle */
 .right-col .card.panel         { display: none; }
 .right-col .card.panel.visible { display: flex; }
 /* Generate section — full width below both columns */
-.section-divider { grid-column: 1 / -1; grid-row: 2; height: 1px; background: var(--border); margin: 10px 0 0; }
-.generate-section-wrap { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: column; gap: 13px; padding-top: 16px; }
+.generate-section-wrap { display: flex; flex-direction: column; gap: 13px; }
+.pv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; align-items: start; }
+.pv-row .card { height: 100%; }
+.bg-note { line-height: 1.4; }
+.bg-pane[hidden] { display: none !important; }      /* the panes' own display would otherwise show all three tabs */
+@container work (max-width: 1500px) { .pv-row { grid-template-columns: minmax(0, 1fr); } .pv-row .card { height: auto; } }
+/* the photo list keeps its place while the rest scrolls */
+.left-col { position: sticky; top: 0; align-self: start; }
+.image-grid { max-height: max(300px, calc(100vh - 470px - var(--ad-height))); }
+/* narrower: one photo per row */
+.content-area { container-type: inline-size; container-name: work; }
+@container work (max-width: 1320px) {
+  .main { --lib-w: 196px; }
+  .main .left-col .image-grid { grid-template-columns: 1fr; }
+  .img-toolbar { flex-wrap: wrap; gap: 6px; }
+  .img-toolbar-left { flex-wrap: wrap; gap: 6px; }
+  .img-refresh-btn, .img-import-btn { white-space: nowrap; }
+  .img-count { width: 100%; }
+}
+/* narrower still: one column beside the photos, in step order: preview, input, speech, options, generate */
+@container work (max-width: 1060px) {
+  .main { grid-template-columns: var(--lib-w) minmax(0, 1fr); row-gap: 13px; }
+  .center-col, .right-col { display: contents; }
+  .center-col > *, .right-col > * { grid-column: 2; }
+  .left-col { grid-row: 1 / span 8; }
+  #cardPreview { order: 1; } .pv-row { order: 2; } .right-col > * { order: 3; } .right-col > #generateSection { order: 4; }
+}
+@container work (max-width: 560px) {
+  .main { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; }
+  .left-col, .center-col > *, .right-col > * { grid-column: 1; grid-row: auto; position: static; }
+  .left-col { order: 0; }
+  .main .left-col .image-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); max-height: 340px; }
+}
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 16px 18px;
@@ -912,16 +978,39 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
 .preview-card { padding-bottom: 14px; }
 .preview-hint { font-size: 11px; color: var(--text3); margin-left: auto; margin-right: 8px; }
 #avatarBox {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  position: relative; aspect-ratio: var(--pv-ar, 16 / 9); border-radius: 10px; overflow: hidden; margin: 0 auto;
+  width: min(100%, calc(68vh * var(--pv-arn, 1.7778)));
   background: #ffffff; border: 1px solid var(--border); transition: background .2s;
 }
 /* the renderer sizes its canvas to this box: keep the canvas out of the layout, or the grid column grows with it, for ever */
 .right-col { min-width: 0; }
 #avatarBox canvas { display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 #avatarLoading {
-  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 12px; color: #4a5468; font-size: 13px;
+  position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; color: #4a5468; font-size: 13px; pointer-events: none;
 }
+#avatarLoading.show { display: flex; }
+#avatarLoading.dim { background: rgba(255,255,255,.55); }
+#avatarBarWrap { display: none; }
+#avatarLoading.loading #avatarBarWrap { display: block; }
+#previewPlayBtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font: 600 12.5px inherit; font-family: inherit;
+  padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: rgba(255,255,255,.92); color: #1b2233; cursor: pointer; }
+#previewPlayBtn:hover:not(:disabled) { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+#previewPlayBtn:disabled { opacity: .55; cursor: default; }
+.avatar-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; z-index: 1; }
+.avatar-frame.loading { opacity: 0; z-index: 0; }
+/* avatar status on the photos */
+.img-avatar { position: absolute; left: 4px; bottom: 4px; font-size: 9.5px; font-weight: 600; line-height: 1; padding: 3px 5px;
+  border-radius: 5px; background: rgba(10,12,20,.72); color: #c9d2e3; pointer-events: none; }
+.img-avatar.ready { background: rgba(34,160,107,.92); color: #fff; }
+.img-avatar.failed { background: rgba(220,60,60,.92); color: #fff; }
+.img-avatar.working, .img-avatar.queued { background: rgba(79,139,255,.92); color: #fff; }
+.img-thumb .img-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.35); display: none; }
+.img-thumb .img-progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .8s linear; }
+.img-thumb.working .img-progress { display: block; }
+.avatar-make-bar { height: 4px; border-radius: 3px; background: var(--surface2); overflow: hidden; display: none; }
+.avatar-make-bar.show { display: block; }
+.avatar-make-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .8s linear; }
 .avatar-bar { width: 200px; height: 4px; background: #c9d0dc; border-radius: 4px; overflow: hidden; }
 .avatar-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 #frontViewBtn {
@@ -935,6 +1024,24 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
 .bg-swatches { display: flex; gap: 8px; }
 .bg-swatch { width: 26px; height: 26px; border-radius: 7px; cursor: pointer; border: 2px solid var(--border); }
 .bg-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.bg-custom { position: relative; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.bg-custom input { position: absolute; inset: -6px; width: 40px; height: 40px; opacity: 0; cursor: pointer; }
+.bg-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+.bg-tabs button { flex: 1; font: 600 12px inherit; font-family: inherit; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text2); }
+.bg-tabs button.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+.bg-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.bg-file { position: relative; aspect-ratio: 16 / 10; border-radius: 7px; overflow: hidden; cursor: pointer; border: 2px solid var(--border); background: #111; }
+.bg-file img, .bg-file video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.bg-file.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+.bg-file .bg-del { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(0,0,0,.65); color: #fff; font-size: 12px; line-height: 18px; padding: 0; display: none; }
+.bg-file:hover .bg-del { display: block; }
+.bg-add { aspect-ratio: 16 / 10; border-radius: 7px; border: 1.5px dashed var(--border); background: transparent; color: var(--text2);
+  font: 600 11.5px inherit; font-family: inherit; cursor: pointer; }
+.bg-add:hover { border-color: var(--accent); color: var(--accent); }
+.bg-note { font-size: 11px; color: var(--text3); margin-top: 7px; }
+#bgVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
 .voice-engine-tag { font-size: 10px; color: var(--text3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
 </style>
 
@@ -1020,7 +1127,7 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
       <span class="vc-count" id="vcCount"></span>
     </div>
     <div class="vc-list" id="vcList"><div class="voice-no-results">Loading the voice list…</div></div>
-    <div class="vc-foot">Voices from <a href="https://huggingface.co/rhasspy/piper-voices" target="_blank" rel="noopener">Piper</a>. Each voice has its own licence (see its model card); some are for non-commercial use only.</div>
+    <div class="vc-foot">Voices from <a href="https://github.com/rhasspy/piper" target="_blank" rel="noopener">Piper</a>, downloaded from mlapplications.com. Each voice has its own licence (see its model card); some are for non-commercial use only.</div>
   </div>
 </div>
 
@@ -1093,8 +1200,11 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
 </div>
 
 <div class="app-shell" id="mainUI" style="display:none">
-  <div class="sidebar">
+  <div class="sidebar" id="navPane">
     <nav class="sidebar-nav">
+      <button class="nav-item nav-toggle" id="navToggle" type="button" title="Collapse or expand the menu" aria-label="Collapse or expand the menu">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+      </button>
 
       <!-- GROUP 1: Core navigation — no group bg, top of list -->
       <div class="nav-item active" id="nav-new" onclick="switchTab('new'); clearProjectState()">
@@ -1192,8 +1302,9 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
             <div class="image-grid" id="imageGrid"><div class="img-empty">Waiting for image list…</div></div>
             <div class="img-selected-label" id="imgSelectedLabel">No image selected</div>
             <div class="avatar-make">
-              <div class="avatar-make-text">A front-facing photo becomes a 3D avatar once (about 2–3 minutes); after that every video with it is quick.</div>
-              <button class="btn btn-secondary" id="btnMakeAvatar" disabled title="Arrives with the next update of this test build">🧑 Create avatar from photo <span class="soon-tag">soon</span></button>
+              <div class="avatar-make-text" id="avatarMakeText">A front-facing photo becomes a 3D avatar once (about 2–3 minutes); new photos start by themselves.</div>
+              <div class="avatar-make-bar" id="avatarMakeBar"><i></i></div>
+              <button class="btn btn-secondary" id="btnMakeAvatar" disabled onclick="onMakeAvatarClick()">🧑 Create avatar from photo</button>
             </div>
           </div>
           <div class="result-card" id="resultCard">
@@ -1209,8 +1320,8 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
           </div>
         </div><!-- /left-col -->
 
-        <!-- RIGHT COL: Input Mode → TTS/Audio → Processing Options, stacked -->
-        <div class="right-col">
+        <!-- CENTRE: Live Preview, then Processing Options and Generate below it -->
+        <div class="center-col">
           <div class="card preview-card" id="cardPreview">
             <div class="card-label-row">
               <span class="step-badge done">▶</span>
@@ -1219,11 +1330,88 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
               <a class="help-icon" title="Help: Live Preview" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#preview'})">?</a>
             </div>
             <div id="avatarBox">
-              <div id="avatarLoading"><span>Loading the avatar…</span><div class="avatar-bar"><i id="avatarBar"></i></div></div>
+              <video id="bgVideo" muted loop playsinline hidden></video>
+              <div id="avatarLoading" class="show"><span id="avatarLoadingText">Choose an avatar on the left</span><div class="avatar-bar" id="avatarBarWrap"><i id="avatarBar"></i></div></div>
+              <button id="previewPlayBtn" type="button" disabled title="Make the speech first">▶ Play</button>
               <button id="frontViewBtn" type="button" title="Back to the front view">⟲ Front view</button>
             </div>
           </div>
 
+          <!-- Background and Video: side by side under the preview (one under the other when narrow) -->
+          <div class="pv-row">
+          <div class="card card-muted step-complete" id="cardBackground">
+            <div class="card-label-row">
+              <span class="step-badge done">✓</span>
+              <div class="card-label">Background</div>
+              <a class="help-icon" title="Help: Background" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#background'})">?</a>
+            </div>
+                <div class="bg-tabs" id="bgTabs">
+                  <button type="button" data-kind="color" class="active">🎨 Colour</button>
+                  <button type="button" data-kind="image">🖼 Picture</button>
+                  <button type="button" data-kind="video">🎞 Video</button>
+                </div>
+                <div class="bg-swatches bg-pane" id="bgSwatches" data-kind="color">
+                  <span class="bg-swatch active" data-bg="#ffffff" style="background:#ffffff" title="White"></span>
+                  <span class="bg-swatch" data-bg="#e9edf3" style="background:#e9edf3" title="Light grey"></span>
+                  <span class="bg-swatch" data-bg="#1e2333" style="background:#1e2333" title="Dark"></span>
+                  <span class="bg-swatch" data-bg="#00b140" style="background:#00b140" title="Green screen"></span>
+                  <span class="bg-swatch" data-bg="#0047bb" style="background:#0047bb" title="Blue screen"></span>
+                  <label class="bg-swatch bg-custom" title="Any colour"><input type="color" id="bgCustom" value="#7a5cff"></label>
+                </div>
+                <div class="bg-pane bg-files" id="bgImages" data-kind="image" hidden></div>
+                <div class="bg-pane bg-files" id="bgVideos" data-kind="video" hidden></div>
+                <div class="bg-note" id="bgNote">Green or blue screen: swap the background later in a video editor.</div>
+          </div>
+          <div class="card card-muted step-complete" id="cardStep4">
+            <div class="card-label-row">
+              <span class="step-badge done" id="stepBadge4">✓</span>
+              <div class="card-label">Video</div>
+              <a class="help-icon" title="Help: Video" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#processing-options'})">?</a>
+            </div>
+            <div class="opts-grid">
+              <div>
+                <label class="field-label" for="optSize">Video Size</label>
+                <select id="optSize">
+                  <option value="square" selected>1080 × 1080 (square)</option>
+                  <option value="1080">1920 × 1080 (Full HD)</option>
+                  <option value="720">1280 × 720 (HD)</option>
+                  <option value="portrait">1080 × 1920 (vertical: Shorts, Reels, TikTok)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="optFps">Frame Rate</label>
+                <select id="optFps"><option value="25">25 fps</option><option value="30" selected>30 fps</option></select>
+              </div>
+              <div class="full">
+                <label class="field-label" for="optFraming">Framing</label>
+                <select id="optFraming">
+                  <option value="closeup" selected>Close-up: the face fills the picture</option>
+                  <option value="shoulders">Head and shoulders</option>
+                </select>
+              </div>
+              <div class="full">
+                <label class="field-label" title="How wide the mouth moves with the voice (1.0 = as the lip-sync made it)">Mouth Movement — <span id="exprVal" style="color:var(--accent)">1.0</span></label>
+                <div class="slider-row">
+                  <input type="range" id="optExpr" min="0.5" max="2.0" step="0.1" value="1.0"/>
+                  <span class="slider-val" id="exprDisp">1.0</span>
+                </div>
+              </div>
+              <div class="full">
+                <label class="field-label" title="How much the head moves while speaking (0 = still)">Head Movement — <span id="headVal" style="color:var(--accent)">1.0</span></label>
+                <div class="slider-row">
+                  <input type="range" id="optHead" min="0" max="2" step="0.1" value="1.0"/>
+                  <span class="slider-val" id="headDisp">1.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div><!-- /pv-row -->
+
+
+        </div><!-- /center-col -->
+
+        <!-- RIGHT: Input Mode, then Text to Speech / Audio File, one below the other -->
+        <div class="right-col">
           <div class="card step-complete" id="cardStep2">
             <div class="card-label-row">
               <span class="step-badge done" id="stepBadge2">✓</span>
@@ -1257,6 +1445,12 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
                 <div class="slider-row"><input type="range" id="ttsRate" min="-50" max="50" step="1" value="0" oninput="document.getElementById('rateVal').textContent=this.value+'%'"/></div>
                 <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px"><span>−50%</span><span>0</span><span>+50%</span></div>
               </div>
+            </div>
+            <div>
+              <label class="field-label" title="Silence between sentences; the avatar closes its mouth">Pause Between Sentences — <span id="pauseVal" style="color:var(--accent)">1.0 s</span></label>
+              <div class="slider-row"><input type="range" id="ttsPause" min="0.2" max="2" step="0.1" value="1.0"
+                oninput="document.getElementById('pauseVal').textContent=parseFloat(this.value).toFixed(1)+' s'; try{localStorage.setItem('imtalking.pause',this.value)}catch{}"/></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px"><span>0.2 s</span><span>1 s</span><span>2 s</span></div>
             </div>
             <div>
               <label class="field-label">Language</label>
@@ -1312,57 +1506,6 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
             <input type="text" id="audioPath" style="display:none"/>
           </div>
 
-          <!-- Processing Options: card-muted — secondary importance to the user -->
-          <div class="card card-muted step-complete" id="cardStep4">
-            <div class="card-label-row">
-              <span class="step-badge done" id="stepBadge4">✓</span>
-              <div class="card-label">Processing Options</div>
-              <a class="help-icon" title="Help: Processing Options" onclick="sendMsg({type:'open_url', url:HOWTO_URL+'#processing-options'})">?</a>
-            </div>
-            <div class="opts-grid">
-              <div>
-                <label class="field-label" for="optSize">Video Size</label>
-                <select id="optSize">
-                  <option value="720">1280 × 720 (HD)</option>
-                  <option value="1080" selected>1920 × 1080 (Full HD)</option>
-                  <option value="square">1080 × 1080 (square)</option>
-                  <option value="portrait">1080 × 1920 (vertical)</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="optFps">Frame Rate</label>
-                <select id="optFps"><option value="25">25 fps</option><option value="30" selected>30 fps</option></select>
-              </div>
-              <div class="full">
-                <label class="field-label">Expression Scale — <span id="exprVal" style="color:var(--accent)">1.0</span></label>
-                <div class="slider-row">
-                  <input type="range" id="optExpr" min="0.5" max="2.0" step="0.1" value="1.0"/>
-                  <span class="slider-val" id="exprDisp">1.0</span>
-                </div>
-              </div>
-              <div class="full">
-                <label class="field-label">Head Movement — <span id="headVal" style="color:var(--accent)">1.0</span></label>
-                <div class="slider-row">
-                  <input type="range" id="optHead" min="0" max="2" step="0.1" value="1.0"/>
-                  <span class="slider-val" id="headDisp">1.0</span>
-                </div>
-              </div>
-              <div class="full">
-                <label class="field-label" for="optBg">Background</label>
-                <div class="bg-swatches" id="bgSwatches">
-                  <span class="bg-swatch active" data-bg="#ffffff" style="background:#ffffff" title="White"></span>
-                  <span class="bg-swatch" data-bg="#e9edf3" style="background:#e9edf3" title="Light grey"></span>
-                  <span class="bg-swatch" data-bg="#1e2333" style="background:#1e2333" title="Dark"></span>
-                  <span class="bg-swatch" data-bg="#00b140" style="background:#00b140" title="Green screen"></span>
-                  <span class="bg-swatch" data-bg="#0047bb" style="background:#0047bb" title="Blue screen"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div><!-- /right-col -->
-
-        <div class="section-divider"></div>
-
         <div class="generate-section-wrap" id="generateSection">
           <div class="progress-section" id="progressSectionCard">
             <div class="card-label-row" style="margin-bottom:-2px">
@@ -1391,7 +1534,7 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
               <button class="btn btn-secondary" id="btnNewProject" onclick="clearProjectState()" title="Clear all fields and start fresh">✦ New Project</button>
               <button class="btn btn-secondary" id="btnOpenFolder" style="display:none" onclick="doOpenFolder()">📁 Open Folder</button>
               <button class="btn btn-secondary" id="btnPlayVideo"  style="display:none" onclick="doPlayVideo()">▶ Play</button>
-              <button class="btn btn-danger"    id="btnCancel"     style="display:none" onclick="sendMsg({type:'cancel'})">✕ Cancel</button>
+              <button class="btn btn-danger"    id="btnCancel"     style="display:none" onclick="cancelGeneration()">✕ Cancel</button>
               <button class="btn btn-primary"   id="btnGenerate"   onclick="startGeneration()">🎬 Generate Video</button>
             </div>
 
@@ -1414,6 +1557,8 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
             <div class="log-body" id="logBody"><div id="logOutput"></div></div>
           </div>
         </div><!-- /generate-section-wrap -->
+        </div><!-- /right-col -->
+
 
       </div><!-- /main -->
     </div><!-- /tab-new -->
@@ -1963,6 +2108,7 @@ function onAudioFilePicked(msg) {
     document.getElementById('audioFilePreview').classList.add('visible');
   }
   logLine(`[AUDIO] Selected → ${msg.path}`);
+  onAudioChanged();
   updateGenerateBtn();
 }
 
@@ -2046,7 +2192,7 @@ function applyJobSettings(job) {
     }
   }
   if (job.fps)  setSelect('optFps',  String(job.fps));
-  if (job.size) setSelect('optSize', String(job.size));
+  if (job.size) { setSelect('optSize', String(job.size)); applyPreviewShape(); }
   if (job.expression_scale != null) {
     document.getElementById('optExpr').value = job.expression_scale;
     const v = parseFloat(job.expression_scale).toFixed(1);
@@ -2070,8 +2216,8 @@ function setSelect(id, val) {
 function handleMessage(msg) {
   switch (msg.type) {
     case 'images':
+      if (!bgAsked) { bgAsked = true; sendMsg({ type: 'get_backgrounds' }); }
       renderImageGrid(msg.images || []);
-      if (selImage) highlightThumb(selImage);
       break;
     case 'tts_done':
       ttsAudioPath = msg.mp3_path;
@@ -2080,6 +2226,7 @@ function handleMessage(msg) {
       document.getElementById('btnGenerateTts').disabled = false;
       document.getElementById('btnGenerateTts').innerHTML = '🔊&nbsp; Generate Speech Audio';
       logLine(`[TTS] Audio ready → ${msg.mp3_path}`);
+      onAudioChanged();
       toast('Speech audio ready ✓', 'success');
       updateGenerateBtn();
       break;
@@ -2129,8 +2276,16 @@ function handleMessage(msg) {
       logLine(`[TTS] ${msg.message}`);
       break;
     case 'voice_preview':       onVoicePreview(msg);  break;
+    case 'avatar_progress': onAvatarProgress(msg); break;
+    case 'avatar_ready':    onAvatarReady(msg);    break;
+    case 'avatar_error':    onAvatarError(msg);    break;
+    case 'lipsync_progress': onLipsyncProgress(msg); break;
+    case 'backgrounds':      renderBackgrounds(msg.items || []); break;
+    case 'background_added': bgItems = bgItems.filter(x => x.path !== msg.item.path).concat([msg.item]); renderBackgrounds(bgItems); chooseBackground(msg.item.kind, msg.item); break;
+    case 'lipsync_ready':    onLipsyncReady(msg);    break;
+    case 'lipsync_error':    onLipsyncError(msg);    break;
     case 'voice_catalog':        onVoiceCatalog(msg.voices || []); break;
-    case 'voice_catalog_error':  document.getElementById('vcList').innerHTML = `<div class="voice-no-results">${escHtml(msg.message)}</div>`; break;
+    case 'voice_catalog_error':  showVoiceCatalogError(msg.message); break;
     case 'voice_download_progress': onVoiceDownloadProgress(msg.key, msg.pct); break;
     case 'voice_downloaded':
       vcDownloading.delete(msg.key);
@@ -2220,17 +2375,22 @@ function renderImageGrid(images) {
   const grid = document.getElementById('imageGrid');
   document.getElementById('imgCount').textContent =
     images.length ? `${images.length} image${images.length > 1 ? 's' : ''}` : '';
-  if (!images.length) { grid.innerHTML = '<div class="img-empty">No images found.</div>'; return; }
+  imageInfo.clear();
+  if (!images.length) { grid.innerHTML = '<div class="img-empty">No images found.</div>'; selImage = null; selImageName = ''; showAvatar(null); onSelectedImageChanged(); return; }
   grid.innerHTML = images.map(() => `
     <div class="img-thumb">
       <div class="img-delete" title="Delete image">×</div>
       <img loading="lazy"/>
       <div class="img-check">✓</div>
+      <div class="img-avatar"></div>
+      <div class="img-progress"><i></i></div>
     </div>`).join('');
   const thumbs = grid.querySelectorAll('.img-thumb');
   thumbs.forEach((el, i) => {
     const img = images[i];
     el._imgPath = img.path; el._imgName = img.name;
+    imageInfo.set(img.path, { avatar: img.avatar || 'none', avatar_url: img.avatar_url || null, pct: img.pct || 0, error: img.error || null, name: img.name });
+    updateThumbStatus(img.path, el);
     el.querySelector('img').src = img.url;
     el.querySelector('img').alt = img.name;
     el.addEventListener('click', (e) => {
@@ -2251,13 +2411,17 @@ function renderImageGrid(images) {
       }
     });
   });
-  if (selImage) highlightThumb(selImage);
+  if (selImage && !imageInfo.has(selImage)) { selImage = null; selImageName = ''; showAvatar(null); }
+  if (!selImage) autoSelectImage(images);
+  else { highlightThumb(selImage); onSelectedImageChanged(); }
 }
 function selectImage(path, name) {
   document.querySelectorAll('.img-thumb.selected').forEach(el => el.classList.remove('selected'));
   selImage = path; selImageName = name;
   highlightThumb(path);
   document.getElementById('imgSelectedLabel').textContent = `Selected: ${name}`;
+  try { localStorage.setItem('imtalking.lastImage', path); } catch {}
+  onSelectedImageChanged();
   updateGenerateBtn();
 }
 function highlightThumb(path) {
@@ -2268,6 +2432,8 @@ function deleteImage(path, name) {
   logLine(`[LIBRARY] Deleting ${name}…`);
   if (selImage === path) {
     selImage = null; selImageName = '';
+    showAvatar(null);
+    onSelectedImageChanged();
     document.getElementById('imgSelectedLabel').textContent = 'No image selected';
     updateGenerateBtn();
   }
@@ -2278,6 +2444,7 @@ function deleteImage(path, name) {
 // ════════════════════════════════════════════════════════════════════
 function setMode(m) {
   mode = m;
+  setTimeout(onAudioChanged, 0);
   document.getElementById('modeTts').classList.toggle('active',   m === 'tts');
   document.getElementById('modeAudio').classList.toggle('active', m === 'audio');
   document.getElementById('panelTts').classList.toggle('visible',   m === 'tts');
@@ -2299,17 +2466,18 @@ function generateTts() {
   const voice = document.getElementById('ttsVoice').value;
   const pitch = parseInt(document.getElementById('ttsPitch').value, 10);
   const rate  = parseInt(document.getElementById('ttsRate').value,  10);
+  const pause = parseFloat(document.getElementById('ttsPause').value) || 1;
   if (!text) { toast('Enter some text first', ''); return; }
   ttsAudioPath = null;
   document.getElementById('audioPreview').classList.remove('visible');
   document.getElementById('btnGenerateTts').disabled = true;
   document.getElementById('btnGenerateTts').innerHTML = '⏳&nbsp; Generating…';
-  sendMsg({ type: 'generate_tts', text, voice, pitch, rate });
-  logLine(`[TTS] voice:${voice} pitch:${pitch}Hz rate:${rate}%`);
+  sendMsg({ type: 'generate_tts', text, voice, pitch, rate, pause });
+  logLine(`[TTS] voice:${voice} pitch:${pitch}Hz rate:${rate}% pause:${pause}s`);
 }
 function updateGenerateBtn() {
   updateTtsBtn();
-  const hasImage = !!selImage;
+  const hasImage = !!selImage && imageInfo.get(selImage)?.avatar === 'ready';   // the photo's avatar is made
   const hasAudio = mode === 'tts'
     ? !!ttsAudioPath
     : document.getElementById('audioPath').value.trim().length > 0;
@@ -2344,7 +2512,7 @@ function updateGenerateBtn() {
   // Generate stays enabled while running — subsequent clicks auto-queue
   const btnGenerate = document.getElementById('btnGenerate');
   const wasDisabled = btnGenerate.disabled;
-  const nowReady    = hasImage && hasAudio && connected;
+  const nowReady    = hasImage && hasAudio && connected && !renderJob;   // one video at a time
   btnGenerate.disabled = !nowReady;
 
   // First time everything lines up this session: draw the eye to
@@ -2358,46 +2526,219 @@ function updateGenerateBtn() {
     card.addEventListener('animationend', () => card.classList.remove('ready-pulse'), { once: true });
   }
 }
-function startGeneration() {
-  if (!selImage) { toast('Select a source image first', ''); return; }
-  const audioPath = mode === 'tts'
-    ? ttsAudioPath
-    : document.getElementById('audioPath').value.trim();
-  if (!audioPath) { toast(mode==='tts' ? 'Generate speech audio first' : 'Choose an audio file first', ''); return; }
+// ════════════════════════════════════════════════════════════════════
+//  LIP-SYNC + VIDEO
+//  The app turns the speech into a 60 fps lip-sync track (NeuroSync, as soon as the speech exists); the page
+//  plays it on the avatar (Play) and renders the video itself, frame by frame, at the chosen size (Generate);
+//  the MP4 goes to the app, which keeps it in Videos\ImTalking and lists it under Projects.
+// ════════════════════════════════════════════════════════════════════
+const lipsyncs = new Map();        // audio path -> { state: working|ready|error, pct, csvText, siteOrigin, message, waiters: [] }
+let renderJob = null;              // { abort: AbortController } while a video is being made
 
-  const pitch    = parseInt(document.getElementById('ttsPitch').value, 10);
-  const rate     = parseInt(document.getElementById('ttsRate').value,  10);
-  const enhancer = false;
-  const view     = window.lamAvatar?.getView?.() || null;     // the angle chosen in the preview
+const VIDEO_SIZES = { '720': [1280, 720], '1080': [1920, 1080], square: [1080, 1080], portrait: [1080, 1920] };
 
-  sendMsg({
-    type: 'generate', image_path: selImage, audio_path: audioPath,
-    fps: parseInt(document.getElementById('optFps').value, 10),
-    size: document.getElementById('optSize').value,
-    expression_scale: parseFloat(document.getElementById('optExpr').value),
-    head_motion: parseFloat(document.getElementById('optHead').value),
-    background: currentBackground, view, pitch, rate,
-  });
+/** the speech the video will use: { path (library path), url, name } or null */
+function currentAudio() {
+  if (mode === 'tts') {
+    if (!ttsAudioPath) return null;
+    return { path: ttsAudioPath, url: document.getElementById('audioPlayer').src, name: '' };
+  }
+  const p = document.getElementById('audioPath').value.trim();
+  if (!p) return null;
+  return { path: p, url: document.getElementById('audioFilePlayer').src,
+           name: document.getElementById('audiofileNameText').textContent || '' };
+}
 
-  if (!isRunning) {
-    hideRestoreBanner();
-    document.getElementById('resultCard').classList.remove('visible');
-    document.getElementById('progressStatus').style.color = '';
-    document.getElementById('btnOpenFolder').style.display = 'none';
-    document.getElementById('btnPlayVideo').style.display  = 'none';
-    document.getElementById('overallWrap').classList.remove('visible');
-    document.getElementById('segmentDivider').classList.remove('visible');
-    document.getElementById('overallFill').style.width = '0%';
-    lastVideoPath = null;
-    setRunning(true);
-    setProgress(0, 'Starting…', 'Request sent to WPF…', true);
-    logLine('[GENERATE] Request sent' + (enhancer ? ' (+enhancer gfpgan)' : ''));
-  } else {
-    // Job silently queued — will start automatically when current one finishes
-    toast('Added to queue — will start automatically', 'success');
-    logLine('[GENERATE] Queued' + (enhancer ? ' (+enhancer gfpgan)' : ''));
+/** resolves with { csvText, siteOrigin } for an audio file; asks the app once per file */
+function ensureLipsync(path) {
+  let e = lipsyncs.get(path);
+  if (e && e.state === 'ready') return Promise.resolve(e);
+  if (!e || e.state === 'error') {
+    e = { state: 'working', pct: 0, waiters: [] };
+    lipsyncs.set(path, e);
+    if (!sendMsg({ type: 'lipsync', audio_path: path })) { e.state = 'error'; e.message = 'Not connected to the app.'; }
+  }
+  if (e.state === 'error') return Promise.reject(new Error(e.message));
+  return new Promise((res, rej) => e.waiters.push({ res, rej }));
+}
+
+function onLipsyncProgress(msg) {
+  const e = lipsyncs.get(msg.audio_path);
+  if (!e) return;
+  e.pct = msg.pct || 0;
+  e.onPct?.(e.pct);
+  updatePlayBtn();
+}
+async function onLipsyncReady(msg) {
+  const e = lipsyncs.get(msg.audio_path) || { waiters: [] };
+  lipsyncs.set(msg.audio_path, e);
+  try {
+    const r = await fetch(msg.csv_url);
+    if (!r.ok) throw new Error(`lip-sync file: HTTP ${r.status}`);
+    e.csvText = await r.text();
+    e.siteOrigin = msg.site_origin || new URL(msg.csv_url).origin;
+    e.state = 'ready';
+    logLine(`[LIPSYNC] ready (${e.csvText.split('\n').length - 1} frames)`);
+    e.waiters.splice(0).forEach(w => w.res(e));
+  } catch (err) {
+    e.state = 'error'; e.message = String(err.message || err);
+    e.waiters.splice(0).forEach(w => w.rej(new Error(e.message)));
+  }
+  applyTrackToAvatar();
+  updatePlayBtn();
+}
+function onLipsyncError(msg) {
+  const e = lipsyncs.get(msg.audio_path) || { waiters: [] };
+  e.state = 'error'; e.message = msg.message || 'Lip-sync failed.';
+  lipsyncs.set(msg.audio_path, e);
+  logLine(`[LIPSYNC] ${e.message}`);
+  e.waiters.splice(0).forEach(w => w.rej(new Error(e.message)));
+  updatePlayBtn();
+}
+
+/** new speech: start its lip-sync now, so Play and Generate don't wait for it later */
+function onAudioChanged() {
+  const a = currentAudio();
+  window.lamAvatar?.stop?.();
+  if (a) ensureLipsync(a.path).catch(() => {});
+  applyTrackToAvatar();
+  updatePlayBtn();
+}
+
+/** the avatar on screen gets the lip-sync of the current speech (or none) */
+function applyTrackToAvatar() {
+  const av = window.lamAvatar;
+  if (!av || renderJob) return;
+  const a = currentAudio(), e = a && lipsyncs.get(a.path);
+  const want = e && e.state === 'ready' ? a.path : null;
+  if (av._trackFor === want) return;
+  av.setTrack(want ? e.csvText : null);
+  av._trackFor = want;
+}
+
+function updatePlayBtn() {
+  const btn = document.getElementById('previewPlayBtn');
+  const av = window.lamAvatar, a = currentAudio(), e = a && lipsyncs.get(a.path);
+  if (renderJob) { btn.disabled = true; btn.textContent = '● Rendering…'; return; }
+  if (av?.playing) { btn.disabled = false; btn.textContent = '■ Stop'; btn.title = 'Stop'; return; }
+  btn.textContent = '▶ Play';
+  if (!a) { btn.disabled = true; btn.title = 'Make the speech first'; return; }
+  if (!av) { btn.disabled = true; btn.title = 'Choose an avatar'; return; }
+  if (e?.state === 'working') { btn.disabled = true; btn.textContent = `⏳ Lip-sync ${e.pct || 0}%`; btn.title = 'Matching the mouth to the voice'; return; }
+  btn.disabled = false;
+  btn.title = e?.state === 'error' ? `Lip-sync failed: ${e.message} (click to try again)` : 'Play the speech on the avatar';
+}
+
+document.getElementById('previewPlayBtn').addEventListener('click', async () => {
+  const av = window.lamAvatar, a = currentAudio();
+  if (!av || !a) return;
+  if (av.playing) { av.stop(); updatePlayBtn(); return; }
+  try {
+    updatePlayBtn();
+    await ensureLipsync(a.path);
+    applyTrackToAvatar();
+    await av.play(a.url);
+  } catch (err) { toast(`Can't play: ${err.message || err}`, 'error'); }
+  updatePlayBtn();
+});
+
+function videoTitle() {
+  const a = currentAudio();
+  if (mode === 'tts') {
+    const t = document.getElementById('ttsText').value.trim().replace(/\s+/g, ' ');
+    if (t) return t.split(' ').slice(0, 6).join(' ');
+  }
+  return (a?.name || selImageName || 'ImTalking video').replace(/\.[a-z0-9]+$/i, '');
+}
+
+async function startGeneration() {
+  if (renderJob) return;
+  const info = selImage ? imageInfo.get(selImage) : null;
+  if (!info || info.avatar !== 'ready') { toast('Choose a photo whose avatar is ready', ''); return; }
+  const audio = currentAudio();
+  if (!audio) { toast(mode === 'tts' ? 'Generate speech audio first' : 'Choose an audio file first', ''); return; }
+  const av = window.lamAvatar;
+  if (!av || avatarLoadingUrl) { toast('Wait until the avatar is shown in the Live Preview', ''); return; }
+
+  const dur = mode === 'tts' ? document.getElementById('audioPlayer').duration : document.getElementById('audioFilePlayer').duration;
+  if (dur > MAX_VIDEO_SECONDS) { toast(`The speech is ${Math.ceil(dur / 60)} minutes long: a video can be 10 minutes at most.`, 'error'); return; }
+  const sizeKey = document.getElementById('optSize').value;
+  const [W, H] = VIDEO_SIZES[sizeKey] || VIDEO_SIZES['1080'];
+  const fps = parseInt(document.getElementById('optFps').value, 10) || 30;
+
+  hideRestoreBanner();
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('progressStatus').style.color = '';
+  document.getElementById('btnOpenFolder').style.display = 'none';
+  document.getElementById('btnPlayVideo').style.display  = 'none';
+  lastVideoPath = null;
+  renderJob = { abort: new AbortController() };
+  const signal = renderJob.abort.signal;
+  setRunning(true);
+  updatePlayBtn();
+  av.stop();
+  const t0 = performance.now();
+  try {
+    setProgress(2, 'Lip-sync', 'Matching the mouth to the voice…', false);
+    const pending = lipsyncs.get(audio.path);
+    if (pending) pending.onPct = pct => setProgress(2 + pct * 0.13, 'Lip-sync', `Matching the mouth to the voice… ${pct}%`, false);
+    const ls = await ensureLipsync(audio.path);
+    if (signal.aborted) throw new DOMException('Stopped.', 'AbortError');
+    av.setTrack(ls.csvText); av._trackFor = audio.path;
+
+    logLine(`[VIDEO] ${W}×${H}, ${fps} fps`);
+    setProgress(15, 'Rendering', 'Rendering the video…', false);
+    const blob = await av.exportMp4({
+      audioUrl: audio.url, width: W, height: H, fps, background: backgroundForVideo(), maxSeconds: MAX_VIDEO_SECONDS, signal,
+      onProgress: (d, n, total) => setProgress(15 + d * 80, 'Rendering', `Rendering frame ${n} of ${total}`, false, n, total),
+    });
+
+    setProgress(96, 'Saving', 'Saving the video…', false);
+    const file = `cache/render/${Date.now().toString(36)}.mp4`;
+    const r = await fetch(`${ls.siteOrigin}/library/${file}`, { method: 'PUT', body: blob, headers: { 'content-type': 'video/mp4' }, signal });
+    if (!r.ok) throw new Error(`The app did not take the video (HTTP ${r.status}).`);
+    const secs = ((performance.now() - t0) / 1000).toFixed(0);
+    logLine(`[VIDEO] ${(blob.size / 1048576).toFixed(1)} MB in ${secs} s`);
+    sendMsg({
+      type: 'video_saved', file, title: videoTitle(),
+      text: mode === 'tts' ? document.getElementById('ttsText').value : '',
+      voice: mode === 'tts' ? document.getElementById('ttsVoice').value : '',
+      mode, outputSize: `${W}×${H}`, size: sizeKey, fps,
+      image_path: selImage, image_name: selImageName, audio_path: audio.path, audio_name: audio.name,
+      expression_scale: parseFloat(document.getElementById('optExpr').value),
+      head_motion: parseFloat(document.getElementById('optHead').value),
+      background: currentBackground, background_file: bgChoice.path || null, framing: framingNow(), view: av.getView?.() || null,
+      pitch: parseInt(document.getElementById('ttsPitch').value, 10), rate: parseInt(document.getElementById('ttsRate').value, 10),
+    });
+    // the app answers 'done' when the file is in Videos\ImTalking
+  } catch (err) {
+    setRunning(false);
+    if (err?.name === 'AbortError') {
+      setProgress(0, '', 'Stopped', false);
+      logLine('[VIDEO] stopped');
+    } else {
+      const m = String(err?.message || err);
+      setProgress(0, '', m, false);
+      document.getElementById('progressStatus').style.color = 'var(--red)';
+      toast(`Error: ${m}`, 'error');
+      logLine(`[ERROR] ${m}`);
+    }
+  } finally {
+    const p = lipsyncs.get(audio.path); if (p) p.onPct = null;
+    renderJob = null;
+    applyTrackToAvatar();
+    updatePlayBtn();
+    updateGenerateBtn();
+    // a photo chosen while rendering: show its avatar now
+    const info2 = selImage ? imageInfo.get(selImage) : null;
+    if (info2?.avatar === 'ready') showAvatar(info2.avatar_url);
   }
 }
+function cancelGeneration() {
+  if (renderJob) renderJob.abort.abort();
+  else sendMsg({ type: 'cancel' });
+}
+
 function setRunning(r) {
   isRunning = r;
   document.getElementById('btnCancel').style.display    = r ? '' : 'none';
@@ -2489,6 +2830,7 @@ document.getElementById('optExpr').addEventListener('input', function() {
   const v = parseFloat(this.value).toFixed(1);
   document.getElementById('exprVal').textContent  = v;
   document.getElementById('exprDisp').textContent = v;
+  if (window.lamAvatar) window.lamAvatar.expression = parseFloat(this.value);
 });
 document.getElementById('optHead').addEventListener('input', function() {
   const v = parseFloat(this.value).toFixed(1);
@@ -2496,12 +2838,105 @@ document.getElementById('optHead').addEventListener('input', function() {
   document.getElementById('headDisp').textContent = v;
   if (window.lamAvatar) window.lamAvatar.headMotion = parseFloat(this.value);
 });
-let currentBackground = '#ffffff';
-document.querySelectorAll('#bgSwatches .bg-swatch').forEach(el => el.addEventListener('click', () => {
-  document.querySelectorAll('#bgSwatches .bg-swatch').forEach(x => x.classList.toggle('active', x === el));
-  currentBackground = el.dataset.bg;
-  document.getElementById('avatarBox').style.background = currentBackground;
-}));
+// ── FRAMING, BACKGROUND, LIMITS ──────────────────────────────────────
+const MAX_VIDEO_SECONDS = 600;        // 10 minutes
+try { const ps = localStorage.getItem('imtalking.pause');
+      if (ps) { document.getElementById('ttsPause').value = ps; document.getElementById('pauseVal').textContent = parseFloat(ps).toFixed(1) + ' s'; } } catch {}
+function framingNow() { return document.getElementById('optFraming').value || 'closeup'; }
+document.getElementById('optFraming').addEventListener('change', () => {
+  window.lamAvatar?.setFraming?.(framingNow());
+  try { localStorage.setItem('imtalking.framing', framingNow()); } catch {}
+});
+try { const f = localStorage.getItem('imtalking.framing'); if (f) document.getElementById('optFraming').value = f; } catch {}
+
+// The background of the preview and the video: a colour, one of the user's pictures or a looping video.
+// Pictures and videos live in the app's library (library\backgrounds), added with the app's file dialog.
+let currentBackground = '#ffffff';          // the colour (also under a picture's or video's transparent edges)
+let bgChoice = { kind: 'color' };           // { kind: 'color' } | { kind: 'image'|'video', path, url, name }
+let bgItems = [];                           // [{ kind, name, path, url }]
+let bgAsked = false;
+
+function showBgTab(kind) {
+  document.querySelectorAll('#bgTabs button').forEach(b => b.classList.toggle('active', b.dataset.kind === kind));
+  document.querySelectorAll('.bg-pane').forEach(p => p.hidden = p.dataset.kind !== kind);
+  document.getElementById('bgNote').textContent = kind === 'color'
+    ? 'Green or blue screen: swap the background later in a video editor.'
+    : kind === 'image' ? 'The picture fills the frame (cropped to fit).'
+    : 'The video fills the frame and loops for as long as the avatar speaks (no sound from it).';
+}
+document.querySelectorAll('#bgTabs button').forEach(b => b.addEventListener('click', () => showBgTab(b.dataset.kind)));
+
+function applyBackground() {
+  const box = document.getElementById('avatarBox'), vid = document.getElementById('bgVideo');
+  box.style.background = currentBackground;
+  if (bgChoice.kind === 'image') box.style.background = `${currentBackground} url("${bgChoice.url}") center / cover no-repeat`;
+  if (bgChoice.kind === 'video') {
+    if (vid.dataset.src !== bgChoice.url) { vid.dataset.src = bgChoice.url; vid.src = bgChoice.url; }
+    vid.hidden = false; vid.play().catch(() => {});
+  } else { vid.hidden = true; vid.pause(); vid.removeAttribute('src'); vid.dataset.src = ''; vid.load(); }
+  document.querySelectorAll('#bgSwatches .bg-swatch').forEach(x =>
+    x.classList.toggle('active', bgChoice.kind === 'color' && (x.dataset.bg || '').toLowerCase() === currentBackground.toLowerCase()));
+  document.querySelectorAll('.bg-file').forEach(x => x.classList.toggle('active', bgChoice.kind !== 'color' && x._path === bgChoice.path));
+  try { localStorage.setItem('imtalking.background', JSON.stringify({ color: currentBackground, kind: bgChoice.kind, path: bgChoice.path || null })); } catch {}
+}
+
+function chooseColor(c) { currentBackground = c; bgChoice = { kind: 'color' }; applyBackground(); }
+function chooseBackground(kind, item) {
+  if (kind === 'color' || !item) { bgChoice = { kind: 'color' }; applyBackground(); return; }
+  bgChoice = { kind, path: item.path, url: item.url, name: item.name };
+  showBgTab(kind);
+  applyBackground();
+}
+
+document.querySelectorAll('#bgSwatches .bg-swatch[data-bg]').forEach(el => el.addEventListener('click', () => chooseColor(el.dataset.bg)));
+document.getElementById('bgCustom').addEventListener('input', e => chooseColor(e.target.value));
+
+function renderBackgrounds(items) {
+  bgItems = items;
+  for (const kind of ['image', 'video']) {
+    const pane = document.getElementById(kind === 'image' ? 'bgImages' : 'bgVideos');
+    pane.innerHTML = '';
+    for (const it of items.filter(x => x.kind === kind)) {
+      const el = document.createElement('div');
+      el.className = 'bg-file'; el.title = it.name; el._path = it.path;
+      el.innerHTML = kind === 'image' ? `<img loading="lazy" alt="">` : `<video muted preload="metadata"></video>`;
+      const media = el.firstElementChild;
+      media.src = kind === 'image' ? it.url : it.url + '#t=0.5';
+      const del = document.createElement('button');
+      del.className = 'bg-del'; del.type = 'button'; del.title = 'Remove'; del.textContent = '×';
+      del.addEventListener('click', ev => {
+        ev.stopPropagation();
+        sendMsg({ type: 'delete_background', path: it.path });
+        if (bgChoice.path === it.path) chooseColor(currentBackground);
+      });
+      el.appendChild(del);
+      el.addEventListener('click', () => chooseBackground(kind, it));
+      pane.appendChild(el);
+    }
+    const add = document.createElement('button');
+    add.className = 'bg-add'; add.type = 'button';
+    add.textContent = kind === 'image' ? '＋ Add picture' : '＋ Add video';
+    add.addEventListener('click', () => { if (!sendMsg({ type: 'pick_background', kind })) toast('Not connected', 'error'); });
+    pane.appendChild(add);
+  }
+  // the choice from last time, once its file is known again
+  if (!bgChoice.path) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('imtalking.background') || 'null');
+      if (saved?.color) currentBackground = saved.color;
+      const it = saved?.path && items.find(x => x.path === saved.path);
+      if (it) { chooseBackground(it.kind, it); return; }
+    } catch {}
+  } else if (!items.some(x => x.path === bgChoice.path)) bgChoice = { kind: 'color' };
+  applyBackground();
+}
+renderBackgrounds([]);
+
+/** what exportMp4 needs: a colour, or { type: 'image'|'video', url } */
+function backgroundForVideo() {
+  return bgChoice.kind === 'color' ? currentBackground : { type: bgChoice.kind, url: bgChoice.url };
+}
+
 // audioPath is set programmatically by onAudioFilePicked() — no input listener needed.
 
 // ════════════════════════════════════════════════════════════════════
@@ -2678,15 +3113,247 @@ function loadVoicesAndFavorites() {
   document.getElementById('voiceList').innerHTML = '<div class="voice-no-results">Loading voices…</div>';
 }
 
+// ── MENU: expanded / folded, as in DeckPersona ───────────────────────
+(() => {
+  const shell = document.getElementById('mainUI');
+  const narrow = () => matchMedia('(max-width: 900px)').matches;
+  function setNav(mode) {
+    shell.classList.toggle('compact', mode === 'compact');
+    if (!narrow()) { try { localStorage.setItem('imtalking.nav', mode); } catch {} }
+  }
+  let saved = null; try { saved = localStorage.getItem('imtalking.nav'); } catch {}
+  setNav(narrow() ? 'compact' : (saved || 'full'));
+  document.getElementById('navToggle').addEventListener('click', () => setNav(shell.classList.contains('compact') ? 'full' : 'compact'));
+  // on a small window the unfolded menu lies over the page: fold it again after a choice
+  document.querySelectorAll('.sidebar .nav-item:not(.nav-toggle)').forEach(n => {
+    const label = n.querySelector('.nav-label')?.textContent.trim();
+    if (label && !n.title) n.title = label;
+    n.addEventListener('click', () => { if (narrow()) setNav('compact'); });
+  });
+  matchMedia('(max-width: 900px)').addEventListener('change', e => {
+    if (e.matches) setNav('compact');
+    else { let m = null; try { m = localStorage.getItem('imtalking.nav'); } catch {} setNav(m || 'full'); }
+  });
+})();
+
+// the preview has the shape of the chosen video
+function applyPreviewShape() {
+  const v = document.getElementById('optSize').value;
+  const [w, h] = v === 'square' ? [1, 1] : v === 'portrait' ? [9, 16] : [16, 9];
+  const box = document.getElementById('avatarBox');
+  box.style.setProperty('--pv-ar', `${w} / ${h}`);
+  box.style.setProperty('--pv-arn', String(w / h));
+}
+document.getElementById('optSize').addEventListener('change', applyPreviewShape);
+applyPreviewShape();
+
+// ── AVATARS: photo -> avatar (made by the app), and the Live Preview ───
+// Each photo in the library has, or gets, an avatar (library/avatars/<name>.zip). The preview shows the selected
+// photo's avatar, each one in its own frame (lamavatar/frame.html): the renderer allows one avatar per page, so
+// switching means a new frame, and the old one is dropped once the new one is on screen.
+const imageInfo = new Map();     // photo path -> { avatar: ready|working|queued|failed|none, avatar_url, pct, error, name }
+let avatarFrame = null, avatarFrameUrl = '', avatarLoadingUrl = '';
+Object.defineProperty(window, 'lamAvatar', {
+  configurable: true,
+  get() { try { return avatarFrame?.contentWindow?.lamAvatar || null; } catch { return null; } },
+});
+
+function setPreviewOverlay(text, { loading = false, dim = false } = {}) {
+  const o = document.getElementById('avatarLoading');
+  if (text == null) { o.classList.remove('show'); return; }
+  document.getElementById('avatarLoadingText').textContent = text;
+  o.classList.add('show');
+  o.classList.toggle('loading', loading);
+  o.classList.toggle('dim', dim);
+  if (loading) document.getElementById('avatarBar').style.width = '0%';
+}
+
+function showAvatar(url) {
+  if (renderJob) return;                         // the video is being made with the avatar on screen
+  const box = document.getElementById('avatarBox');
+  if (!url) {
+    box.querySelectorAll('.avatar-frame').forEach(f => f.remove());
+    avatarFrame = null; avatarFrameUrl = ''; avatarLoadingUrl = '';
+    setPreviewOverlay(selImage ? 'This photo has no avatar yet' : 'Choose an avatar on the left');
+    return;
+  }
+  if (url === avatarFrameUrl || url === avatarLoadingUrl) return;
+  const ui = document.getElementById('mainUI');
+  if (ui && ui.style.display === 'none') {          // the renderer measures its box: wait until it is on screen
+    new MutationObserver((_, mo) => { if (ui.style.display !== 'none') { mo.disconnect(); showAvatar(url); } })
+      .observe(ui, { attributes: true, attributeFilter: ['style'] });
+    return;
+  }
+  box.querySelectorAll('.avatar-frame.loading').forEach(f => f.remove());   // a load that is no longer wanted
+  avatarLoadingUrl = url;
+  const f = document.createElement('iframe');
+  f.className = 'avatar-frame loading';
+  f.title = 'Avatar preview';
+  f.src = 'lamavatar/frame.html?zip=' + encodeURIComponent(url) + '&framing=' + framingNow();
+  box.insertBefore(f, document.getElementById('avatarLoading'));
+  setPreviewOverlay('Loading the avatar…', { loading: true, dim: !!avatarFrame });
+}
+
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || !e.data.lam) return;
+  const frame = [...document.querySelectorAll('.avatar-frame')].find(f => f.contentWindow === e.source);
+  if (!frame || !frame.classList.contains('loading')) return;
+  if (e.data.lam === 'progress') {
+    document.getElementById('avatarBar').style.width = Math.round((e.data.p || 0) * 100) + '%';
+  } else if (e.data.lam === 'ready') {
+    document.querySelectorAll('.avatar-frame').forEach(f => { if (f !== frame) f.remove(); });
+    frame.classList.remove('loading');
+    avatarFrame = frame; avatarFrameUrl = avatarLoadingUrl; avatarLoadingUrl = '';
+    setPreviewOverlay(null);
+    const av = window.lamAvatar;
+    if (av) {
+      av.headMotion = parseFloat(document.getElementById('optHead').value);
+      av.expression = parseFloat(document.getElementById('optExpr').value);
+      av.opts.onPlayEnd = updatePlayBtn;
+      av.audio.addEventListener('playing', updatePlayBtn);
+    }
+    applyTrackToAvatar();
+  } else if (e.data.lam === 'error') {
+    frame.remove(); avatarLoadingUrl = '';
+    setPreviewOverlay(avatarFrame ? null : 'The avatar could not be loaded');
+    toast(`Avatar could not be loaded: ${e.data.message}`, 'error');
+  }
+});
+
+document.getElementById('frontViewBtn').addEventListener('click', () => window.lamAvatar?.resetAngle());
+
+function avatarStatusText(info) {
+  switch (info?.avatar) {
+    case 'ready':   return '3D';
+    case 'working': return `${info.pct || 0}%`;
+    case 'queued':  return 'waiting';
+    case 'failed':  return 'failed';
+    default:        return 'photo';
+  }
+}
+
+function updateThumbStatus(path, el) {
+  el = el || [...document.querySelectorAll('.img-thumb')].find(t => t._imgPath === path);
+  const info = imageInfo.get(path);
+  if (!el || !info) return;
+  const badge = el.querySelector('.img-avatar');
+  badge.className = 'img-avatar ' + (info.avatar || 'none');
+  badge.textContent = avatarStatusText(info);
+  el.title = info.avatar === 'failed' ? `Avatar failed: ${info.error || ''}` : (info.name || '');
+  el.classList.toggle('working', info.avatar === 'working');
+  el.querySelector('.img-progress i').style.width = (info.pct || 0) + '%';
+}
+
+function fmtLeft(s) { if (!s) return ''; s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`; }
+
+// the selected photo: its avatar in the preview, and what the button below the library does
+function onSelectedImageChanged() {
+  const info = selImage ? imageInfo.get(selImage) : null;
+  const btn = document.getElementById('btnMakeAvatar');
+  const text = document.getElementById('avatarMakeText');
+  const bar = document.getElementById('avatarMakeBar');
+  bar.classList.toggle('show', info?.avatar === 'working');
+  bar.querySelector('i').style.width = (info?.pct || 0) + '%';
+  if (!info) {
+    btn.disabled = true; btn.textContent = '🧑 Create avatar from photo';
+    text.textContent = 'A front-facing photo becomes a 3D avatar once (about 2–3 minutes); new photos start by themselves.';
+    return;
+  }
+  switch (info.avatar) {
+    case 'ready':
+      btn.disabled = true; btn.textContent = '✓ Avatar ready';
+      text.textContent = 'Turn the head a little in the Live Preview to find the best angle.';
+      showAvatar(info.avatar_url);
+      break;
+    case 'working':
+      btn.disabled = false; btn.textContent = '✕ Stop';
+      text.textContent = `Creating the avatar… ${info.pct || 0}%${info.left ? ` · about ${fmtLeft(info.left)} left` : ''}${info.stage ? ` · ${info.stage}` : ''}`;
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('Creating this avatar…'); }
+      break;
+    case 'queued':
+      btn.disabled = false; btn.textContent = '✕ Remove from queue';
+      text.textContent = 'Waiting: another avatar is being created first.';
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('Waiting to create this avatar…'); }
+      break;
+    case 'failed':
+      btn.disabled = false; btn.textContent = '↻ Try again';
+      text.textContent = `The avatar could not be created: ${info.error || 'unknown error'}`;
+      if (!avatarLoadingUrl) { showAvatar(null); setPreviewOverlay('The avatar could not be created'); }
+      break;
+    default:
+      btn.disabled = false; btn.textContent = '🧑 Create avatar from photo';
+      text.textContent = 'This photo has no avatar yet: creating it takes about 2–3 minutes, once.';
+      if (!avatarLoadingUrl) showAvatar(null);
+  }
+}
+
+function onMakeAvatarClick() {
+  const info = selImage ? imageInfo.get(selImage) : null;
+  if (!info) return;
+  if (info.avatar === 'working' || info.avatar === 'queued') {
+    sendMsg({ type: 'cancel_avatar', image_path: selImage });
+    info.avatar = 'none'; info.pct = 0;
+  } else {
+    if (!sendMsg({ type: 'create_avatar', image_path: selImage })) { toast('Not connected', 'error'); return; }
+    info.avatar = 'queued'; info.pct = 0;
+  }
+  updateThumbStatus(selImage); onSelectedImageChanged(); updateGenerateBtn();
+}
+
+function onAvatarProgress(msg) {
+  const info = imageInfo.get(msg.path);
+  if (!info) return;
+  info.avatar = msg.stage === 'waiting' ? 'queued' : 'working';
+  info.pct = msg.pct || 0; info.left = msg.seconds_left; info.stage = msg.stage === 'waiting' ? '' : msg.stage;
+  updateThumbStatus(msg.path);
+  if (msg.path === selImage) onSelectedImageChanged();
+}
+
+function onAvatarReady(msg) {
+  const info = imageInfo.get(msg.path);
+  if (!info) { sendMsg({ type: 'get_images' }); return; }
+  info.avatar = 'ready'; info.avatar_url = msg.avatar_url; info.pct = 100;
+  updateThumbStatus(msg.path);
+  toast(`Avatar ready: ${info.name} ✓`, 'success');
+  logLine(`[AVATAR] ${info.name} ready`);
+  if (msg.path === selImage) { onSelectedImageChanged(); updateGenerateBtn(); }
+}
+
+function onAvatarError(msg) {
+  const info = imageInfo.get(msg.path);
+  if (info) { info.avatar = msg.message === 'Stopped.' ? 'none' : 'failed'; info.error = msg.message; info.pct = 0; updateThumbStatus(msg.path); }
+  if (msg.message !== 'Stopped.') { toast(`Avatar failed: ${msg.message}`, 'error'); logLine(`[AVATAR] ${msg.message}`); }
+  if (msg.path === selImage) { onSelectedImageChanged(); updateGenerateBtn(); }
+}
+
+// first list: the photo used last time, else the first one with an avatar
+function autoSelectImage(images) {
+  let last = null;
+  try { last = localStorage.getItem('imtalking.lastImage'); } catch {}
+  const pick = images.find(i => i.path === last) || images.find(i => i.avatar === 'ready');
+  if (pick) selectImage(pick.path, pick.name);
+  else { showAvatar(null); onSelectedImageChanged(); }
+}
+
 // ── MORE VOICES (Piper's catalogue) ─────────────────────────────────
 let vcCatalog = [];
 const vcDownloading = new Map();   // key -> pct
+let vcTimer = null;
 function openVoiceCatalog() {
   document.getElementById('voiceCatalogOverlay').classList.add('open');
-  if (!vcCatalog.length) {
-    document.getElementById('vcList').innerHTML = '<div class="voice-no-results">Loading the voice list…</div>';
-    if (!sendMsg({ type: 'get_voice_catalog' })) toast('Not connected', 'error');
-  }
+  if (!vcCatalog.length) loadVoiceCatalog();
+}
+function loadVoiceCatalog() {
+  document.getElementById('vcList').innerHTML = '<div class="voice-no-results">Loading the voice list…</div>';
+  clearTimeout(vcTimer);
+  if (!sendMsg({ type: 'get_voice_catalog' })) { showVoiceCatalogError('Not connected to the app.'); return; }
+  vcTimer = setTimeout(() => { if (!vcCatalog.length) showVoiceCatalogError('The app did not answer.'); }, 30000);
+}
+function showVoiceCatalogError(message) {
+  clearTimeout(vcTimer);
+  logLine(`[VOICES] ${message}`);
+  document.getElementById('vcList').innerHTML = `<div class="voice-no-results">${escHtml(message)}<br><br>
+    <button class="btn btn-secondary" type="button" onclick="loadVoiceCatalog()">↻ Try again</button></div>`;
 }
 function closeVoiceCatalog() { document.getElementById('voiceCatalogOverlay').classList.remove('open'); }
 document.getElementById('voiceCatalogOverlay').addEventListener('click', e => { if (e.target.id === 'voiceCatalogOverlay') closeVoiceCatalog(); });
@@ -2699,7 +3366,9 @@ function langLabel(lang) {
   return rn ? `${ln} (${rn})` : ln;
 }
 function onVoiceCatalog(list) {
+  clearTimeout(vcTimer);
   vcCatalog = list;
+  if (!list.length) { showVoiceCatalogError('The voice list is empty.'); return; }
   const sel = document.getElementById('vcLang');
   const langs = [...new Set(list.map(v => v.lang))].sort((a, b) => langLabel(a).localeCompare(langLabel(b)));
   const keep = sel.value;
@@ -2740,6 +3409,12 @@ function renderVoiceCatalog() {
   }));
 }
 function onVoiceDownloadProgress(key, pct) {
+  // the chosen voice downloading because it speaks for the first time: show it on the Speech button
+  const av = String(activeVoice || '');
+  if (av.startsWith('piper:') && av.slice(6).split('#')[0] === key) {
+    const b = document.getElementById('btnGenerateTts');
+    if (b.disabled) b.innerHTML = `⬇&nbsp; Downloading the voice… ${pct}%`;
+  }
   const first = !vcDownloading.has(key);
   vcDownloading.set(key, pct);
   const bar = document.querySelector(`#vc-${CSS.escape(key)} .vc-progress i`);
@@ -2832,7 +3507,7 @@ function voiceListRowHtml(v) {
   const genderIcon = v.gender === 'Female' ? '♀' : '♂';
   return `<div class="voice-list-row${isActive}" data-name="${escHtml(v.name)}">
     <span class="voice-list-gender">${genderIcon}</span>
-    <span class="voice-list-label">${escHtml(v.label)}${v.engine === 'windows' ? `<span class="voice-engine-tag">${escHtml(ENGINE_NAMES[v.engine] || v.engine)}</span>` : ''}</span>
+    <span class="voice-list-label">${escHtml(v.label)}${v.engine === 'windows' ? `<span class="voice-engine-tag">${escHtml(ENGINE_NAMES[v.engine] || v.engine)}</span>` : ''}${v.downloadBytes > 0 ? `<span class="voice-engine-tag" title="Downloads once, the first time it speaks">⬇ ${Math.max(1, Math.round(v.downloadBytes / 1048576))} MB</span>` : ''}</span>
     <span class="voice-list-star${starClass}" title="Toggle favorite">★</span>
     <span class="voice-play-btn" title="Preview voice">${PLAY_ICON}</span>
   </div>`;
@@ -3176,25 +3851,6 @@ document.getElementById('voicePreviewAudio').addEventListener('error', () => {
     statusEl.classList.toggle('error', !!isError);
   }
 })();
-</script>
-
-<script type="module">
-  // ── LIVE PREVIEW: the LAM avatar (lamavatar/lam-avatar.js) ──────────
-  import { LamAvatar } from "./lamavatar/lam-avatar.js";
-  const box = document.getElementById("avatarBox");
-  const avatar = new LamAvatar(box, "./lamavatar/avatar.zip", {
-    onProgress: (p) => { const bar = document.getElementById("avatarBar"); if (bar) bar.style.width = Math.round(p * 100) + "%"; },
-  });
-  // the renderer measures its box when it starts: wait until the main UI is on screen
-  const start = () => avatar.load()
-    .then(() => document.getElementById("avatarLoading")?.remove())
-    .catch((err) => { document.getElementById("avatarLoading").textContent = "The avatar could not be loaded."; console.error(err); });
-  const ui = document.getElementById("mainUI");
-  if (ui.style.display !== "none") start();
-  else new MutationObserver((_, mo) => { if (ui.style.display !== "none") { mo.disconnect(); start(); } })
-         .observe(ui, { attributes: true, attributeFilter: ["style"] });
-  document.getElementById("frontViewBtn").addEventListener("click", () => avatar.resetAngle());
-  window.lamAvatar = avatar;
 </script>
 
 <!-- WEB_ONLY_START -->

@@ -5,19 +5,28 @@
 //   await avatar.load();
 //   avatar.setMouth({ jawOpen, mouthClose, mouthFunnel, mouthPucker, mouthSmile });  // every frame while speaking
 //   avatar.setMouth(null);                                                          // silent
+//   avatar.setTrack(csvText);  await avatar.play(audioUrl);  avatar.stop();         // NeuroSync lip-sync (60 fps CSV) with its audio
+//   const blob = await avatar.exportMp4({ audioUrl, width: 1920, height: 1080, fps: 30, background: "#ffffff", onProgress, signal });
 // The avatar always idles on its own: resting expression, blinking, small head motion.
 // Mouth values are smoothed here, so a coarse track (e.g. 20 rows per second) still looks fluid.
 
 import { GaussianSplatRenderer } from "./gaussian-splat-renderer-for-lam.module.js";
+// MP4 writer around the browser's own encoders (WebCodecs): mediabunny (MPL-2.0), the site's copy in /mediabunny, loaded on first export
+const loadMediabunny = () => import("../mediabunny/mediabunny.min.mjs");
 
 // the 52 ARKit shapes, in the renderer's order (it expects every one of them each frame)
 const NAMES = ["browDownLeft", "browDownRight", "browInnerUp", "browOuterUpLeft", "browOuterUpRight", "cheekPuff", "cheekSquintLeft", "cheekSquintRight", "eyeBlinkLeft", "eyeBlinkRight", "eyeLookDownLeft", "eyeLookDownRight", "eyeLookInLeft", "eyeLookInRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookUpLeft", "eyeLookUpRight", "eyeSquintLeft", "eyeSquintRight", "eyeWideLeft", "eyeWideRight", "jawForward", "jawLeft", "jawOpen", "jawRight", "mouthClose", "mouthDimpleLeft", "mouthDimpleRight", "mouthFrownLeft", "mouthFrownRight", "mouthFunnel", "mouthLeft", "mouthLowerDownLeft", "mouthLowerDownRight", "mouthPressLeft", "mouthPressRight", "mouthPucker", "mouthRight", "mouthRollLower", "mouthRollUpper", "mouthShrugLower", "mouthShrugUpper", "mouthSmileLeft", "mouthSmileRight", "mouthStretchLeft", "mouthStretchRight", "mouthUpperUpLeft", "mouthUpperUpRight", "noseSneerLeft", "noseSneerRight", "tongueOut"];
 
 // how far the visitor may turn the avatar with the mouse
 const YAW_DEG = 8, PITCH_DEG = 4;
-// framing: head and shoulders, centred (LAM heads stand about 1.5-1.8 m high in their own scene)
-const LOOK_AT = [0, 1.615, 0];
-const CAMERA = [0, 1.64, 0.52];
+// framings: a portrait lens (20°) from about 1 m, the camera at eye height (the eyes are at y = 1.678 in every
+// LAM avatar: the head is the FLAME template). A wide lens close to the face (the old 50° at 42 cm) makes the head
+// look tilted back: the forehead and the top of the hair shrink away from the camera.
+const EYE_Y = 1.678, FOV = 20;
+export const FRAMINGS = {
+  closeup:   { fov: FOV, lookAt: [0, EYE_Y - 0.035, 0], camera: [0, EYE_Y, 1.021] },   // the face fills the picture (default)
+  shoulders: { fov: FOV, lookAt: [0, EYE_Y - 0.060, 0], camera: [0, EYE_Y, 1.361] },   // head and shoulders
+};   // no wider shot: LAM avatars end just below the shoulders
 
 // resting expression: lips gently closed, a hint of a smile. Lip-closing shapes fade out while the jaw opens.
 const REST = { mouthPressLeft: 0.2, mouthPressRight: 0.2, mouthSmileLeft: 0.06, mouthSmileRight: 0.06 };
@@ -51,6 +60,42 @@ export class LamAvatar {
     this.headMotion = opts.headMotion ?? 1;
     this.bones = [];
     this.nextBlink = 2 + Math.random() * 3;
+    this.framing = FRAMINGS[opts.framing] ? opts.framing : "closeup";
+    this.expression = opts.expression ?? 1;  // scales the lip-sync track (the page's "Expression Scale")
+    this.track = null;                     // { fps, frames: [[52 values in NAMES order]] }
+    this.audio = new Audio();
+    this.audio.addEventListener("ended", () => this.opts.onPlayEnd?.());
+    this.exportT = null;                   // while exporting, time comes from the frame number
+  }
+
+  // ---------- lip-sync track (NeuroSync / LiveLink CSV: Timecode,BlendshapeCount,EyeBlinkLeft,...) ----------
+  setTrack(csvText, fps = 60) {
+    if (!csvText) { this.track = null; return; }
+    const lines = csvText.trim().split(/\r?\n/);
+    const head = lines[0].split(",").map(h => h.trim().toLowerCase());
+    const idx = NAMES.map(n => head.indexOf(n.toLowerCase()));
+    const frames = lines.slice(1).map(l => { const c = l.split(","); return idx.map(j => (j >= 0 ? parseFloat(c[j]) || 0 : 0)); });
+    this.track = { fps, frames };
+  }
+  get trackSeconds() { return this.track ? this.track.frames.length / this.track.fps : 0; }
+  /** plays the audio with the lip-sync track from the start */
+  async play(audioUrl) {
+    if (audioUrl && this.audio.src !== new URL(audioUrl, location.href).href) this.audio.src = audioUrl;
+    this.audio.currentTime = 0;
+    await this.audio.play();
+  }
+  stop() { this.audio.pause(); this.audio.currentTime = 0; }
+  get playing() { return !this.audio.paused && !this.audio.ended; }
+  now() { return this.exportT ?? performance.now() / 1000; }
+  trackTime() {
+    if (this.exportT != null) return this.exportT;
+    return this.playing ? this.audio.currentTime : null;
+  }
+  trackRow(t) {
+    const tr = this.track;
+    if (!tr || t == null || !tr.frames.length) return null;
+    const i = Math.floor(t * tr.fps);
+    return i >= 0 && i < tr.frames.length ? tr.frames[i] : null;
   }
 
   /** resolves when the avatar is fully loaded and drawn */
@@ -98,7 +143,7 @@ export class LamAvatar {
 
   // ---------- called by the renderer once per frame ----------
   frame() {
-    const t = performance.now() / 1000;
+    const t = this.now();
     const sorting = !!this.renderer?.viewer?.sortRunning;          // count finished splat sorts
     if (this.counts && this.wasSorting && !sorting) this.counts.sorts++;
     this.wasSorting = sorting;
@@ -112,11 +157,18 @@ export class LamAvatar {
       this.mouth[k] += (g - this.mouth[k]) * (1 - Math.exp(-dt / tau));
     }
     const m = this.mouth;
-
+    const row = this.trackRow(this.trackTime());
+    let out, jaw;
+    if (row) {
+      // NeuroSync lip-sync: every shape of the row, scaled by the page's Expression Scale
+      out = {};
+      NAMES.forEach((n, k) => { if (row[k]) out[n] = row[k] * this.expression; });
+      jaw = out.jawOpen ?? 0;
+    } else {
     // page track (5 values) -> ARKit shapes of the avatar. Scaled down: the track's full values open the
     // avatar's mouth much wider than real speech.
-    const jaw = m.jawOpen * 0.55;
-    const out = {
+    jaw = m.jawOpen * 0.55;
+    out = {
       jawOpen: jaw,
       mouthLowerDownLeft: jaw * 0.5, mouthLowerDownRight: jaw * 0.5,      // lower lip follows the jaw (teeth show)
       mouthFunnel: m.mouthFunnel * 0.6,
@@ -124,6 +176,7 @@ export class LamAvatar {
       mouthSmileLeft: m.mouthSmile * 0.45, mouthSmileRight: m.mouthSmile * 0.45,
       mouthPressLeft: m.mouthClose * 0.5, mouthPressRight: m.mouthClose * 0.5,   // "p b m": lips pressed
     };
+    }
 
     // resting expression underneath
     const fade = Math.max(0, 1 - 2.5 * jaw);
@@ -142,12 +195,206 @@ export class LamAvatar {
     return full;
   }
 
+  // ---------- video: render frame by frame at a fixed time step and encode an MP4 in the page ----------
+  // The library's own loop (requestAnimationFrame + wall clock) is stopped. For each frame we do what its render()
+  // does, with dt = 1/fps, at the video's own size, and copy the canvas to the encoder in the same task.
+  /** resolves when the splat sort (in its worker) is idle, so a frame is drawn with its own depth order */
+  async sortIdle(maxMs = 1500) {
+    const v = this.renderer.viewer, t0 = performance.now();
+    while (v.sortRunning && performance.now() - t0 < maxMs) await new Promise(res => setTimeout(res, 1));
+  }
+  async stepFrame(dt) {
+    const r = this.renderer, v = r.viewer;
+    await this.sortIdle();                     // a sort still running would make update() skip this frame's sort
+    r.chatState = "Idle";
+    r.expressionData = r.updateBS(this.frame());
+    if (r.mixer) r.mixer.update(dt);
+    if (r.motioncfg) {
+      for (const k in r.expressionData) {
+        const off = r.motioncfg.offset[k], sc = r.motioncfg.scale[k];
+        if (off !== undefined && sc !== undefined) r.expressionData[k] = r.expressionData[k] * sc + off;
+      }
+    }
+    r.setExpression();
+    v.update(v.renderer, v.camera);            // moves the splats and starts their sort
+    await this.sortIdle();
+    v.render();
+  }
+
+  /** the viewer renders at exactly w x h (device pixels) until the returned function is called */
+  renderAtSize(w, h) {
+    const v = this.renderer.viewer, gl = v.renderer, mesh = v.splatMesh;
+    const saved = { dims: v.getRenderDimensions, vdpr: v.devicePixelRatio, mdpr: mesh?.devicePixelRatio, pr: gl.getPixelRatio() };
+    v.resizeObserver?.disconnect();
+    v.getRenderDimensions = (o) => { o.x = w; o.y = h; };
+    v.devicePixelRatio = 1;
+    if (mesh) mesh.devicePixelRatio = 1;
+    gl.setPixelRatio(1);
+    gl.setSize(w, h, false);
+    return () => {
+      v.getRenderDimensions = saved.dims;
+      v.devicePixelRatio = saved.vdpr;
+      if (mesh) mesh.devicePixelRatio = saved.mdpr;
+      gl.setPixelRatio(saved.pr);
+      const d = { x: 0, y: 0 }; v.getRenderDimensions(d);
+      gl.setSize(d.x, d.y, false);
+      v.resizeObserver?.observe(v.rootElement);
+    };
+  }
+
+  /**
+   * @param o { audioUrl, width, height, fps, tail (s of silence after the voice), maxSeconds,
+   *            background: "#rrggbb" | { type: "image", url } | { type: "video", url } (filled to the frame, a video loops),
+   *            onProgress(done 0..1, frame, total), signal (AbortSignal) }
+   * @returns Blob (video/mp4)
+   */
+  async exportMp4(o) {
+    if (!this.track) throw new Error("No lip-sync track.");
+    const r = this.renderer, v = r?.viewer;
+    if (!v) throw new Error("The avatar is not loaded.");
+    if (!window.isSecureContext || !("VideoEncoder" in window)) throw new Error("This browser can't encode video (WebCodecs).");
+    const mb = await loadMediabunny();
+    const fps = o.fps || 30, W = (o.width || 1280) & ~1, H = (o.height || 720) & ~1;
+
+    // the audio, decoded at 48 kHz, with a short silence at the end so the last word isn't cut
+    const bytes = await (await fetch(o.audioUrl)).arrayBuffer();
+    const ac = new OfflineAudioContext(1, 48000, 48000);
+    const voice = await ac.decodeAudioData(bytes);
+    const tail = o.tail ?? 0.4;
+    const pcm = new AudioBuffer({ numberOfChannels: voice.numberOfChannels, sampleRate: 48000,
+                                  length: Math.ceil((voice.duration + tail) * 48000) });
+    for (let c = 0; c < voice.numberOfChannels; c++) pcm.copyToChannel(voice.getChannelData(c), c);
+    if (o.maxSeconds && voice.duration > o.maxSeconds)
+      throw new Error(`The speech is ${Math.ceil(voice.duration / 60)} minutes long: a video can be ${Math.round(o.maxSeconds / 60)} minutes at most.`);
+    const total = Math.max(1, Math.round(pcm.duration * fps));
+
+    const vcodec = await mb.getFirstEncodableVideoCodec(["avc", "hevc", "vp9", "av1"], { width: W, height: H });
+    const acodec = await mb.getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: pcm.numberOfChannels, sampleRate: 48000 });
+    if (!vcodec || !acodec) throw new Error(`No encoder on this PC for ${W}x${H} (video: ${vcodec ?? "none"}, audio: ${acodec ?? "none"}).`);
+
+    const out = document.createElement("canvas");
+    out.width = W; out.height = H;
+    const ctx = out.getContext("2d");
+    const bg = await this.backgroundPainter(o.background, W, H, fps, total, mb);
+    const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: "in-memory" }), target: new mb.BufferTarget() });
+    const video = new mb.CanvasSource(out, { codec: vcodec, bitrate: mb.QUALITY_HIGH, keyFrameInterval: 2 });
+    output.addVideoTrack(video, { frameRate: fps });
+    const audio = new mb.AudioBufferSource({ codec: acodec, bitrate: mb.QUALITY_HIGH });
+    output.addAudioTrack(audio);
+    await output.start();
+    await audio.add(pcm);
+    audio.close();
+
+    this.stop();
+    cancelAnimationFrame(v.requestFrameId);
+    this.nextBlink = 1.2;                                // blinks on the video's own clock
+    const restoreSize = this.renderAtSize(W, H);
+    const gl = v.renderer.domElement;
+    // one display frame per video frame lets the splat sort (in a worker) keep up; the timer keeps going if the
+    // window is hidden and the browser stops drawing
+    const tick = () => new Promise(res => { let done = false; const go = () => { if (!done) { done = true; res(); } };
+                                           requestAnimationFrame(go); setTimeout(go, 50); });
+    // the avatar's fade-in ("scene reveal") goes on a step per update: finish it, then a few unrecorded frames
+    const mesh = v.splatMesh;
+    if (mesh) {
+      const full = mesh.visibleRegionBufferRadius || mesh.maxSplatDistanceFromSceneCenter || mesh.visibleRegionRadius;
+      mesh.visibleRegionRadius = mesh.visibleRegionFadeStartRadius = full;
+      if (mesh.firstRenderTime > 0) mesh.firstRenderTime = performance.now() - 60000;
+    }
+    this.exportT = 0;
+    // warm-up frames, until the avatar is really on the canvas (right after loading, the first draws can be empty)
+    const probe = document.createElement("canvas"); probe.width = probe.height = 16;
+    const pctx = probe.getContext("2d", { willReadFrequently: true });
+    for (let k = 0; k < 40; k++) {
+      await tick(); await this.stepFrame(0);
+      if (k < 2) continue;
+      pctx.clearRect(0, 0, 16, 16); pctx.drawImage(gl, 0, 0, 16, 16);
+      const px = pctx.getImageData(0, 0, 16, 16).data;
+      let drawn = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 20) drawn++;
+      if (drawn > 4) break;
+    }
+    let pending = null;
+    try {
+      for (let n = 0; n < total; n++) {
+        if (o.signal?.aborted) throw new DOMException("Stopped.", "AbortError");
+        await tick();
+        this.exportT = n / fps;
+        await this.stepFrame(1 / fps);
+        await bg.paint(ctx, n);                          // under the half-transparent edges of the splats
+        ctx.drawImage(gl, 0, 0, W, H);                   // same task as the render: the frame is still there
+        if (pending) await pending;
+        pending = video.add(n / fps, 1 / fps);           // the canvas is copied now, encoding runs meanwhile
+        if (n % 5 === 0) o.onProgress?.(n / total, n, total);
+      }
+      if (pending) await pending;
+      video.close();
+      await output.finalize();
+    } catch (e) {
+      await output.cancel().catch(() => {});
+      throw e;
+    } finally {
+      bg.close();
+      this.exportT = null;
+      this.nextBlink = performance.now() / 1000 + 2;
+      restoreSize();
+      r.clock?.getDelta();                               // no jump in the idle motion after the pause
+      r.render();                                        // the library's live loop again
+    }
+    o.onProgress?.(1, total, total);
+    return new Blob([output.target.buffer], { type: "video/mp4" });
+  }
+
+  /** draws the video's background for frame n: a colour, a picture (cover) or a looping video (cover, frame-exact) */
+  async backgroundPainter(bg, W, H, fps, total, mb) {
+    const cover = (ctx, img, iw, ih) => {
+      const k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    };
+    if (bg && bg.type === "image") {
+      const img = await createImageBitmap(await (await fetch(bg.url)).blob());
+      return { paint: (ctx) => { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); cover(ctx, img, img.width, img.height); },
+               close: () => img.close() };
+    }
+    if (bg && bg.type === "video") {
+      const input = new mb.Input({ source: new mb.BlobSource(await (await fetch(bg.url)).blob()), formats: mb.ALL_FORMATS });
+      const track = await input.getPrimaryVideoTrack();
+      if (!track || !(await track.canDecode())) throw new Error("This background video can't be decoded here: use an MP4 (H.264) or WebM video.");
+      const first = await track.getFirstTimestamp(), dur = Math.max(0.04, (await track.computeDuration()) - first);
+      // one pass in time order, looping: frame n shows the video at (n / fps) modulo its length
+      function* times() { for (let n = 0; n < total; n++) yield first + ((n / fps) % dur); }
+      const sink = new mb.CanvasSink(track, { width: W, height: H, fit: "cover", poolSize: 2 });
+      const it = sink.canvasesAtTimestamps(times());
+      let last = null;
+      return {
+        paint: async (ctx) => {
+          const r = await it.next();
+          if (!r.done && r.value) last = r.value.canvas;
+          ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+          if (last) ctx.drawImage(last, 0, 0, W, H);
+        },
+        close: () => { try { it.return?.(); } catch { } try { input.dispose?.(); } catch { } },
+      };
+    }
+    const color = typeof bg === "string" && bg ? bg : "#ffffff";
+    return { paint: (ctx) => { ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); }, close: () => {} };
+  }
+
   // ---------- camera: a few degrees of turn only, no zoom, no pan ----------
+  /** "closeup" | "shoulders" | "wide": moves the camera there, facing the avatar */
+  setFraming(name) {
+    if (!FRAMINGS[name]) return;
+    this.framing = name;
+    this.limitCamera();
+  }
   limitCamera() {
     const v = this.renderer?.viewer, c = v?.controls;
     if (!c) return;
-    c.target.set(...LOOK_AT);
-    v.camera.position.set(...CAMERA);
+    const f = FRAMINGS[this.framing];
+    if (v.camera.isPerspectiveCamera && v.camera.fov !== f.fov) { v.camera.fov = f.fov; v.camera.updateProjectionMatrix(); }
+    c.minAzimuthAngle = c.minPolarAngle = -Infinity; c.maxAzimuthAngle = c.maxPolarAngle = Infinity;
+    c.minPolarAngle = 0; c.maxPolarAngle = Math.PI;
+    c.target.set(...f.lookAt);
+    v.camera.position.set(...f.camera);
     c.update();
     const az = c.getAzimuthalAngle(), pol = c.getPolarAngle(), d = Math.PI / 180;
     c.minAzimuthAngle = az - YAW_DEG * d; c.maxAzimuthAngle = az + YAW_DEG * d;

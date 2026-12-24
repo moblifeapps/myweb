@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Avatar</title>
+<!--
+  One LAM avatar, shown inside a page (an <iframe>). The renderer keeps a single instance per page, so a page that
+  switches avatars (imtalking_app.html) loads each one in a new frame, and the old frame takes everything it used
+  with it.
+    frame.html?zip=<url of the avatar .zip>&framing=closeup|shoulders|wide
+  Tells the page (postMessage, same origin):  { lam: "progress", p }  { lam: "ready" }  { lam: "error", message }
+  The page uses the avatar through this frame's window.lamAvatar (lam-avatar.js).
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #avatar { position: absolute; inset: 0; }
+  #avatar canvas { display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+</style>
+</head>
+<body>
+<div id="avatar"></div>
+<script type="module">
+  import { LamAvatar } from "./lam-avatar.js";
+  const tell = (msg) => { try { parent.postMessage({ lam: msg.lam, ...msg }, location.origin); } catch { } };
+  const q = new URLSearchParams(location.search), zip = q.get("zip");
+  if (!zip) tell({ lam: "error", message: "No avatar given." });
+  else {
+    const avatar = new LamAvatar(document.getElementById("avatar"), zip, { framing: q.get("framing") || "closeup", onProgress: (p) => tell({ lam: "progress", p }) });
+    window.lamAvatar = avatar;
+    avatar.load()
+      .then(() => tell({ lam: "ready" }))
+      .catch((err) => { console.error(err); tell({ lam: "error", message: String(err && err.message || err) }); });
+  }
+</script>
+</body>
+</html>
