@@ -15,6 +15,36 @@
 <script defer src="/rwrd/rewarded-paywall.js?v=6"></script>
 -->
 
+<!-- rewarded lock (click-only: no ad request unless the user clicks Unlock) -->
+<script>
+(function(){try{
+  var ua=navigator.userAgent||"";
+  if(navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|mediapartners/i.test(ua))return;
+  var s=JSON.parse(localStorage.getItem("rl_unlock")||"null");
+  if(s&&Date.now()<s.until)return;
+  document.documentElement.classList.add("rl-locked");
+}catch(e){}})();
+</script>
+<style>
+.rl-lock-card{display:none}
+html.rl-locked .rl-lock-card{display:block}
+html.rl-locked .rl-locked-section{max-height:240px;overflow:hidden;position:relative}
+</style>
+<link rel="stylesheet" href="/rwrd/rewarded-lock.css?v=1" media="print" onload="this.media='all'">
+<script defer src="/rwrd/rewarded-lock.js?v=1"></script>
+
+<!-- promo switch: Transparent Taskbar+ Lite / DeckPersona, one after the other on each page load -->
+<script>
+(function(){
+  var next;
+  try{
+    next=localStorage.getItem("dlw_promo")==="ttb"?"deckpersona":"ttb";
+    localStorage.setItem("dlw_promo",next);
+  }catch(e){next=Math.random()<0.5?"ttb":"deckpersona";}
+  if(next==="deckpersona")document.documentElement.classList.add("promo-dp");
+})();
+</script>
+
  <link rel="icon" id="favicon" type="image/x-icon" href="/uploads/favpreview.gif">
 
  		<title>D.L.W.+ (mlapplications.com) - M.I.L. Team - 3D+ and more..</title><meta property="og:site_name" content="M.I.L. Team - 3D+ and more.." />
@@ -168,6 +198,31 @@
     .promo-card strong { color: var(--accent); font-weight: 600; }
     .promo-card .badge img { height: 44px; width: auto; border-radius: 6px; }
 
+    /* Promo switch (class set in <head>) */
+    #promo-deckpersona, html.promo-dp #promo-ttb { display: none; }
+    html.promo-dp #promo-deckpersona { display: block; }
+
+    /* DeckPersona promo: compact */
+    #promo-deckpersona { padding: 36px 0; }
+    #promo-deckpersona .section-title { margin-bottom: 16px; }
+    #promo-deckpersona .promo-card { padding: 24px; gap: 28px; }
+    .promo-shot { flex-shrink: 0; width: 320px; max-width: 100%; }
+    .promo-shot img { width: 100%; border-radius: 8px; }
+    #promo-deckpersona .promo-card p { margin-bottom: 12px; }
+    .promo-pills { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin-bottom: 14px; }
+    .promo-pills li { font-size: .78rem; font-weight: 600; color: var(--accent); background: var(--bg3); border-radius: 999px; padding: 3px 11px; }
+    .promo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .promo-more { font-size: .875rem; font-weight: 600; color: var(--accent); }
+    .promo-more:hover { text-decoration: underline; }
+    @media (max-width: 640px) { .promo-pills, .promo-actions { justify-content: center; } }
+
+    /* Rewarded lock: match this page's grey section and green accent */
+    html.rl-locked .rl-locked-section::after { background: linear-gradient(to bottom, rgba(244,247,244,0), #f4f7f4 85%); }
+    html.rl-locked .rl-lock-wrap { display: flow-root; background: var(--bg2); padding: 0 20px 20px; }
+    .rl-lock-card .rl-lock-icon { color: var(--accent); }
+    .rl-lock-card button { background: var(--accent); }
+    .rl-lock-card button:hover, .rl-lock-card button:focus-visible { background: var(--accent-h); }
+
     /* Tips */
     .tips-intro { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
     .tips-intro img { width: 64px; height: 64px; object-fit: contain; opacity: .75; }
@@ -283,41 +338,35 @@
   </div>
 </section>
 
-<!-- Cross-promo: ImTalking -->
-<section class="section" id="promo-imtalking" style="display:none;">
+<!-- Cross-promo: DeckPersona -->
+<section class="section" id="promo-deckpersona">
   <div class="container">
-    <h2 class="section-title">Want to bring your photos to life with <span>AI talking avatars?</span></h2>
-    <p class="section-desc">Get our free "ImTalking" app for Windows 11 PC's, and turn a single photo into a talking, speaking video.</p>
+    <h2 class="section-title">Turn your PowerPoint into a video with an <span>AI avatar</span></h2>
     <div class="promo-card">
-      <video autoplay muted loop playsinline preload="none" aria-label="ImTalking AI talking avatar demo">
-        <source src="/uploads/VideoDemo_ImTalking_small.mp4" type="video/mp4">
-      </video>
+      <a class="promo-shot" href="/deckpersona.html" target="_blank" rel="noopener">
+        <img src="/images/deckpersona/deckpersona-og.jpg" alt="DeckPersona – PowerPoint slides to narrated video with an AI presenter" loading="lazy" width="1200" height="630">
+      </a>
       <div>
-        <h3>ImTalking - AI Talking Head & Avatar Video Generator </h3>
-        <p>Generate realistic AI talking avatar videos from a photo and text or audio. It's <strong>100% free</strong>, no subscriptions, no paywall, no limits. Your ideas stay in your PC. <strong>a lovely Artificial Intelligence Tool for our Windows Users</strong>.</p>
-        <a class="badge" href="https://apps.microsoft.com/detail/9P2FHF89K1T2" target="_blank" rel="noopener">
-          <img src="https://mlapplications.com/uploads/english-get-it-win-10white.jpg" alt="Get it from Microsoft Store for free for Windows 10/11" loading="lazy" width="200" height="44">
-        </a>
+        <h3>DeckPersona</h3>
+        <p>An <strong>AI avatar</strong> presents your slides with natural <strong>AI narration</strong>. Everything is made on your own PC.</p>
+        <ul class="promo-pills">
+          <li>100% free version</li>
+          <li>Runs locally</li>
+          <li>Unlimited edits</li>
+          <li>Unlimited exports</li>
+        </ul>
+        <div class="promo-actions">
+          <a class="badge" href="https://apps.microsoft.com/detail/9PPLVPMNV1RW" target="_blank" rel="noopener">
+            <img src="https://mlapplications.com/uploads/english-get-it-win-10white.jpg" alt="Get DeckPersona from the Microsoft Store for Windows 10/11" loading="lazy" width="200" height="44">
+          </a>
+          <a class="promo-more" href="/deckpersona_videos_samples.html" target="_blank" rel="noopener">See sample videos →</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  (function () {
-    var seconds = Math.floor(Date.now() / 1000);
-    var isEven = seconds % 2 === 0;
-    var ttb = document.getElementById('promo-ttb');
-    var imTalking = document.getElementById('promo-imtalking');
-    if (isEven) {
-      ttb.style.display = '';
-      imTalking.style.display = 'none';
-    } else {
-      ttb.style.display = 'none';
-      imTalking.style.display = '';
-    }
-  })();
-</script>
+<div class="rl-locked-section">
 
 <!-- Tips & Tricks -->
 <section class="section section-alt">
@@ -382,6 +431,22 @@
     </div>
   </div>
 </section>
+
+</div><!-- /rl-locked-section -->
+
+<div class="rl-lock-wrap">
+<div class="rl-lock-card" role="region" aria-label="Locked content">
+  <svg class="rl-lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 9V6a3 3 0 0 1 6 0v4H9zm3 4a2 2 0 0 1 1 3.73V20h-2v-2.27A2 2 0 0 1 12 14z"/></svg>
+  <h3>Unlock the Tips &amp; Tricks</h3>
+  <p>Choose the right videos, set photo timing and get more transition effects from your wallpapers.</p>
+  <button type="button" id="rl-unlock-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <span class="rl-btn-text">Watch a short ad to unlock</span>
+  </button>
+  <p class="rl-status" id="rl-status" role="status" aria-live="polite" hidden></p>
+  <p class="rl-small">Stays unlocked for 30 minutes on all guides.</p>
+</div>
+</div>
 
 <!-- Footer -->
 <footer>
