@@ -12,7 +12,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.09.2">
+<meta name="dp-page-version" content="2026.12.28.1">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -6866,7 +6866,7 @@ ${parts.join('\n\n')}
   // 720p, MP4 and WebM. Pro: 1080p/1440p, every multi-screen transition, the downloadable avatars, hair colours.
   // The page gets the license from the app after it loads ("licenseInfo"), never from the address.
   // Everything can be tried; the check is at export: unlock Pro, or make this video with the free features.
-  const PRO = { pro: false, price: '', freeRun: false, mark: false, gate: null };
+  const PRO = { pro: false, price: '', freeRun: false, mark: false, gate: null, edition: 'free' };
   const PRO_STORE_URL = 'https://apps.microsoft.com/detail/9PPLVPMNV1RW';
   const PRO_FEATURES = {
     res: 'Full HD 1080p and 1440p videos',
@@ -6959,6 +6959,8 @@ ${parts.join('\n\n')}
   });
   APP.on('licenseInfo', (i) => {
     PRO.pro = !!i.pro; PRO.price = i.price || PRO.price;
+    if (i.edition) PRO.edition = i.edition;
+    proEditionUI();
     proApplyUI();
   });
   APP.on('licenseBuyResult', (r) => {
@@ -6977,6 +6979,17 @@ ${parts.join('\n\n')}
       : 'The Microsoft Store could not complete the purchase. Try again, or buy DeckPersona Pro from the app\'s page in the Store.';
   });
   APP.on('_status', (st) => { if (st.state === 'connected') APP.send('licenseInfo'); });
+  // DeckPersona Pro (the paid Store app): everything unlocked, the app window only - no "Open in browser".
+  // The app says so in "licenseInfo" (edition: 'pro'); &edition=pro in the window's address only hides the
+  // browser menu before that first answer - it never unlocks anything.
+  function proEditionUI() {
+    if (PRO.edition !== 'pro') return;
+    const t = document.querySelector('.topbar-brand-title');
+    if (t) t.textContent = 'DeckPersona Pro';
+    if (!document.title.includes('DeckPersona Pro')) document.title = document.title.replace('DeckPersona', 'DeckPersona Pro');
+    if ($('openWeb')) { $('openWeb').open = false; $('openWeb').hidden = true; }
+  }
+  if (APP.inApp && new URLSearchParams(location.search).get('edition') === 'pro') { PRO.edition = 'pro'; proEditionUI(); }
 
   async function loadMattes() {
     try { mattes = (await (await fetch(MATTE_DIR + 'mattes.json', { cache: 'no-cache' })).json()).mattes || []; } catch { mattes = []; }

@@ -19,6 +19,25 @@
 
 <script defer src="/rwrd/rewarded-paywall.js?v=6"></script> -->
 
+<!-- rewarded lock (click-only: no ad request unless the user clicks Unlock) -->
+<script>
+(function(){try{
+  if(/[?&]mode=desktop/.test(location.search)||window.__FORCE_DESKTOP)return; // app window: never locked
+  var ua=navigator.userAgent||"";
+  if(navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|mediapartners/i.test(ua))return;
+  var s=JSON.parse(localStorage.getItem("rl_unlock")||"null");
+  if(s&&Date.now()<s.until)return;
+  document.documentElement.classList.add("rl-locked");
+}catch(e){}})();
+</script>
+<style>
+.rl-lock-card{display:none}
+html.rl-locked .rl-lock-card{display:block}
+html.rl-locked .rl-locked-section{max-height:240px;overflow:hidden;position:relative}
+</style>
+<link rel="stylesheet" href="/rwrd/rewarded-lock.css?v=1" media="print" onload="this.media='all'">
+<script defer src="/rwrd/rewarded-lock.js?v=1"></script>
+
 <!-- WEB_ONLY_END -->
 
 <title>Desktop Live Wallpaper+ – Free Live Video Wallpaper for Windows 11</title>
@@ -2497,6 +2516,174 @@ if (IS_DESKTOP) {
       true));
 }
 </script>
+<!-- WEB_ONLY_START -->
+<!-- Rewarded lock on single buttons (browser page only, never in the app window).
+     To lock / unlock a button: edit GATED below. The ad itself is handled by /rwrd/rewarded-lock.js -->
+<style>
+.rl-modal { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(5,7,12,.72); align-items: center; justify-content: center; padding: 20px; }
+.rl-modal.show { display: flex; }
+.rl-modal .rl-lock-card { position: relative; width: min(440px, 100%); margin: 0; background: var(--surface); border-color: var(--border); color: var(--text); font-family: inherit; }
+.rl-modal .rl-lock-card h3 { color: var(--text); }
+.rl-modal .rl-lock-card p { color: var(--text2); }
+.rl-modal .rl-lock-card .rl-lock-icon { color: var(--accent); }
+.rl-modal #rl-unlock-btn { background: var(--brand-2); }
+.rl-modal #rl-unlock-btn:hover, .rl-modal #rl-unlock-btn:focus-visible { background: var(--brand-3); outline: 2px solid var(--accent); outline-offset: 2px; }
+.rl-modal #rl-unlock-btn[disabled] { background: var(--text3); }
+.rl-modal .rl-later { display: block; margin: 12px auto 0; padding: 6px 14px; background: none; color: var(--text2); font-size: 14px; font-weight: 400; }
+.rl-modal .rl-later:hover, .rl-modal .rl-later:focus-visible { background: none; color: var(--text); text-decoration: underline; }
+.rl-modal .rl-later[disabled] { background: none; opacity: .4; }
+/* small padlock on every locked button / setting */
+.rl-mini { display: none; }
+html.rl-locked .rl-mini { display: inline-block; width: 14px; height: 14px; flex-shrink: 0; opacity: .75; }
+html.rl-locked .settings-card-title .rl-mini { color: var(--accent); opacity: 1; }
+html.rl-locked.rl-empty [data-act="addMedia"] .rl-mini { display: none; }
+html.rl-locked .action-btn { position: relative; }
+html.rl-locked .action-btn .rl-mini { position: absolute; top: 6px; right: 7px; opacity: .9; }
+</style>
+<script>
+(function () {
+  const root = document.documentElement;
+  if (IS_DESKTOP || !root.classList.contains('rl-locked')) return;
+
+  // The locked controls
+  const GATED = [
+    '[data-act="addMedia"]',                                                    // Playback & Timeline (free while the Timeline is empty)
+    '#fitSeg button',                                                           // Timeline Settings
+    '#view-settings input[data-setting="transitions"]',
+    '#view-settings input[data-setting="videoSound"]',
+    '#view-settings input[data-setting="hardwareDecoding"]',
+    '[data-act="resetDefaults"]',
+    '[data-act="applyChanges"]',                                                // Timeline Settings + Dual Screen
+    '#themeToggle',                                                             // Application Settings
+    '[data-act="identifyScreens"]',                                             // Dual Screen
+    '#screenModeSeg button',
+    '[data-act="resetDualMode"]'
+  ].join(',');
+
+  // Texts, in the page's languages (same order in every list)
+  const EN = ['Unlock the locked buttons', 'Watch one short ad to use all the buttons and settings marked with a padlock.',
+    'Watch a short ad to unlock', 'Everything stays unlocked for 30 minutes.', 'Not now', 'Loading ad…', 'Loading another ad…',
+    'The ad was closed before the end. Tap to try again.'];
+  const TR = {
+    de: ['Gesperrte Schaltflächen freischalten', 'Sehen Sie sich eine kurze Werbung an, um alle Schaltflächen und Einstellungen mit Schloss zu nutzen.', 'Kurze Werbung ansehen und freischalten', 'Alles bleibt 30 Minuten lang freigeschaltet.', 'Nicht jetzt', 'Werbung wird geladen…', 'Eine andere Werbung wird geladen…', 'Die Werbung wurde vorzeitig geschlossen. Tippen Sie, um es erneut zu versuchen.'],
+    es: ['Desbloquear los botones bloqueados', 'Mira un anuncio corto para usar todos los botones y ajustes marcados con un candado.', 'Ver un anuncio corto para desbloquear', 'Todo queda desbloqueado durante 30 minutos.', 'Ahora no', 'Cargando el anuncio…', 'Cargando otro anuncio…', 'El anuncio se cerró antes de terminar. Pulsa para intentarlo de nuevo.'],
+    fr: ['Débloquer les boutons verrouillés', 'Regardez une courte publicité pour utiliser tous les boutons et réglages marqués d\'un cadenas.', 'Regarder une courte publicité pour débloquer', 'Tout reste débloqué pendant 30 minutes.', 'Pas maintenant', 'Chargement de la publicité…', 'Chargement d\'une autre publicité…', 'La publicité a été fermée avant la fin. Appuyez pour réessayer.'],
+    it: ['Sblocca i pulsanti bloccati', 'Guarda un breve annuncio per usare tutti i pulsanti e le impostazioni con il lucchetto.', 'Guarda un breve annuncio per sbloccare', 'Tutto resta sbloccato per 30 minuti.', 'Non ora', 'Caricamento dell\'annuncio…', 'Caricamento di un altro annuncio…', 'L\'annuncio è stato chiuso prima della fine. Tocca per riprovare.'],
+    'pt-BR': ['Desbloquear os botões bloqueados', 'Assista a um anúncio curto para usar todos os botões e configurações marcados com um cadeado.', 'Assistir a um anúncio curto para desbloquear', 'Tudo fica desbloqueado por 30 minutos.', 'Agora não', 'Carregando o anúncio…', 'Carregando outro anúncio…', 'O anúncio foi fechado antes do fim. Toque para tentar de novo.'],
+    'pt-PT': ['Desbloquear os botões bloqueados', 'Veja um anúncio curto para usar todos os botões e definições marcados com um cadeado.', 'Ver um anúncio curto para desbloquear', 'Tudo fica desbloqueado durante 30 minutos.', 'Agora não', 'A carregar o anúncio…', 'A carregar outro anúncio…', 'O anúncio foi fechado antes do fim. Toque para tentar novamente.'],
+    el: ['Ξεκλείδωμα των κλειδωμένων κουμπιών', 'Δείτε μία σύντομη διαφήμιση για να χρησιμοποιήσετε όλα τα κουμπιά και τις ρυθμίσεις με το λουκέτο.', 'Δείτε μια σύντομη διαφήμιση για ξεκλείδωμα', 'Όλα μένουν ξεκλείδωτα για 30 λεπτά.', 'Όχι τώρα', 'Φόρτωση διαφήμισης…', 'Φόρτωση άλλης διαφήμισης…', 'Η διαφήμιση έκλεισε πριν το τέλος. Πατήστε για νέα προσπάθεια.'],
+    fi: ['Avaa lukitut painikkeet', 'Katso yksi lyhyt mainos, niin voit käyttää kaikkia lukolla merkittyjä painikkeita ja asetuksia.', 'Avaa katsomalla lyhyt mainos', 'Kaikki pysyy avattuna 30 minuuttia.', 'Ei nyt', 'Ladataan mainosta…', 'Ladataan toista mainosta…', 'Mainos suljettiin ennen loppua. Yritä uudelleen napauttamalla.'],
+    sv: ['Lås upp de låsta knapparna', 'Titta på en kort annons för att använda alla knappar och inställningar med hänglås.', 'Titta på en kort annons för att låsa upp', 'Allt förblir upplåst i 30 minuter.', 'Inte nu', 'Laddar annonsen…', 'Laddar en annan annons…', 'Annonsen stängdes före slutet. Tryck för att försöka igen.'],
+    tr: ['Kilitli düğmelerin kilidini aç', 'Asma kilitli tüm düğmeleri ve ayarları kullanmak için kısa bir reklam izleyin.', 'Kilidi açmak için kısa bir reklam izle', 'Her şey 30 dakika boyunca açık kalır.', 'Şimdi değil', 'Reklam yükleniyor…', 'Başka bir reklam yükleniyor…', 'Reklam bitmeden kapatıldı. Yeniden denemek için dokunun.'],
+    bg: ['Отключване на заключените бутони', 'Изгледайте една кратка реклама, за да използвате всички бутони и настройки с катинар.', 'Изгледайте кратка реклама за отключване', 'Всичко остава отключено за 30 минути.', 'Не сега', 'Рекламата се зарежда…', 'Зарежда се друга реклама…', 'Рекламата беше затворена преди края. Докоснете, за да опитате отново.'],
+    hr: ['Otključajte zaključane gumbe', 'Pogledajte jedan kratki oglas da biste koristili sve gumbe i postavke označene lokotom.', 'Pogledajte kratki oglas za otključavanje', 'Sve ostaje otključano 30 minuta.', 'Ne sada', 'Učitavanje oglasa…', 'Učitavanje drugog oglasa…', 'Oglas je zatvoren prije kraja. Dodirnite za novi pokušaj.'],
+    lt: ['Atrakinti užrakintus mygtukus', 'Peržiūrėkite vieną trumpą reklamą, kad galėtumėte naudoti visus spynele pažymėtus mygtukus ir nustatymus.', 'Peržiūrėti trumpą reklamą ir atrakinti', 'Viskas lieka atrakinta 30 minučių.', 'Ne dabar', 'Įkeliama reklama…', 'Įkeliama kita reklama…', 'Reklama uždaryta nepasibaigus. Palieskite, kad bandytumėte dar kartą.'],
+    ko: ['잠긴 버튼 잠금 해제', '짧은 광고 하나를 시청하면 자물쇠 표시가 있는 모든 버튼과 설정을 사용할 수 있습니다.', '짧은 광고를 보고 잠금 해제', '30분 동안 모두 잠금 해제됩니다.', '나중에', '광고 불러오는 중…', '다른 광고 불러오는 중…', '광고가 끝나기 전에 닫혔습니다. 다시 시도하려면 누르세요.'],
+    ja: ['ロックされたボタンを解除', '短い広告を1本見ると、鍵マークの付いたすべてのボタンと設定を使えます。', '短い広告を見てロックを解除', '30分間、すべてロック解除されたままです。', '今はしない', '広告を読み込み中…', '別の広告を読み込み中…', '広告が最後まで再生される前に閉じられました。タップしてもう一度お試しください。']
+  };
+  for (const l in TR) if (DLW_I18N[l]) TR[l].forEach((t, i) => { DLW_I18N[l][EN[i]] = t; });
+
+  const LOCK = '<path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 9V6a3 3 0 0 1 6 0v4H9zm3 4a2 2 0 0 1 1 3.73V20h-2v-2.27A2 2 0 0 1 12 14z"/>';
+
+  // Padlocks: next to the setting's title, or on the button itself
+  const marked = new Set();
+  document.querySelectorAll(GATED).forEach(el => {
+    const card = el.closest('.settings-card');
+    const host = card ? card.querySelector('.settings-card-title') : el;
+    if (!host || marked.has(host)) return;
+    marked.add(host);
+    host.insertAdjacentHTML('beforeend', '<svg class="rl-mini" viewBox="0 0 24 24" stroke="none" aria-hidden="true">' + LOCK + '</svg>');
+  });
+
+  // The lock card, in a window over the page
+  const modal = document.createElement('div');
+  modal.className = 'rl-modal';
+  modal.id = 'rlModal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'rlTitle');
+  modal.innerHTML =
+    '<div class="rl-lock-card"><svg class="rl-lock-icon" viewBox="0 0 24 24" aria-hidden="true">' + LOCK + '</svg>' +
+    '<h3 id="rlTitle">' + EN[0] + '</h3><p>' + EN[1] + '</p>' +
+    '<button type="button" id="rl-unlock-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="rl-btn-text">' + EN[2] + '</span></button>' +
+    '<p class="rl-status" id="rl-status" role="status" aria-live="polite" hidden></p>' +
+    '<p class="rl-small">' + EN[3] + '</p><button type="button" class="rl-later" id="rlLater">' + EN[4] + '</button></div>';
+  document.body.appendChild(modal);
+
+  const shell = document.querySelector('.app-shell');
+  const unlockBtn = $('rl-unlock-btn'), later = $('rlLater');
+  let pending = null;          // what the user clicked: done for them after the ad
+
+  function openModal(control) {
+    pending = control;
+    modal.classList.add('show');
+    shell.inert = true;
+    unlockBtn.focus();
+    if (typeof window.gtag === 'function') gtag('event', 'rlock_prompt', { control: control.dataset.act || control.dataset.setting || control.id || control.parentElement.id });
+  }
+  function closeModal() {
+    modal.classList.remove('show');
+    shell.inert = false;
+    const c = pending;
+    pending = null;
+    if (c) c.focus();
+    return c;
+  }
+  // While an ad is loading the window stays open, so an ad never appears out of nowhere
+  function cancel() { if (!unlockBtn.disabled) closeModal(); }
+  later.addEventListener('click', cancel);
+  modal.addEventListener('click', e => { if (e.target === modal) cancel(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('show')) cancel(); });
+  new MutationObserver(() => { later.disabled = unlockBtn.disabled; }).observe(unlockBtn, { attributes: true, attributeFilter: ['disabled'] });
+
+  function syncFromStorage() {   // unlocked in another tab
+    try {
+      const s = JSON.parse(localStorage.getItem('rl_unlock') || 'null');
+      if (s && Date.now() < s.until) root.classList.remove('rl-locked');
+    } catch (e) { }
+  }
+  window.addEventListener('storage', syncFromStorage);
+
+  // An empty Timeline: adding the first videos / photos is free, without a padlock
+  const timelineIsEmpty = () => !(timeline.items.length || (state && state.count));
+  const markEmpty = () => root.classList.toggle('rl-empty', timelineIsEmpty());
+  markEmpty();
+  new MutationObserver(markEmpty).observe($('timelineEmpty'), { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(markEmpty).observe($('navCount'), { childList: true, characterData: true, subtree: true });
+
+  function gatedControl(target) {
+    if (!target || !target.closest) return null;
+    const label = target.closest('label.toggle-switch');
+    const el = label ? label.querySelector('input') : target;
+    return el && el.closest(GATED);
+  }
+  function guard(e) {
+    if (!root.classList.contains('rl-locked')) return;
+    const control = gatedControl(e.target);
+    if (!control || control.disabled) return;
+    if (control.dataset.act === 'addMedia' && timelineIsEmpty()) return;
+    const isSelect = control.tagName === 'SELECT';
+    if (e.type !== 'click' && !isSelect) return;                                   // only lists open on mousedown / keys
+    if (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Shift')) return;
+    syncFromStorage();
+    if (!root.classList.contains('rl-locked')) return;
+    if (!wsReady) return;                                                          // app not connected: no ad for a button that can't work
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!modal.classList.contains('show')) openModal(control);
+  }
+  ['click', 'mousedown', 'keydown'].forEach(t => window.addEventListener(t, guard, true));
+
+  // rewarded-lock.js removes "rl-locked" after the reward: close and do what the user had clicked
+  new MutationObserver(() => {
+    if (root.classList.contains('rl-locked') || !modal.classList.contains('show')) return;
+    const c = closeModal();
+    if (c && c.tagName !== 'SELECT') setTimeout(() => c.click(), 0);
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<!-- WEB_ONLY_END -->
+
 <!-- WEB_ONLY_START -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-87MTDXTF59"></script>
 <script>
