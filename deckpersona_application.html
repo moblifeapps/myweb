@@ -12,7 +12,7 @@
 <title>DeckPersona – PowerPoint to narrated video | MLApplications</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- The DeckPersona app shows the highest version it has (bundled, or this page from the website): bump it on every change. -->
-<meta name="dp-page-version" content="2026.12.28.1">
+<meta name="dp-page-version" content="2026.12.28.2">
 <meta name="dp-contact" content="mil.applications@hotmail.com">
 <meta name="dp-store-id" content="9PPLVPMNV1RW">
 <script>
@@ -6986,6 +6986,8 @@ ${parts.join('\n\n')}
     if (PRO.edition !== 'pro') return;
     const t = document.querySelector('.topbar-brand-title');
     if (t) t.textContent = 'DeckPersona Pro';
+    const lg = document.querySelector('.brand-logo img');
+    if (lg) lg.src = 'pptxvideo/deckpersona-pro-logo.png';
     if (!document.title.includes('DeckPersona Pro')) document.title = document.title.replace('DeckPersona', 'DeckPersona Pro');
     if ($('openWeb')) { $('openWeb').open = false; $('openWeb').hidden = true; }
   }
