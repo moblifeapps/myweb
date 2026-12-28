@@ -17,16 +17,16 @@
 
 <title>ImTalking Tips &amp; Tricks</title>
 <meta name="description" content="Practical tips for ImTalking: when to use GFPGAN enhancement, how to set Expression Scale, recommended pitch and speech rate ranges."/>
-<meta name="keywords" content="ImTalking tips, GFPGAN quality, expression scale, edge-tts pitch rate, SadTalker tips"/>
+<meta name="keywords" content="ImTalking tips, talking avatar photo tips, AI avatar video quality, text to speech tips"/>
 <meta name="author" content="mlapplications.com"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="ImTalking Tips &amp; Tricks"/>
-<meta property="og:description" content="Practical, tested guidance for getting the best results out of ImTalking."/>
+<meta property="og:description" content="Get better talking-avatar videos from ImTalking: the right photo, writing for the voice, framing and movement, and faster renders."/>
 <meta property="og:image" content="https://mlapplications.com/uploads/imtalkinglogo.webp"/>
 <meta property="og:url" content="https://mlapplications.com/imtalking_tips_and_tricks.html"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="ImTalking Tips &amp; Tricks"/>
-<meta name="twitter:description" content="Practical, tested guidance for getting the best results out of ImTalking."/>
+<meta name="twitter:description" content="Get better talking-avatar videos from ImTalking: the right photo, writing for the voice, framing and movement, and faster renders."/>
 <link rel="canonical" href="https://mlapplications.com/imtalking_tips_and_tricks.html"/>
 <style>
 :root {
@@ -205,6 +205,10 @@ footer a { color: var(--text2); }
 
     <div class="nav-divider"></div>
 
+    <a class="nav-item" href="imtalking_voices.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span>Voice Credits</span>
+    </a>
     <a class="nav-item" href="imtalking_privacy.html">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
       <span>Privacy</span>
@@ -222,10 +226,10 @@ footer a { color: var(--text2); }
 
     <div class="subnav">
       <div class="subnav-label">On this page</div>
-      <a href="#gfpgan">Enhance / GFPGAN</a>
-      <a href="#expression">Expression Scale</a>
-      <a href="#voice-params">Pitch &amp; Rate</a>
-      <a href="#long-scripts">Long Scripts</a>
+      <a href="#photos">The photo</a>
+      <a href="#scripts">Writing for the voice</a>
+      <a href="#framing">Framing & movement</a>
+      <a href="#speed">Faster results</a>
     </div>
 
     <a class="sidebar-footer" href="https://mlapplications.com/">
@@ -238,83 +242,57 @@ footer a { color: var(--text2); }
 
   <main>
     <h1 class="page-title">Tips &amp; Tricks</h1>
-    <p class="page-lede">A few things worth knowing before you spend render time — none of it is required, but each one changes the result in a specific way.</p>
+    <p class="page-lede">A few things that make a clear difference to the result, and to how long you wait for it.</p>
 
-    <div class="tip-section" id="gfpgan">
-      <div class="tip-heading">
-        <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
-        <h2>Enhance — using GFPGAN: quality vs. speed</h2>
-      </div>
-      <p>GFPGAN runs a dedicated face-restoration pass over every single frame. It's the difference-maker for sharpness — but that extra pass takes real time, so it isn't free.</p>
-      <div class="tradeoff">
-        <div class="tradeoff-card off">
-          <div class="to-label">Enhance off</div>
-          <div class="to-value">Faster renders</div>
-          <div class="to-note">Good for previewing wording, timing and voice choice quickly.</div>
-        </div>
-        <div class="tradeoff-card on">
-          <div class="to-label">Enhance on</div>
-          <div class="to-value">Sharper, cleaner face</div>
-          <div class="to-note">Noticeably longer render time — best saved for your final export.</div>
-        </div>
-      </div>
-      <p>A practical workflow: leave Enhance <strong>off</strong> while you're iterating, then turn it <strong>on</strong> for the take you're actually going to keep.</p>
-    </div>
-
-    <div class="tip-section" id="expression">
-      <div class="tip-heading">
-        <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></div>
-        <h2>Don't overdo Expression Scale</h2>
-      </div>
-      <p>This slider controls how much the face and head move. It's easy to push too far — here's what each end actually looks like:</p>
-      <div class="scale-gauge">
-        <div class="scale-track"></div>
-        <div class="scale-marks">
-          <div class="scale-mark"><div class="sm-val">0.7</div><div class="sm-label">Mostly still</div></div>
-          <div class="scale-mark"><div class="sm-val">1.0</div><div class="sm-label">Natural (default)</div></div>
-          <div class="scale-mark"><div class="sm-val">1.2</div><div class="sm-label">A lot of movement</div></div>
-        </div>
-      </div>
+    <div class="tip-section" id="photos">
+      <div class="tip-heading"><div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></div><h2>The photo decides the avatar</h2></div>
+      <p>The 3D avatar is built from one photo, so its quality is the avatar's quality.</p>
       <ul>
-        <li><strong>0.7</strong> keeps the head close to still — useful for a calm, composed presentation feel.</li>
-        <li><strong>1.0</strong> is the natural default and the right starting point for most videos.</li>
-        <li><strong>1.2</strong> already moves the head a lot — treat anything above this as a deliberate, expressive choice rather than a default.</li>
+        <li><strong>Face the camera</strong>, eyes open, mouth closed, a relaxed expression.</li>
+        <li><strong>Even light</strong> with no hard shadows across the face; avoid strong reflections on glasses.</li>
+        <li><strong>Show the neck and some shoulders.</strong> A photo cut right under the chin gives an avatar with almost no body, which limits the framing.</li>
+        <li>Hair that stands far from the head, hats and hands near the face come out less well.</li>
       </ul>
     </div>
 
-    <div class="tip-section" id="voice-params">
-      <div class="tip-heading">
-        <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0V5a4 4 0 0 0-4-4Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div>
-        <h2>Pitch &amp; Speech Rate — how far to push them</h2>
-      </div>
-      <p>ImTalking's voice comes from Microsoft's Edge TTS engine, which takes pitch as a shift in Hz and rate as a percentage change from the voice's natural speed — that's exactly what the two sliders control. Because both are relative to each voice's own baseline, the same number can feel bigger on some voices than others, so treat the ranges below as a starting point, not a rule.</p>
+    <div class="tip-section" id="scripts"><span id="long-scripts"></span><span id="voice-params"></span>
+      <div class="tip-heading"><div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><h2>Writing for the voice</h2></div>
+      <ul>
+        <li>Write as you would speak: <strong>short sentences</strong>, full stops where you would take a breath. Every full stop gets the pause you set.</li>
+        <li>Write numbers, dates and abbreviations the way they should be said ("twenty twenty-seven", "per cent") when a voice reads them oddly.</li>
+        <li>Try the <strong>Pause Between Sentences</strong> slider: 0.6–0.8 s for a lively pace, 1.2–1.5 s for a calm presentation.</li>
+      </ul>
       <div class="param-grid">
-        <div class="param-card">
-          <h3>Pitch</h3>
-          <div class="param-range">±10–20 Hz</div>
-          <p>Reads as natural intonation variation. Pushing toward the ±50 Hz limit starts to sound artificial, since it's a large shift relative to most voices' baseline pitch.</p>
-        </div>
-        <div class="param-card">
-          <h3>Speech Rate</h3>
-          <div class="param-range">±10–20%</div>
-          <p>Slows down dense text or adds energy without drawing attention to itself. Near the ±50% extremes, speech starts to sound rushed or unnaturally slow.</p>
-        </div>
+        <div class="param-card"><h3>Pitch</h3><div class="param-range">±10–20 Hz</div>
+          <p>Sounds natural. Towards ±50 Hz most voices start to sound artificial.</p></div>
+        <div class="param-card"><h3>Speech Rate</h3><div class="param-range">±10–20%</div>
+          <p>A little slower is easier to follow in explainer videos; much faster blurs the words and the lip-sync.</p></div>
       </div>
-      <p>Both sliders go to ±50 mainly to leave room for deliberate effect — for standard narration, small adjustments almost always sound better than large ones.</p>
     </div>
 
-    <div class="tip-section" id="long-scripts">
-      <div class="tip-heading">
-        <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-        <h2>For long scripts, generate several short videos instead of one long one</h2>
-      </div>
-      <p>If you have a large amount of text, it's tempting to paste it all in and generate one long video. In practice, splitting it into smaller chunks — a paragraph or a few sentences at a time — and generating each as its own independent video usually works out better:</p>
+    <div class="tip-section" id="framing"><span id="expression"></span>
+      <div class="tip-heading"><div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/></svg></div><h2>Framing and movement</h2></div>
       <ul>
-        <li>Each render finishes faster, so you can check the result and move on instead of waiting on one long job.</li>
-        <li>If one section needs a re-take (wrong emphasis, a mispronounced word), you only re-render that piece — not the whole thing.</li>
-        <li>Shorter, independent clips are easier to review, reorder, or drop into a video editor afterward if you want to combine them with transitions, titles, or music.</li>
+        <li><strong>Square close-up</strong> is the most flattering and works everywhere; use <strong>vertical</strong> for Shorts, Reels and TikTok.</li>
+        <li>Turn the head a few degrees in the Live Preview before you generate: a slight angle often looks more natural than straight on.</li>
+        <li>Leave <strong>Mouth Movement</strong> and <strong>Head Movement</strong> at 1.0 unless something looks wrong; small steps of 0.1–0.2 are enough.</li>
+        <li>A <strong>green screen</strong> background lets you place the avatar over anything later in a video editor.</li>
       </ul>
-      <div class="callout-good"><strong>Rule of thumb:</strong> if your script has more than a handful of sentences, split it at natural breaks — topic changes, paragraph breaks — and queue each part as its own generation.</div>
+    </div>
+
+    <div class="tip-section" id="speed"><span id="gfpgan"></span>
+      <div class="tip-heading"><div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h2>Faster results</h2></div>
+      <div class="tradeoff">
+        <div class="tradeoff-card off"><div class="to-label">While trying things</div><div class="to-value">720p or square, 25 fps</div>
+          <div class="to-note">Fewer pixels and frames to draw: quick to check wording, voice and framing.</div></div>
+        <div class="tradeoff-card on"><div class="to-label">For the final video</div><div class="to-value">The size you need, 30 fps</div>
+          <div class="to-note">Render once you are happy with the preview.</div></div>
+      </div>
+      <ul>
+        <li><strong>▶ Play</strong> in the preview shows the lip-sync instantly; there is no need to render a video to check it.</li>
+        <li>Make avatars from new photos when you don't need the PC for other work: it takes 2–3 minutes and uses the processor heavily.</li>
+        <li>Keep ImTalking's window open while it renders.</li>
+      </ul>
     </div>
   </main>
 </div>

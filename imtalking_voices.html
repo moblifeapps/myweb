@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<!-- sulvo -->
+<link rel="preload" as="script" href="https://live.demand.supply/up.js">
+<script async data-cfasync="false" type="text/javascript" src="https://live.demand.supply/up.js"></script>
+
+<!-- rewarded paywall 
+<link rel="stylesheet" href="/rwrd/paywall.css?v=1" media="print" onload="this.media='all'">
+<style>#custom-paywall-overlay:not(.active){display:none}</style>
+<script defer src="/rwrd/rewarded-paywall.js?v=6"></script>
+-->
+
+<title>ImTalking Voice Credits &amp; Licences</title>
+<meta name="description" content="Reference guide for ImTalking: what every Processing Option does, how sentence pauses work, where your videos are saved, and how your data stays private."/>
+<meta name="keywords" content="ImTalking voices, Piper voices licence, text to speech voice credits"/>
+<meta name="author" content="mlapplications.com"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="ImTalking Voice Credits &amp; Licences"/>
+<meta property="og:description" content="The Piper voices in ImTalking, their authors&#x27; licences, and what each licence allows for your videos."/>
+<meta property="og:image" content="https://mlapplications.com/uploads/imtalkinglogo.webp"/>
+<meta property="og:url" content="https://mlapplications.com/imtalking_voices.html"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="ImTalking Voice Credits &amp; Licences"/>
+<meta name="twitter:description" content="The Piper voices in ImTalking, their authors&#x27; licences, and what each licence allows for your videos."/>
+<link rel="canonical" href="https://mlapplications.com/imtalking_voices.html"/>
+<style>
+:root {
+  --bg:          #0f1117;
+  --surface:     #181c27;
+  --surface2:    #1e2333;
+  --border:      #2a3148;
+  --accent:      #5b7fff;
+  --accent-glow: rgba(91,127,255,.18);
+  --green:       #3ecf82;
+  --text:        #e2e8f0;
+  --text2:       #8a94a8;
+  --text3:       #4e5a72;
+  --radius:      10px;
+  --mono:        'Cascadia Code','Fira Code','Consolas',monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter','Segoe UI',system-ui,sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh;
+}
+a { color: inherit; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 34px; height: 96px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+.topbar-logo img { width: 64px; height: 64px; display: block; }
+.topbar-title { font-size: 22px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
+.topbar-sub   { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.btn-store img { width: 160px; height: auto; display: block; border-radius: 6px; }
+
+.page-shell { display: flex; align-items: flex-start; max-width: 1180px; margin: 0 auto; }
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  position: sticky; top: 96px;
+  padding: 24px 12px; display: flex; flex-direction: column; gap: 2px;
+  height: calc(100vh - 96px); overflow-y: auto;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  text-decoration: none; transition: all .15s; border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-glow); border-color: rgba(91,127,255,.3);
+  color: var(--accent); font-weight: 600;
+}
+.nav-icon { flex-shrink: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+.nav-icon svg { width: 17px; height: 17px; stroke: currentColor; }
+.nav-divider { height: 1px; background: var(--border); margin: 10px 4px; }
+.sidebar-footer {
+  margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+  color: var(--text2); font-size: 11px; padding: 12px 8px 0;
+}
+.sidebar-footer img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; }
+.sidebar-footer:hover { color: var(--text); }
+
+/* second-level "on this page" nav */
+.subnav { display: flex; flex-direction: column; gap: 1px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.subnav-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); padding: 0 12px 8px; }
+.subnav a { font-size: 12.5px; color: var(--text2); text-decoration: none; padding: 6px 12px; border-radius: 6px; }
+.subnav a:hover { background: var(--surface2); color: var(--text); }
+
+main { flex: 1; padding: 40px 40px 80px; max-width: 760px; }
+.page-title { font-size: 30px; font-weight: 800; letter-spacing: -.6px; margin-bottom: 10px; }
+.page-lede  { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 44px; max-width: 640px; }
+
+.info-section { margin-bottom: 40px; scroll-margin-top: 112px; }
+.info-section h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.info-section .section-sub { font-size: 13px; color: var(--text2); margin-bottom: 16px; line-height: 1.6; }
+.info-section p  { font-size: 13.5px; color: var(--text2); line-height: 1.75; margin-bottom: 8px; }
+.info-section ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 7px; margin: 8px 0; }
+.info-section ul li { font-size: 13.5px; color: var(--text2); line-height: 1.6; padding-left: 16px; position: relative; }
+.info-section ul li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.info-section strong { color: var(--text); font-weight: 600; }
+.info-section code { color: var(--accent); font-family: var(--mono); font-size: 12px; }
+
+.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 10px; }
+.info-card-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.info-card p { font-size: 12.5px; color: var(--text2); line-height: 1.7; margin: 0; }
+
+.faq-item { border-bottom: 1px solid var(--border); padding: 16px 0; }
+.faq-item:last-child { border-bottom: none; }
+.faq-q { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.faq-a { font-size: 13.5px; color: var(--text2); line-height: 1.7; }
+
+footer { text-align: center; padding: 28px; color: var(--text3); font-size: 12px; border-top: 1px solid var(--border); }
+footer a { color: var(--text2); }
+
+@media (max-width: 820px) {
+  .page-shell { flex-direction: column; }
+  .sidebar {
+    position: static; width: 100%; height: auto; flex-direction: row;
+    overflow-x: auto; padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-footer, .nav-divider, .subnav { display: none; }
+  main { padding: 28px 20px 60px; }
+  .topbar { padding: 0 18px; }
+  .btn-store { display: none; }
+}
+</style>
+
+  </head>
+
+<body>
+
+<header class="topbar">
+  <a class="topbar-brand" href="imtalking_how_to.html">
+    <div class="topbar-logo"><img src="uploads/imtalkinglogo.webp" alt="ImTalking logo" width="64" height="64"/></div>
+    <div>
+      <div class="topbar-title">ImTalking</div>
+      <div class="topbar-sub">Voice Credits</div>
+    </div>
+  </a>
+  <a class="btn-store" href="https://apps.microsoft.com/detail/9P2FHF89K1T2?referrer=appbadge&cid=help&mode=full" target="_blank" rel="noopener">
+    <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft"/>
+  </a>
+</header>
+
+<div class="page-shell">
+  <nav class="sidebar" aria-label="ImTalking documentation">
+    <a class="nav-item" href="imtalking_how_to.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <span>How-To Guide</span>
+    </a>
+    <a class="nav-item" href="imtalking_videos_samples.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m22 8-5 4 5 4V8Z"/></svg></span>
+      <span>Video Samples</span>
+    </a>
+    <a class="nav-item" href="imtalking_help.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.5 2.5 0 0 1 4.8 1c0 1.5-2.3 1.8-2.3 3.4"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></span>
+      <span>Help &amp; Reference</span>
+    </a>
+    <a class="nav-item" href="imtalking_tips_and_tricks.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.9-3.5 6.2V17a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-1.8A7 7 0 0 1 12 2z"/><path d="M9 21h6"/><path d="M9 18h6"/></svg></span>
+      <span>Tips &amp; Tricks</span>
+    </a>
+
+    <div class="nav-divider"></div>
+
+    <a class="nav-item active" href="imtalking_voices.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span>Voice Credits</span>
+    </a>
+    <a class="nav-item" href="imtalking_privacy.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <span>Privacy</span>
+    </a>
+    <a class="nav-item" href="imtalking_contactus.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+      <span>Contact</span>
+    </a>
+
+    <div class="nav-divider"></div>
+    <a class="nav-item" href="imtalking://">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 6 12l-2 6 6-2 8-8"/><path d="M14 4l4 4M10 16l-4 4"/></svg></span>
+      <span>Open the App</span>
+    </a>
+
+    <div class="subnav">
+      <div class="subnav-label">On this page</div>
+      <a href="#licences">What the licences mean</a>
+      <a href="#voices">All voices</a>
+      <a href="#software">Other software</a>
+    </div>
+
+    <a class="sidebar-footer" href="https://mlapplications.com/">
+      <img src="https://mlapplications.com/uploads/logo-big_2.webp" alt="mlapplications"/>
+      <span>mlapplications.com</span>
+    </a>
+  </nav>
+ <div data-ad="mlapplications.com_728x90_sticky_display_custom_top_1" data-devices="m:0,t:1,d:1" class="demand-supply"></div>
+
+  <main>
+    <style>
+      .vt { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+      .vt th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); padding: 8px 8px; border-bottom: 1px solid var(--border); }
+      .vt td { padding: 8px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+      .vt td:first-child, .vt td:nth-child(2) { color: var(--text); white-space: nowrap; }
+      .vt a { color: var(--accent); }
+      .vb { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border: 1px solid; border-radius: 999px; white-space: nowrap; }
+      @media (max-width: 820px) { .vt td:nth-child(3) { display: none; } .vt th:nth-child(3) { display: none; } }
+    </style>
+    <h1 class="page-title">Voice Credits</h1>
+    <p class="page-lede">ImTalking's voices are <a href="https://github.com/rhasspy/piper" target="_blank" rel="noopener" style="color:var(--accent)">Piper</a> voices, trained by their authors on freely licensed recordings. Thank you to everyone who recorded, collected and trained them. ImTalking offers 88 voices in 58 languages; each one keeps its own licence.</p>
+
+    <div class="info-section" id="licences">
+      <h2>What the licences mean for your videos</h2>
+      <div class="info-card"><div class="info-card-title" style="color:#3ecf82">Free to use</div>
+        <p>CC0 or public domain: use the videos however you like, commercially too.</p></div>
+      <div class="info-card"><div class="info-card-title" style="color:#5b7fff">Free with credit</div>
+        <p>CC BY, CC BY-SA, Apache, MIT, GPL: commercial use is allowed, but credit the voice, e.g. in the video description: “Voice: Piper <em>name</em> (<em>licence</em>)”. CC BY-SA asks you to share changes to the voice itself under the same licence.</p></div>
+      <div class="info-card"><div class="info-card-title" style="color:#f5a524">Non-commercial only</div>
+        <p>CC BY-NC and CC BY-NC-SA: videos made with these voices may not be used commercially (no ads, sponsorship or sales). Credit the voice too.</p></div>
+      <div class="info-card"><div class="info-card-title">See its licence</div>
+        <p>The licence is described in the voice's licence card; read it before using the voice for anything commercial.</p></div>
+      <p style="font-size:12.5px;color:var(--text3);margin-top:10px">This is a summary, not legal advice: the licence card of each voice is what counts.</p>
+    </div>
+
+    <div class="info-section" id="voices">
+      <h2>All voices</h2>
+      <table class="vt">
+        <thead><tr><th>Language</th><th>Voice</th><th>Licence</th><th>Use</th><th>Details</th></tr></thead>
+        <tbody>
+        <tr><td>Afrikaans <small style="color:var(--text3)">af-ZA</small></td>
+          <td>Google <small style="color:var(--text3)">9 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/af_ZA-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Albanian <small style="color:var(--text3)">sq-AL</small></td>
+          <td>Edon</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sq_AL-edon-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Arabic <small style="color:var(--text3)">ar-JO</small></td>
+          <td>Clartts</td>
+          <td>CC BY 4.0 (ClArTTS)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ar_JO-clartts-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Arabic <small style="color:var(--text3)">ar-JO</small></td>
+          <td>Kareem</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ar_JO-kareem-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Armenian <small style="color:var(--text3)">hy-AM</small></td>
+          <td>Gor</td>
+          <td>GPL 2.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/hy_AM-gor-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Basque <small style="color:var(--text3)">eu-ES</small></td>
+          <td>Antton</td>
+          <td>Creative Commons Attribution 4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/eu_ES-antton-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Basque <small style="color:var(--text3)">eu-ES</small></td>
+          <td>Maider</td>
+          <td>Creative Commons Attribution 4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/eu_ES-maider-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Bengali <small style="color:var(--text3)">bn-BD</small></td>
+          <td>Google <small style="color:var(--text3)">16 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/bn_BD-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Bulgarian <small style="color:var(--text3)">bg-BG</small></td>
+          <td>Dimitar</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/bg_BG-dimitar-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Catalan <small style="color:var(--text3)">ca-ES</small></td>
+          <td>Upc Ona</td>
+          <td>CC BY-SA 3.0 ES</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ca_ES-upc_ona-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Catalan <small style="color:var(--text3)">ca-ES</small></td>
+          <td>Upc Pau</td>
+          <td>CC BY-SA 3.0 ES</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ca_ES-upc_pau-x_low/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Chinese <small style="color:var(--text3)">zh-CN</small></td>
+          <td>Huayan</td>
+          <td>Unknown</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/zh_CN-huayan-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Czech <small style="color:var(--text3)">cs-CZ</small></td>
+          <td>Jirka</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/cs_CZ-jirka-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Czech <small style="color:var(--text3)">cs-CZ</small></td>
+          <td>Kasandra</td>
+          <td>Creative Commons Attribution 4.0 International (CC BY 4.0)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/cs_CZ-kasandra-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Danish <small style="color:var(--text3)">da-DK</small></td>
+          <td>Talesyntese</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/da_DK-talesyntese-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Dutch <small style="color:var(--text3)">nl-BE</small></td>
+          <td>Flemishguy</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/nl_BE-flemishguy-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Dutch <small style="color:var(--text3)">nl-BE</small></td>
+          <td>Nathalie</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/nl_BE-nathalie-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>English <small style="color:var(--text3)">en-US</small></td>
+          <td>Joe <small style="color:var(--text3)">· built in</small></td>
+          <td>CC0 (OHF-Voice voice-datasets)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/en_US-joe-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>English <small style="color:var(--text3)">en-US</small></td>
+          <td>Kristin <small style="color:var(--text3)">· built in</small></td>
+          <td>Public domain (LibriVox)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/en_US-kristin-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Estonian <small style="color:var(--text3)">et-EE</small></td>
+          <td>News <small style="color:var(--text3)">4 speakers</small></td>
+          <td>CC-BY (META-SHARE &quot;Available - Unrestricted Use&quot;)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/et_EE-news-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Finnish <small style="color:var(--text3)">fi-FI</small></td>
+          <td>Harri</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/fi_FI-harri-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>French <small style="color:var(--text3)">fr-FR</small></td>
+          <td>Mls <small style="color:var(--text3)">125 speakers</small></td>
+          <td>CC-BY 4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/fr_FR-mls-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>French <small style="color:var(--text3)">fr-FR</small></td>
+          <td>Upmc <small style="color:var(--text3)">2 speakers</small></td>
+          <td>CC BY-SA 4.0 (UPMC, MaryTTS)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/fr_FR-upmc-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Georgian <small style="color:var(--text3)">ka-GE</small></td>
+          <td>Natia</td>
+          <td>See LICENSE file</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ka_GE-natia-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>German <small style="color:var(--text3)">de-DE</small></td>
+          <td>Kerstin</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/de_DE-kerstin-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>German <small style="color:var(--text3)">de-DE</small></td>
+          <td>Thorsten</td>
+          <td>CC0 (Thorsten Müller)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/de_DE-thorsten-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Greek <small style="color:var(--text3)">el-GR</small></td>
+          <td>Joy</td>
+          <td>CC BY-NC 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/el_GR-joy-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Greek <small style="color:var(--text3)">el-GR</small></td>
+          <td>Rapunzelina</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/el_GR-rapunzelina-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Gujarati <small style="color:var(--text3)">gu-IN</small></td>
+          <td>Google <small style="color:var(--text3)">35 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/gu_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Hebrew <small style="color:var(--text3)">he-IL</small></td>
+          <td>Saspeech</td>
+          <td>See dataset URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/he_IL-saspeech-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Hindi <small style="color:var(--text3)">hi-IN</small></td>
+          <td>Pratham</td>
+          <td>CC BY-NC-SA 4.0 (AI4Bharat)</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/hi_IN-pratham-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Hindi <small style="color:var(--text3)">hi-IN</small></td>
+          <td>Priyamvada</td>
+          <td>CC BY-NC-SA 4.0 (AI4Bharat)</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/hi_IN-priyamvada-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Hungarian <small style="color:var(--text3)">hu-HU</small></td>
+          <td>Anna</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/hu_HU-anna-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Hungarian <small style="color:var(--text3)">hu-HU</small></td>
+          <td>Berta</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/hu_HU-berta-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Icelandic <small style="color:var(--text3)">is-IS</small></td>
+          <td>Bui</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/is_IS-bui-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Icelandic <small style="color:var(--text3)">is-IS</small></td>
+          <td>Salka</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/is_IS-salka-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Indonesian <small style="color:var(--text3)">id-ID</small></td>
+          <td>News Tts</td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/id_ID-news_tts-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Italian <small style="color:var(--text3)">it-IT</small></td>
+          <td>Paola</td>
+          <td>CC0 (OHF-Voice voice-datasets)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/it_IT-paola-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Italian <small style="color:var(--text3)">it-IT</small></td>
+          <td>Riccardo</td>
+          <td>M-AILABS Speech Dataset licence</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/it_IT-riccardo-x_low/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Japanese <small style="color:var(--text3)">ja-JP</small></td>
+          <td>Hi Fi Captain <small style="color:var(--text3)">2 speakers</small></td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ja_JP-hi_fi_captain-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Japanese <small style="color:var(--text3)">ja-JP</small></td>
+          <td>Kokoro</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ja_JP-kokoro-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Kannada <small style="color:var(--text3)">kn-IN</small></td>
+          <td>Google <small style="color:var(--text3)">45 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/kn_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Kazakh <small style="color:var(--text3)">kk-KZ</small></td>
+          <td>Iseke</td>
+          <td>CC-BY-4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/kk_KZ-iseke-x_low/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Kazakh <small style="color:var(--text3)">kk-KZ</small></td>
+          <td>Issai <small style="color:var(--text3)">6 speakers</small></td>
+          <td>CC-BY-4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/kk_KZ-issai-high/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Korean <small style="color:var(--text3)">ko-KR</small></td>
+          <td>Kss</td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ko_KR-kss-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Kurdish <small style="color:var(--text3)">ku-TR</small></td>
+          <td>Berfin Renas <small style="color:var(--text3)">2 speakers</small></td>
+          <td>CC BY-NC 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ku_TR-berfin_renas-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Latvian <small style="color:var(--text3)">lv-LV</small></td>
+          <td>Aivars</td>
+          <td>CC0 1.0 Universal</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/lv_LV-aivars-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Lithuanian <small style="color:var(--text3)">lt-LT</small></td>
+          <td>Ingute</td>
+          <td>See the licence card (requires that the audio is marked as machine-generated)</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/lt_LT-ingute-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Lithuanian <small style="color:var(--text3)">lt-LT</small></td>
+          <td>Reginute1</td>
+          <td>CC-BY-4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/lt_LT-reginute1-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Luxembourgish <small style="color:var(--text3)">lb-LU</small></td>
+          <td>Marylux</td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/lb_LU-marylux-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Malayalam <small style="color:var(--text3)">ml-IN</small></td>
+          <td>Arjun</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ml_IN-arjun-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Malayalam <small style="color:var(--text3)">ml-IN</small></td>
+          <td>Google <small style="color:var(--text3)">38 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ml_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Marathi <small style="color:var(--text3)">mr-IN</small></td>
+          <td>Google <small style="color:var(--text3)">9 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/mr_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Nepali <small style="color:var(--text3)">ne-NP</small></td>
+          <td>Chitwan</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ne_NP-chitwan-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Nepali <small style="color:var(--text3)">ne-NP</small></td>
+          <td>Google <small style="color:var(--text3)">18 speakers</small></td>
+          <td>CC-BY-SA-4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ne_NP-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Norwegian <small style="color:var(--text3)">no-NO</small></td>
+          <td>Nvcc <small style="color:var(--text3)">10 speakers</small></td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/no_NO-nvcc-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Norwegian <small style="color:var(--text3)">no-NO</small></td>
+          <td>Talesyntese</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/no_NO-talesyntese-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Persian <small style="color:var(--text3)">fa-IR</small></td>
+          <td>Amir</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/fa_IR-amir-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Persian <small style="color:var(--text3)">fa-IR</small></td>
+          <td>Ganji Adabi</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/fa_IR-ganji_adabi-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Polish <small style="color:var(--text3)">pl-PL</small></td>
+          <td>Darkman</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/pl_PL-darkman-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Polish <small style="color:var(--text3)">pl-PL</small></td>
+          <td>Gosia</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/pl_PL-gosia-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Portuguese <small style="color:var(--text3)">pt-BR</small></td>
+          <td>Cadu</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/pt_BR-cadu-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Portuguese <small style="color:var(--text3)">pt-BR</small></td>
+          <td>Faber</td>
+          <td>CC0 (OHF-Voice voice-datasets)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/pt_BR-faber-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Romanian <small style="color:var(--text3)">ro-RO</small></td>
+          <td>Mihai</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ro_RO-mihai-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Russian <small style="color:var(--text3)">ru-RU</small></td>
+          <td>Dmitri</td>
+          <td>CC0 (OHF-Voice voice-datasets)</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ru_RU-dmitri-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Russian <small style="color:var(--text3)">ru-RU</small></td>
+          <td>Natasha</td>
+          <td>CC BY 4.0 (SOVA TTS)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ru_RU-natasha-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Serbian <small style="color:var(--text3)">sr-RS</small></td>
+          <td>Serbski Institut <small style="color:var(--text3)">2 speakers</small></td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sr_RS-serbski_institut-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Sinhala <small style="color:var(--text3)">si-LK</small></td>
+          <td>Google <small style="color:var(--text3)">11 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/si_LK-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Slovak <small style="color:var(--text3)">sk-SK</small></td>
+          <td>Lili</td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sk_SK-lili-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Slovenian <small style="color:var(--text3)">sl-SI</small></td>
+          <td>Artur</td>
+          <td>CC BY 4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sl_SI-artur-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Spanish <small style="color:var(--text3)">es-ES</small></td>
+          <td>Carlfm</td>
+          <td>Public domain</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/es_ES-carlfm-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Spanish <small style="color:var(--text3)">es-ES</small></td>
+          <td>Sharvard <small style="color:var(--text3)">2 speakers</small></td>
+          <td>CC BY 3.0 (SHarvard, University of Edinburgh)</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/es_ES-sharvard-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Swahili <small style="color:var(--text3)">sw-CD</small></td>
+          <td>Lanfrica</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sw_CD-lanfrica-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Swedish <small style="color:var(--text3)">sv-SE</small></td>
+          <td>Alma</td>
+          <td>-</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sv_SE-alma-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Swedish <small style="color:var(--text3)">sv-SE</small></td>
+          <td>Lisa</td>
+          <td>-</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/sv_SE-lisa-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Tamil <small style="color:var(--text3)">ta-IN</small></td>
+          <td>Google <small style="color:var(--text3)">40 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ta_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Telugu <small style="color:var(--text3)">te-IN</small></td>
+          <td>Google <small style="color:var(--text3)">39 speakers</small></td>
+          <td>Attribution-ShareAlike 4.0 International</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/te_IN-google-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Telugu <small style="color:var(--text3)">te-IN</small></td>
+          <td>Maya</td>
+          <td>IndicTTS licence (IIT Madras)</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/te_IN-maya-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Thai <small style="color:var(--text3)">th-TH</small></td>
+          <td>Tsync2</td>
+          <td>CC BY-NC-SA 3.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/th_TH-tsync2-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Turkish <small style="color:var(--text3)">tr-TR</small></td>
+          <td>Dfki</td>
+          <td>CC BY-NC-SA 4.0</td>
+          <td><span class="vb" style="color:#f5a524;border-color:#f5a524">Non-commercial only</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/tr_TR-dfki-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Ukrainian <small style="color:var(--text3)">uk-UA</small></td>
+          <td>Lada</td>
+          <td>Apache 2.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/uk_UA-lada-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Ukrainian <small style="color:var(--text3)">uk-UA</small></td>
+          <td>Ukrainian Tts <small style="color:var(--text3)">3 speakers</small></td>
+          <td>CC0</td>
+          <td><span class="vb" style="color:#3ecf82;border-color:#3ecf82">Free to use</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/uk_UA-ukrainian_tts-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Urdu <small style="color:var(--text3)">ur-PK</small></td>
+          <td>Aegis Female</td>
+          <td>MIT</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ur_PK-aegis_female-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Urdu <small style="color:var(--text3)">ur-PK</small></td>
+          <td>Fasih</td>
+          <td>MIT</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/ur_PK-fasih-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Vietnamese <small style="color:var(--text3)">vi-VN</small></td>
+          <td>25Hours Single</td>
+          <td>Unknown</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/vi_VN-25hours_single-low/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Vietnamese <small style="color:var(--text3)">vi-VN</small></td>
+          <td>Vais1000</td>
+          <td>CC BY 4.0</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/vi_VN-vais1000-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Welsh <small style="color:var(--text3)">cy-GB</small></td>
+          <td>Bu Tts <small style="color:var(--text3)">7 speakers</small></td>
+          <td>CC-BY</td>
+          <td><span class="vb" style="color:#5b7fff;border-color:#5b7fff">Free with credit</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/cy_GB-bu_tts-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        <tr><td>Welsh <small style="color:var(--text3)">cy-GB</small></td>
+          <td>Gwryw Gogleddol</td>
+          <td>See URL</td>
+          <td><span class="vb" style="color:#8a94a8;border-color:#8a94a8">See its licence</span></td>
+          <td><a href="https://voices.mlapplications.com/piper/cy_GB-gwryw_gogleddol-medium/MODEL_CARD" target="_blank" rel="noopener">card</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-section" id="software">
+      <h2>Other software in ImTalking</h2>
+      <ul>
+        <li><strong>LAM</strong> (Large Avatar Model) builds the 3D avatar from a photo: <a href="https://github.com/aigc3d/LAM" target="_blank" rel="noopener" style="color:var(--accent)">github.com/aigc3d/LAM</a>.</li>
+        <li><strong>NeuroSync</strong> matches the mouth to the voice: <a href="https://github.com/AnimaVR/NeuroSync_Local_API" target="_blank" rel="noopener" style="color:var(--accent)">github.com/AnimaVR/NeuroSync_Local_API</a>.</li>
+        <li><strong>eSpeak NG</strong> (GPL-3.0) turns text into the sounds the Piper voices speak. It runs as a separate program included with ImTalking, with its source and licence in the app's <code>Tools\espeak</code> folder.</li>
+        <li><strong>ONNX Runtime</strong> (MIT) runs the AI models; <strong>NAudio</strong> (MIT) reads audio files; <strong>Mediabunny</strong> (MPL-2.0) writes the MP4 files.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+
+<footer>© 2026 ImTalking · <a href="https://mlapplications.com/">mlapplications.com</a></footer>
+
+<!-- WEB_ONLY_START -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-87MTDXTF59"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-87MTDXTF59');
+</script>
+<!-- WEB_ONLY_END -->
+</body>
+
+</html>

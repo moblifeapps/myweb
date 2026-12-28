@@ -16,17 +16,17 @@
 -->
 
 <title>How ImTalking Works — Step-by-Step Guide</title>
-<meta name="description" content="How to turn a photo into a talking avatar video with ImTalking: import an image, choose text-to-speech or an audio file, and generate it on your PC.">
-<meta name="keywords" content="ImTalking how to, talking avatar tutorial, text to speech video, SadTalker Windows app"/>
+<meta name="description" content="How to make a talking-avatar video with ImTalking: choose or create a 3D avatar from a photo, give it a voice, choose the background and size, and generate the video on your PC.">
+<meta name="keywords" content="ImTalking how to, talking avatar tutorial, photo to talking video, text to speech avatar, AI avatar Windows app"/>
 <meta name="author" content="mlapplications.com"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="How ImTalking Works — Step-by-Step Guide"/>
-<meta property="og:description" content="Turn a photo into a talking avatar video in four steps — locally, on your own PC."/>
+<meta property="og:description" content="How to make a talking-avatar video with ImTalking: choose or create a 3D avatar from a photo, give it a voice, choose the background and size, and generate the video on your PC."/>
 <meta property="og:image" content="https://mlapplications.com/uploads/imtalkinglogo.webp"/>
 <meta property="og:url" content="https://mlapplications.com/imtalking_how_to.html"/>
 <meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="How ImTalking Works"/>
-<meta name="twitter:description" content="Turn a photo into a talking avatar video in four steps — locally, on your own PC."/>
+<meta name="twitter:title" content="How ImTalking Works — Step-by-Step Guide"/>
+<meta name="twitter:description" content="How to make a talking-avatar video with ImTalking: choose or create a 3D avatar from a photo, give it a voice, choose the background and size, and generate the video on your PC."/>
 <link rel="canonical" href="https://mlapplications.com/imtalking_how_to.html"/>
 <style>
 :root {
@@ -189,6 +189,10 @@ footer a { color: var(--text2); }
 
     <div class="nav-divider"></div>
 
+    <a class="nav-item" href="imtalking_voices.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span>Voice Credits</span>
+    </a>
     <a class="nav-item" href="imtalking_privacy.html">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
       <span>Privacy</span>
@@ -213,84 +217,103 @@ footer a { color: var(--text2); }
 
   <main>
     <h1 class="page-title">How ImTalking Works</h1>
-    <p class="page-lede">Four steps, all running locally on your PC — nothing you make here ever leaves your machine. Here's exactly how to go from a still photo to a finished talking-avatar video.</p>
+    <p class="page-lede">From a photo to a talking-avatar video, all on your own PC. You choose an avatar, give it a voice, pick the look of the video and press Generate. Nothing you make here leaves your computer.</p>
 
-    <div class="step" id="import-library">
+    <div class="step" id="source-image">
       <div class="step-badge">1</div>
-      <div class="step-body">
-        <h2>Pick or import a source photo</h2>
-        <p>Your library shows every photo you've imported. Click one to select it, or bring in a new photo with <strong>＋ Import to Library</strong>.</p>
+      <div class="step-body"><span id="import-library"></span>
+        <h2>Choose an avatar, or make one from a photo</h2>
+        <p>The list on the left holds your avatars. The ones marked <strong>3D</strong> are ready: click one and it appears in the Live Preview. ImTalking comes with a set of ready-made avatars to start with.</p>
+        <p>To use your own photo, click <strong>＋ Import to Library</strong>, crop it (drag to move, scroll to zoom) and save. ImTalking then turns the photo into a 3D avatar by itself. This happens <strong>once per photo</strong> and takes about 2–3 minutes; after that, every video with it starts straight away.</p>
         <ul>
-          <li>Use a <strong>square, well-lit, front-facing</strong> photo with a clean background — this is the single biggest factor in output quality.</li>
-          <li>The importer lets you <strong>drag to reposition</strong>, <strong>scroll or pinch to zoom</strong>, and drag the corner handles to fine-tune the crop before saving.</li>
-          <li>Once saved, the photo appears in your library instantly and is ready to select.</li>
+          <li>While it works, the photo shows its progress (<strong>42%</strong>), and the Live Preview shows the time left with a <strong>Stop</strong> button. Several new photos wait in line and are made one after another.</li>
+          <li>If a photo fails, it is marked <strong>failed</strong>; select it and press <strong>Try again</strong>.</li>
+          <li>Use a <strong>front-facing, well-lit</strong> photo with the eyes open and the mouth closed, showing the neck and some of the shoulders.</li>
+          <li>Only animate photos you have the right to use: your own, or of people who agreed.</li>
         </ul>
+        <p>Deleting a photo (the × on it) also deletes its 3D avatar.</p>
       </div>
     </div>
 
-    <div class="step" id="choosing-input-mode">
+    <div class="step" id="preview">
       <div class="step-badge">2</div>
       <div class="step-body">
-        <h2>Choose how the avatar will speak</h2>
-        <p>ImTalking supports two input modes — pick whichever fits what you're making:</p>
+        <h2>Look at the Live Preview</h2>
+        <p>The Live Preview shows the avatar exactly as it will appear in the video: same shape, framing and background.</p>
         <ul>
-          <li><strong>Text to Speech</strong> — type what you want said and ImTalking generates the voice for you. Best when you don't have a recording, or want to iterate quickly on wording.</li>
-          <li><strong>Audio File</strong> — bring your own MP3 or WAV. Best when you already have a voiceover, narration, or a specific recorded performance you want lip-synced.</li>
+          <li><strong>Drag</strong> in the preview to turn the head a little, a few degrees each way, to find the best angle. The video uses the angle you leave it at.</li>
+          <li><strong>⟲ Front view</strong> puts it back to the starting angle.</li>
+          <li>Once the speech is ready, <strong>▶ Play</strong> plays it on the avatar, with the lip-sync, before you make the video.</li>
         </ul>
+      </div>
+    </div>
 
-        <div class="sub-step" id="text-to-speech">
-          <h3>Using Text to Speech</h3>
-          <p>Type your script, search the voice picker for a voice you like, and click <strong>Generate Speech Audio</strong> to preview it before rendering the video.</p>
+    <div class="step" id="input-mode">
+      <div class="step-badge">3</div>
+      <div class="step-body"><span id="choosing-input-mode"></span>
+        <h2>Give the avatar a voice</h2>
+        <p>Choose <strong>Text to Speech</strong> to type what the avatar says, or <strong>Audio File</strong> to use a recording of your own.</p>
+
+        <div class="sub-step" id="tts"><span id="text-to-speech"></span>
+          <h3>Text to Speech</h3>
+          <p>Type the text, choose the language, male or female and a voice, then press <strong>Generate Speech Audio</strong>. The voices run on your PC: no text is sent anywhere.</p>
           <ul>
-            <li>Keep individual sentences <strong>under 15 words</strong> — ImTalking splits your text by sentence and renders each one separately, so shorter sentences render more predictably.</li>
-            <li>Use the <strong>Pitch</strong> and <strong>Rate</strong> sliders for subtle tone changes — small adjustments (±10–20) sound natural; large ones can sound artificial.</li>
-            <li>Star your favourite voices so they surface at the top of the picker next time.</li>
+            <li>The English voices <strong>Joe</strong> and <strong>Kristin</strong> are built in and work offline from the first start.</li>
+            <li>Voices marked <strong>⬇ 60 MB</strong> download once, the first time they speak. <strong>＋ More voices…</strong> lists about 90 voices in over 50 languages to download.</li>
+            <li>Voices marked <strong>Windows</strong> are the voices installed in Windows itself.</li>
+            <li><strong>Pause Between Sentences</strong> (0.2–2 s) sets the silence after each sentence; the avatar closes its mouth during it.</li>
+            <li><strong>Pitch</strong> and <strong>Speech Rate</strong> change the voice; small changes sound most natural. ▶ next to a voice plays a sample, ★ keeps it at the top of the list.</li>
           </ul>
         </div>
-
         <div class="sub-step" id="audio-file">
-          <h3>Using an Audio File</h3>
-          <p>Click <strong>Browse for MP3 / WAV…</strong>, choose your file, and preview it with the built-in player before generating. There's nothing else to configure — ImTalking handles the rest.</p>
+          <h3>Audio File</h3>
+          <p>Choose an MP3, WAV or M4A file with speech. Clear speech with little background noise gives the best lip-sync; silences longer than about 0.3 seconds keep the mouth closed.</p>
         </div>
+        <div class="callout">As soon as the speech exists, ImTalking matches the mouth to it in the background (<strong>Lip-sync</strong> on the Play button), so the video starts sooner.</div>
       </div>
     </div>
 
-    <div class="step">
-      <div class="step-badge">3</div>
-      <div class="step-body">
-        <h2>Fine-tune Processing Options</h2>
-        <p>Sensible defaults are already selected, so this step is optional — but a few settings are worth knowing about:</p>
-        <ul>
-          <li><strong>Enhance – using GFPGAN</strong> applies face restoration to every frame for a sharper result, at the cost of extra processing time.</li>
-          <li><strong>Still mode</strong> keeps the head stable with minimal random movement — good for presentation-style videos.</li>
-          <li><strong>Expression Scale</strong> controls how animated the face is; 1.0 is natural, 1.2–1.5 is more expressive.</li>
-        </ul>
-        <div class="callout">Not sure what a setting actually looks like? <strong><a href="imtalking_videos_samples.html">See side-by-side video samples →</a></strong></div>
-      </div>
-    </div>
-
-    <div class="step">
+    <div class="step" id="background">
       <div class="step-badge">4</div>
       <div class="step-body">
-        <h2>Generate your video</h2>
-        <p>Click <strong>Generate Video</strong>. You'll see frame-by-frame progress as ImTalking renders each sentence and assembles the final clip.</p>
+        <h2>Choose the background</h2>
         <ul>
-          <li>Click <strong>Generate Video</strong> again while a job is running to queue another — it starts automatically once the current one finishes.</li>
-          <li>The queue keeps going even if you close the window — you'll get a Windows notification when each video is ready.</li>
-          <li>Every finished video is saved locally and shows up in your <strong>Projects</strong> tab for quick access later.</li>
+          <li><strong>Colour</strong>: white, light grey, dark, a green or blue screen, or any colour. With a green or blue screen you can swap the background later in a video editor.</li>
+          <li><strong>Picture</strong>: fills the frame, cropped to fit. ＋ Add picture brings in your own.</li>
+          <li><strong>Video</strong>: fills the frame and loops for as long as the avatar speaks, with no sound from it. ＋ Add video brings in an MP4 or WebM.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step" id="processing-options">
+      <div class="step-badge">5</div>
+      <div class="step-body">
+        <h2>Set the video</h2>
+        <ul>
+          <li><strong>Video Size</strong>: 1080 × 1080 square (the default), 1920 × 1080 or 1280 × 720 wide, or 1080 × 1920 vertical for Shorts, Reels and TikTok.</li>
+          <li><strong>Frame Rate</strong>: 30 or 25 frames per second.</li>
+          <li><strong>Framing</strong>: <em>Close-up</em> (the face fills the picture) or <em>Head and shoulders</em>. The frame always ends where the avatar's body is solid, so its soft edge below the shoulders stays out of the picture.</li>
+          <li><strong>Mouth Movement</strong>: how wide the mouth moves with the voice (1.0 = as the lip-sync made it).</li>
+          <li><strong>Head Movement</strong>: how much the head moves while speaking (0 = still).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step" id="generate">
+      <div class="step-badge">6</div>
+      <div class="step-body">
+        <h2>Generate the video</h2>
+        <p>Press <strong>Generate Video</strong>. ImTalking finishes the lip-sync, then draws the video frame by frame at the chosen size; you can watch it in the preview. The finished MP4 is saved in <code>Videos\ImTalking</code> and listed under <strong>Projects</strong>, with Play, Open Folder and the settings it was made with.</p>
+        <ul>
+          <li>A video can be up to <strong>10 minutes</strong> long.</li>
+          <li>Keep ImTalking's window open while it renders: Windows slows down a minimised window.</li>
         </ul>
       </div>
     </div>
 
     <div class="next-links">
-      <a class="next-link" href="imtalking_videos_samples.html">
-        <div class="nl-label">See it in action</div>
-        <div class="nl-title">Video Samples →</div>
-      </a>
-      <a class="next-link" href="imtalking_help.html">
-        <div class="nl-label">Go deeper</div>
-        <div class="nl-title">Help &amp; Reference →</div>
-      </a>
+      <a class="next-link" href="imtalking_tips_and_tricks.html"><div class="nl-label">Next</div><div class="nl-title">Tips &amp; Tricks</div></a>
+      <a class="next-link" href="imtalking_help.html"><div class="nl-label">Reference</div><div class="nl-title">Help &amp; FAQ</div></a>
     </div>
   </main>
 </div>

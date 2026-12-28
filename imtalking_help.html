@@ -17,16 +17,16 @@
 
 <title>ImTalking Help &amp; Reference</title>
 <meta name="description" content="Reference guide for ImTalking: what every Processing Option does, how sentence pauses work, where your videos are saved, and how your data stays private."/>
-<meta name="keywords" content="ImTalking help, ImTalking FAQ, GFPGAN explained, upscale explained, expression scale"/>
+<meta name="keywords" content="ImTalking help, ImTalking FAQ, talking avatar settings, lip sync, offline text to speech"/>
 <meta name="author" content="mlapplications.com"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="ImTalking Help &amp; Reference"/>
-<meta property="og:description" content="Everything each ImTalking setting does, where your files live, and how privacy works."/>
+<meta property="og:description" content="ImTalking settings explained (video size, framing, mouth and head movement, backgrounds, sentence pauses), where your files are, and answers to common questions."/>
 <meta property="og:image" content="https://mlapplications.com/uploads/imtalkinglogo.webp"/>
 <meta property="og:url" content="https://mlapplications.com/imtalking_help.html"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="ImTalking Help &amp; Reference"/>
-<meta name="twitter:description" content="Everything each ImTalking setting does, where your files live, and how privacy works."/>
+<meta name="twitter:description" content="ImTalking settings explained (video size, framing, mouth and head movement, backgrounds, sentence pauses), where your files are, and answers to common questions."/>
 <link rel="canonical" href="https://mlapplications.com/imtalking_help.html"/>
 <style>
 :root {
@@ -175,6 +175,10 @@ footer a { color: var(--text2); }
 
     <div class="nav-divider"></div>
 
+    <a class="nav-item" href="imtalking_voices.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span>Voice Credits</span>
+    </a>
     <a class="nav-item" href="imtalking_privacy.html">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
       <span>Privacy</span>
@@ -192,10 +196,10 @@ footer a { color: var(--text2); }
 
     <div class="subnav">
       <div class="subnav-label">On this page</div>
-      <a href="#processing-options">Processing Options</a>
-      <a href="#pause-behaviour">Sentence Pauses</a>
-      <a href="#library">Your Library</a>
-      <a href="#privacy">Privacy &amp; Data</a>
+      <a href="#processing-options">Video settings</a>
+      <a href="#pause-behaviour">Sentence pauses</a>
+      <a href="#library">Your files</a>
+      <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
     </div>
 
@@ -208,76 +212,62 @@ footer a { color: var(--text2); }
 
   <main>
     <h1 class="page-title">Help &amp; Reference</h1>
-    <p class="page-lede">What every option does, where your files go, and how ImTalking handles your data.</p>
+    <p class="page-lede">What every setting does, where ImTalking keeps your files, and answers to common questions.</p>
 
     <div class="info-section" id="processing-options">
-      <h2>Processing Options Explained</h2>
-      <div class="info-card">
-        <div class="info-card-title">Batch Size</div>
-        <p>How many video frames are rendered at once. Higher = faster, but uses more RAM. The default of 2 is safe for most systems.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">Upscale</div>
-        <p>Upscales the output to a higher resolution after rendering, adding clarity without re-rendering. Most useful when Enhance is off.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">Expression Scale</div>
-        <p>Controls how expressive the lip and face movement is. 1.0 is natural; 1.2–1.5 gives more dramatic expressions.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">Enhance — using GFPGAN</div>
-        <p>Applies GFPGAN face restoration to every frame for a noticeably sharper result. Adds processing time.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">Still Mode</div>
-        <p>Keeps the head stable with minimal random movement — ideal for presentation-style videos.</p>
-      </div>
+      <h2>Video settings</h2>
+      <div class="info-card"><div class="info-card-title">Video Size</div>
+        <p>1080 × 1080 (square, the default), 1920 × 1080 (Full HD), 1280 × 720 (HD) or 1080 × 1920 (vertical). The Live Preview takes the same shape.</p></div>
+      <div class="info-card"><div class="info-card-title">Frame Rate</div>
+        <p>30 or 25 frames per second. 30 is the usual choice; 25 renders a little faster.</p></div>
+      <div class="info-card"><div class="info-card-title">Framing</div>
+        <p>Close-up fills the picture with the face; Head and shoulders shows more of the body. Each avatar is framed by its own shape, so the soft edge where it ends below the shoulders stays outside the picture. An avatar made from a photo cut close under the chin has little body, so Head and shoulders can't open up much for it.</p></div>
+      <div class="info-card"><div class="info-card-title">Mouth Movement</div>
+        <p>Scales the lip-sync: below 1.0 calmer, above 1.0 wider. 1.0 is the lip-sync as made.</p></div>
+      <div class="info-card"><div class="info-card-title">Head Movement</div>
+        <p>How much the head moves while the avatar speaks and listens. 0 keeps it still.</p></div>
+      <div class="info-card"><div class="info-card-title">Background</div>
+        <p>A colour, a picture (cropped to fill the frame) or a video (looped, without its sound). Pictures and videos you add are copied into ImTalking's library.</p></div>
     </div>
 
     <div class="info-section" id="pause-behaviour">
-      <h2>Pause Behaviour Between Sentences</h2>
-      <p>ImTalking automatically inserts still-frame pauses between sentences based on punctuation:</p>
-      <ul>
-        <li><strong>Period, question mark, exclamation mark</strong> → 1.0 second still pause</li>
-        <li><strong>Comma, dash</strong> → 0.5 second still pause</li>
-      </ul>
+      <h2>Pauses between sentences</h2>
+      <p>With Text to Speech, the <strong>Pause Between Sentences</strong> slider (0.2–2 seconds, 1.0 by default) sets the silence after every sentence. During every silence of about 0.3 seconds or more, in typed speech or in your own audio file, the avatar closes its mouth and opens it again just before the next word.</p>
     </div>
 
     <div class="info-section" id="library">
-      <h2>Accessing Your Video Library</h2>
-      <p>Every video you generate is saved automatically and listed in the <strong>Projects</strong> tab inside the app, along with the settings used to create it. Click <strong>Refresh</strong> there to load your history, or use <strong>Open Folder</strong> after any generation to jump straight to the file on disk.</p>
-      <p>Generated videos are saved locally to <code>C:\Users\[you]\Videos\SadTalker\</code> and never uploaded anywhere.</p>
+      <h2>Where your files are</h2>
+      <ul>
+        <li><strong>Finished videos</strong>: <code>C:\Users\[you]\Videos\ImTalking\</code>, listed in the app under Projects.</li>
+        <li><strong>Photos, 3D avatars, downloaded voices, backgrounds and speech</strong>: in ImTalking's own data folder on your PC (Windows keeps it with the app and removes it when you uninstall ImTalking).</li>
+      </ul>
+      <p>Deleting a project removes it from the list; the video file stays in your Videos folder until you delete it.</p>
     </div>
 
     <div class="info-section" id="privacy">
-      <h2>Privacy &amp; Data</h2>
-      <div class="section-sub">ImTalking processes everything locally on your machine. No data is sent to any cloud or external server.</div>
-      <ul>
-        <li>Imported photos are stored in the app's local library folder.</li>
-        <li>Generated speech audio is saved temporarily and deleted after the video is created.</li>
-        <li>Face data is extracted on-device using SadTalker's 3D facial model and discarded immediately after generation — nothing biometric is stored or transmitted.</li>
-        <li>The only network activity is downloading TTS voices via Microsoft Edge TTS and checking for certificate updates for the local connection — no analytics, no telemetry.</li>
-      </ul>
+      <h2>Privacy</h2>
+      <div class="section-sub">Everything runs on your PC. Your photos, avatars, text, audio and videos are never uploaded.</div>
+      <p>The only downloads are voices you choose (from voices.mlapplications.com) and updates of the app's page. The full details are in the <a href="imtalking_privacy.html" style="color:var(--accent)">Privacy Policy</a>.</p>
     </div>
 
     <div class="info-section" id="faq">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item">
-        <div class="faq-q">Does ImTalking need an internet connection?</div>
-        <div class="faq-a">Only briefly, to fetch a Text-to-Speech voice the first time you use it. Generation itself — the face animation and rendering — runs entirely on your own PC.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Can I use my own recorded voice instead of Text-to-Speech?</div>
-        <div class="faq-a">Yes — switch to <strong>Audio File</strong> mode and pick any MP3 or WAV. See the <a href="imtalking_how_to.html#audio-file">How-To guide</a> for the exact steps.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Why does my video look soft or blurry?</div>
-        <div class="faq-a">Try enabling <strong>Enhance — using GFPGAN</strong> and using a higher-resolution, well-lit source photo. See <a href="imtalking_videos_samples.html">Video Samples</a> for a side-by-side comparison.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Is ImTalking really free?</div>
-        <div class="faq-a">Yes — the full app, with no feature restrictions.</div>
-      </div>
+      <div class="faq-item"><div class="faq-q">Does ImTalking need an internet connection?</div>
+        <div class="faq-a">No. The built-in avatars, the English voices Joe and Kristin, avatar creation, lip-sync and rendering all work offline. The internet is needed only to download more voices.</div></div>
+      <div class="faq-item"><div class="faq-q">Why does making an avatar from my photo take minutes?</div>
+        <div class="faq-a">ImTalking builds a full 3D model of the head from the photo, on your own PC. It happens once per photo; afterwards that avatar is ready for every video.</div></div>
+      <div class="faq-item"><div class="faq-q">How long does a video take?</div>
+        <div class="faq-a">It depends on the graphics in your PC and the video size. A 1280 × 720 or square video renders faster than a 1920 × 1080 or vertical one; try a short sentence first to see your PC's speed.</div></div>
+      <div class="faq-item"><div class="faq-q">Can I use my own recorded voice?</div>
+        <div class="faq-a">Yes: choose <strong>Audio File</strong> and pick an MP3, WAV or M4A. See the <a href="imtalking_how_to.html#audio-file">How-To guide</a>.</div></div>
+      <div class="faq-item"><div class="faq-q">The mouth looks too small or too wide.</div>
+        <div class="faq-a">Change <strong>Mouth Movement</strong> in the Video card: 0.8 for calmer speech, 1.2 for more open.</div></div>
+      <div class="faq-item"><div class="faq-q">"More voices" shows an error.</div>
+        <div class="faq-a">The voice list comes from voices.mlapplications.com. Check the internet connection and press <strong>Try again</strong>; if it keeps failing, write to us with the message shown.</div></div>
+      <div class="faq-item"><div class="faq-q">Can I use the videos commercially?</div>
+        <div class="faq-a">Yes, with most voices. A few voices are licensed for non-commercial use only; the <a href="imtalking_voices.html" style="color:var(--accent)">Voice Credits</a> page marks them.</div></div>
+      <div class="faq-item"><div class="faq-q">Is ImTalking free?</div>
+        <div class="faq-a">Yes, the full app, with no watermark and no limits beyond the 10-minute video length.</div></div>
     </div>
   </main>
 </div>

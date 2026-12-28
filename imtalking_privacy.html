@@ -16,17 +16,17 @@
 -->
 
 <title>ImTalking Privacy Policy</title>
-<meta name="description" content="ImTalking privacy policy: your photos, text, voices and videos stay on your own PC. The browser only controls the app; no cookies and no data collected.">
-<meta name="keywords" content="ImTalking privacy, ImTalking privacy policy, local video generation privacy, SadTalker privacy"/>
+<meta name="description" content="ImTalking runs on your PC: photos, 3D avatars, text, audio and videos never leave your computer. What the app downloads, and why.">
+<meta name="keywords" content="ImTalking privacy, offline AI avatar, local processing, no cloud"/>
 <meta name="author" content="mlapplications.com"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="ImTalking Privacy Policy"/>
-<meta property="og:description" content="Everything you create in ImTalking stays on your own computer. Here's exactly what stays local, what leaves your machine, and why."/>
+<meta property="og:description" content="ImTalking runs on your PC: photos, 3D avatars, text, audio and videos never leave your computer. What the app downloads, and why."/>
 <meta property="og:image" content="https://mlapplications.com/uploads/imtalkinglogo.webp"/>
 <meta property="og:url" content="https://mlapplications.com/imtalking_privacy.html"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="ImTalking Privacy Policy"/>
-<meta name="twitter:description" content="Everything you create in ImTalking stays on your own computer."/>
+<meta name="twitter:description" content="ImTalking runs on your PC: photos, 3D avatars, text, audio and videos never leave your computer. What the app downloads, and why."/>
 <link rel="canonical" href="https://mlapplications.com/imtalking_privacy.html"/>
 <style>
 :root {
@@ -186,6 +186,10 @@ footer a { color: var(--text2); }
 
     <div class="nav-divider"></div>
 
+    <a class="nav-item" href="imtalking_voices.html">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span>Voice Credits</span>
+    </a>
     <a class="nav-item active" href="imtalking_privacy.html">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
       <span>Privacy</span>
@@ -203,14 +207,15 @@ footer a { color: var(--text2); }
 
     <div class="subnav">
       <div class="subnav-label">On this page</div>
+      <a href="#ai-disclosure">AI disclosure</a>
       <a href="#overview">What ImTalking does</a>
       <a href="#local-storage">Everything stays local</a>
-      <a href="#browser-role">The browser's role</a>
-      <a href="#network">Network activity</a>
-      <a href="#tts-service">Text-to-Speech &amp; Microsoft</a>
       <a href="#face-data">Face data</a>
+      <a href="#network">Network activity</a>
+      <a href="#tts-service">Text-to-Speech</a>
+      <a href="#browser-role">Using the website</a>
       <a href="#your-choices">Your settings</a>
-      <a href="#changes">Changes to this policy</a>
+      <a href="#changes">Changes</a>
     </div>
 
     <a class="sidebar-footer" href="https://mlapplications.com/">
@@ -223,8 +228,8 @@ footer a { color: var(--text2); }
 
   <main>
     <h1 class="page-title">Privacy Policy</h1>
-    <div class="page-updated">Last updated: July 2026</div>
-    <p class="page-lede">The short version: ImTalking runs on your own PC. Your photos, your text, your voice choices and your finished videos are stored on your hard drive — not on our servers, because we don't have any that hold your content. Below is exactly what that means in practice.</p>
+    <div class="page-updated">Last updated: 28 December 2026 (ImTalking 4)</div>
+    <p class="page-lede">The short version: ImTalking runs on your own PC. Your photos, the 3D avatars made from them, your text, your audio and your videos stay on your computer. We have no servers that receive your content.</p>
 
     <div class="info-section" id="ai-disclosure">
       <h2>Generative AI Disclosure</h2>
@@ -237,63 +242,59 @@ footer a { color: var(--text2); }
 
     <div class="info-section" id="overview">
       <h2>What ImTalking does</h2>
-      <p>ImTalking is a Windows desktop application that turns a still photo into a talking-avatar video. You provide a photo and either type text (converted to speech) or supply your own audio file; ImTalking animates the photo's face to match that audio and renders a video.</p>
-      <p>The generation itself — face animation, lip-sync, and video rendering — runs entirely on your computer using SadTalker and GFPGAN. The page you're using right now to control the app (whether it's open in a browser or inside the app's own window) is only a remote control for the desktop program running on your PC — it is not where your content lives.</p>
+      <p>ImTalking is a Windows desktop application that turns a photo into a talking-avatar video. It builds a 3D avatar from the photo, makes speech from your text (or uses your audio file), matches the mouth to the speech and renders the video. All of these AI models run on your computer, with no Python and no cloud service.</p>
+      <p>The page you use to control the app, in the app's own window or in a browser on this website, is only a remote control for the program on your PC. It is not where your content lives.</p>
     </div>
 
     <div class="info-section" id="local-storage">
       <h2>Everything stays on your computer</h2>
-      <p>Every piece of content you create or import in ImTalking is stored locally, on your own hard drive, inside the desktop application's own data folders:</p>
       <ul>
-        <li><strong>Avatar photos</strong> you import are saved to the app's local image library on your PC.</li>
-        <li><strong>Generated speech audio</strong> is written to a temporary local file during processing and deleted once the video is complete.</li>
-        <li><strong>Audio files you supply</strong> yourself (Audio File mode) are read directly from wherever you picked them on your PC and are never copied anywhere else.</li>
-        <li><strong>Finished videos</strong> are saved to <code>C:\Users\[you]\Videos\ImTalking\</code> and stay there until you move or delete them yourself.</li>
-        <li><strong>Your project history</strong> — the list of past generations shown in the Projects tab, along with the settings used for each — is stored in the desktop app's local data folder.</li>
-        <li><strong>Your favorited voices</strong> are saved locally by the desktop app the moment you star them.</li>
+        <li><strong>Photos</strong> you import, and the <strong>3D avatars</strong> made from them, are stored in ImTalking's data folder on your PC. Deleting a photo in the app deletes its avatar too.</li>
+        <li><strong>Speech</strong> made from your text, and the <strong>lip-sync</strong> data made from speech, are kept in the same folder so they don't have to be made again.</li>
+        <li><strong>Audio files</strong> you choose are read from where they are on your PC.</li>
+        <li><strong>Background</strong> pictures and videos you add are copied into ImTalking's data folder.</li>
+        <li><strong>Finished videos</strong> are saved in <code>C:\Users\[you]\Videos\ImTalking\</code>; your <strong>project list</strong> and settings are saved in the data folder.</li>
       </ul>
-      <div class="callout-good"><strong>None of the above is ever uploaded, synced, or transmitted to us or anyone else.</strong> It exists only on the machine where ImTalking is installed, for as long as you choose to keep it.</div>
-    </div>
-
-    <div class="info-section" id="browser-role">
-      <h2>What the browser does — and doesn't do</h2>
-      <p>ImTalking's interface can be opened either inside the desktop app's own window, or in a regular web browser pointed at this website. Either way, the page you see is only a control surface: it sends your clicks and typing to the desktop app over a connection that stays on your own computer, and displays whatever the desktop app sends back.</p>
-      <p><strong>The browser does not store your content or your choices.</strong> No cookies are used anywhere on this page. The only thing the browser remembers locally is a couple of small technical flags — for example, whether you've already granted the one-time connection permission your browser may ask for the first time you visit — so you're not asked again on your next visit. Those flags contain no personal data, no text, no images, and no video: just a "yes, this was set up before" marker.</p>
-      <p>If you close the browser tab, or open ImTalking on a different computer, nothing about your photos, scripts, voice choices, or videos is lost or exposed — because none of it was ever stored in the browser to begin with.</p>
-    </div>
-
-    <div class="info-section" id="network">
-      <h2>Network activity</h2>
-      <p>ImTalking's connection to the internet is limited to a small, specific set of purposes:</p>
-      <ul>
-        <li>The page you're viewing communicates with the desktop app running on your own machine (<code>127.0.0.1</code>) — even when the connection uses an <code>mlapplications.com</code> address for its security certificate, it always connects to your own computer, never to a remote server.</li>
-        <li>Text-to-Speech requests are sent to Microsoft's Edge TTS cloud service to generate the spoken audio — see the next section for details.</li>
-        <li>A one-time, periodic check downloads a security certificate needed for this local connection to work.</li>
-        <li>The desktop app may check for a small promotional file listing other mlapplications.com apps, shown in an optional banner — this contains no personal data about you.</li>
-      </ul>
-      <p>ImTalking includes <strong>no analytics and no usage tracking</strong> of any kind. We don't know what you generate, how often you use the app, or what's in your videos.</p>
-    </div>
-
-    <div class="info-section" id="tts-service">
-      <h2>Text-to-Speech &amp; Microsoft Edge</h2>
-      <p>This is the one place where content you type does leave your computer, and we want to be specific about it rather than bury it: when you use <strong>Text to Speech</strong> mode, the text you enter is sent to Microsoft's Edge TTS cloud service in order to generate the spoken audio, using the same technology built into Microsoft Edge. This exchange is governed by Microsoft's own privacy practices, not ours.</p>
-      <p>If you'd rather nothing you type ever leaves your computer, use <strong>Audio File</strong> mode instead and supply your own recording — in that mode, no text or audio is sent anywhere.</p>
+      <div class="callout-good"><strong>None of this is uploaded, synced or sent to us or anyone else.</strong> Windows removes the data folder when you uninstall ImTalking; your finished videos stay in your Videos folder until you delete them.</div>
     </div>
 
     <div class="info-section" id="face-data">
       <h2>Face data</h2>
-      <p>ImTalking uses SadTalker's 3D facial model (3DMM) to animate your source photo. This face-coefficient extraction happens entirely on your device — the coefficients are used immediately to render your video and are then discarded. No biometric data, face model, or facial coefficients are stored after generation, and none are ever transmitted anywhere.</p>
+      <p>To animate a photo, ImTalking builds a 3D model of the head from it, on your PC. That model is stored only in ImTalking's data folder, next to the photo, so the avatar can be reused; it is never sent anywhere. Delete the photo in the app to delete its model.</p>
+    </div>
+
+    <div class="info-section" id="network">
+      <h2>Network activity</h2>
+      <p>ImTalking uses the internet only for these things, and none of them carries your content:</p>
+      <ul>
+        <li><strong>The local connection.</strong> The page talks to the app on your own computer (<code>127.0.0.1</code>). For a secure connection the app downloads a security certificate from <code>crts.mlapplications.com</code>.</li>
+        <li><strong>Voices.</strong> The list of voices and the voices you choose download from <code>voices.mlapplications.com</code> (our own copy of the Piper voices, served by Cloudflare). Like any web server, it receives your IP address with each download; we don't use it to identify you.</li>
+        <li><strong>Page updates.</strong> The app downloads the newest version of its page from <code>mlapplications.com</code>, so the interface can improve without a Store update.</li>
+        <li><strong>Links</strong> you click (help, samples, the Store) open in your browser.</li>
+      </ul>
+      <p>The app has <strong>no analytics and no tracking</strong>. We don't know what you make or how often you use it.</p>
+    </div>
+
+    <div class="info-section" id="tts-service">
+      <h2>Text-to-Speech</h2>
+      <p>The voices run on your PC: the text you type is turned into speech on your computer and is never sent anywhere. Voices marked <em>Windows</em> are the speech voices installed in Windows, also running on your PC.</p>
+    </div>
+
+    <div class="info-section" id="browser-role">
+      <h2>Using ImTalking from this website</h2>
+      <p>You can also open ImTalking's page on mlapplications.com in a browser while the app runs on your PC. The page then connects to the app on your computer in the same way, and your content still never leaves your PC.</p>
+      <p>Pages on mlapplications.com viewed in a browser use <strong>Google Analytics</strong> to count visits, which uses cookies. The page inside the app's own window has no analytics.</p>
     </div>
 
     <div class="info-section" id="your-choices">
-      <h2>Your settings and favorites</h2>
-      <p>Pitch and rate adjustments, processing options (Enhance/GFPGAN, Upscale, Expression Scale, Still mode), and your starred favorite voices are all saved locally by the desktop app so they're remembered between sessions. You can clear or reset any of this at any time from within the app, since it's simply a file on your own computer.</p>
+      <h2>Your settings</h2>
+      <p>Your choices (voice favourites, pitch, rate, pauses, framing, background, the last avatar used) are saved on your PC so they are remembered next time.</p>
     </div>
 
     <div class="info-section" id="changes">
       <h2>Changes to this policy</h2>
-      <p>If this policy changes, we'll update this page and revise the "Last updated" date above. Since ImTalking doesn't collect contact information from you, we can't notify you directly — checking back here is the way to stay current.</p>
-      <p>Questions about any of this? <a href="imtalking_contactus.html" style="color:var(--accent)">Get in touch</a>.</p>
+      <p>If this policy changes, we update this page and its date. ImTalking doesn't collect contact details, so we can't notify you directly.</p>
+      <p>Questions? <a href="imtalking_contactus.html" style="color:var(--accent)">Get in touch</a>.</p>
     </div>
   </main>
 </div>
