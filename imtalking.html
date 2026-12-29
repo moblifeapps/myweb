@@ -892,6 +892,24 @@ input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
 .cropper-status { display: none; align-items: center; gap: 8px; font-size: 12px; padding: 8px 14px; border-radius: 8px; background: rgba(62,207,130,.07); border: 1px solid rgba(62,207,130,.25); color: var(--green); }
 .cropper-status.visible { display: flex; }
 .cropper-status.error   { background: rgba(255,95,114,.07); border-color: rgba(255,95,114,.25); color: var(--red); }
+
+/* ImTalking v4 theme (shared by every imtalking page) */
+:root{
+  --bg:#0b0e1a; --surface:#141a2b; --surface2:#1a2136; --border:#262f4a;
+  --accent:#8b7cff; --accent-glow:rgba(139,124,255,.16); --green:#3ecf82;
+  --teal:#5ee0c8; --text:#e8ecf6; --text2:#97a1bb; --text3:#5a6584;
+  --grad:linear-gradient(90deg,#9d8cff,#5ee0c8); --radius:14px;
+}
+html{background:#0b0e1a}
+body{
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 700px at 88% -12%,rgba(108,92,255,.22),transparent 62%),
+    radial-gradient(900px 640px at -12% 112%,rgba(46,204,160,.10),transparent 60%),
+    #0b0e1a;
+  background-attachment:fixed;
+}
+::selection{background:rgba(139,124,255,.45)}
 </style>
 
   </head>

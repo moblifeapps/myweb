@@ -149,6 +149,55 @@ footer a { color: var(--text2); }
   .topbar { padding: 0 18px; }
   .btn-store { display: none; }
 }
+
+/* ImTalking v4 theme (shared by every imtalking page) */
+:root{
+  --bg:#0b0e1a; --surface:#141a2b; --surface2:#1a2136; --border:#262f4a;
+  --accent:#8b7cff; --accent-glow:rgba(139,124,255,.16); --green:#3ecf82;
+  --teal:#5ee0c8; --text:#e8ecf6; --text2:#97a1bb; --text3:#5a6584;
+  --grad:linear-gradient(90deg,#9d8cff,#5ee0c8); --radius:14px;
+}
+html{background:#0b0e1a}
+body{
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 700px at 88% -12%,rgba(108,92,255,.22),transparent 62%),
+    radial-gradient(900px 640px at -12% 112%,rgba(46,204,160,.10),transparent 60%),
+    #0b0e1a;
+  background-attachment:fixed;
+}
+::selection{background:rgba(139,124,255,.45)}
+.topbar,.topnav{
+  background:rgba(13,17,31,.80)!important; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(139,124,255,.22)!important;
+  box-shadow:0 1px 0 rgba(94,224,200,.08),0 10px 30px rgba(0,0,0,.25);
+}
+.topbar-logo img,.topnav-brand img,.nav-brand img{
+  background:#fff; border-radius:14px; padding:3px; box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 2px rgba(157,140,255,.45);
+}
+.topbar-title,.topnav-brand span{letter-spacing:-.4px}
+.page-title,.hero h1{letter-spacing:-.8px}
+.page-title::before{content:"";display:block;width:64px;height:6px;border-radius:3px;background:var(--grad);margin-bottom:18px}
+.page-title em,.hero h1 em,h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-item{border-radius:10px}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(139,124,255,.20),rgba(94,224,200,.07))!important;
+  border-color:rgba(139,124,255,.38)!important; color:#cfc8ff!important;
+}
+.step-badge{background:linear-gradient(135deg,#8b7cff,#5ee0c8)!important;box-shadow:0 0 0 4px rgba(139,124,255,.14),0 4px 14px rgba(108,92,255,.4)!important}
+.step-body ul li::before{color:var(--teal)!important}
+.callout,.card,.faq-item,.tip,.tip-card,.info-card,.contact-card,.table-wrap,.section,.next-link{border-radius:var(--radius)}
+.next-link:hover{border-color:rgba(139,124,255,.5)!important}
+main a:not(.next-link):not(.btn):not(.btn-store){color:#b7adff}
+footer{border-top:1px solid rgba(139,124,255,.18)!important}
+.v4-chips{display:flex;flex-wrap:wrap;gap:10px}
+.v4-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#fff;white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.v4-chip svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.c-free{background:linear-gradient(135deg,#16a34a,#22c55e)}.c-private{background:linear-gradient(135deg,#6d28d9,#8b5cf6)}
+.c-account{background:linear-gradient(135deg,#0f766e,#14b8a6)}.c-wm{background:linear-gradient(135deg,#dc2626,#f97316)}
+.c-local{background:linear-gradient(135deg,#2563eb,#3b82f6)}.c-unl{background:linear-gradient(135deg,#ea580c,#f59e0b)}
+.c-live{background:linear-gradient(135deg,#be185d,#ec4899)}
 </style>
 
   </head>
@@ -157,7 +206,7 @@ footer a { color: var(--text2); }
 
 <header class="topbar">
   <a class="topbar-brand" href="imtalking_how_to.html">
-    <div class="topbar-logo"><img src="uploads/imtalkinglogo.webp" alt="ImTalking logo" width="64" height="64"/></div>
+    <div class="topbar-logo"><img src="uploads/imtalking_v4_logo.webp" alt="ImTalking logo" width="64" height="64"/></div>
     <div>
       <div class="topbar-title">ImTalking</div>
       <div class="topbar-sub">How-To Guide</div>
