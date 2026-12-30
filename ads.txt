@@ -92,7 +92,8 @@ lijit.com, 465542, RESELLER, fafdf38b16bf6b2b
 # managerdomain=weforads.com
 # contact=support@weforads.com
 # ownerdomain=mlapplications.com
-
+managerdomain=weforads.com
+ownerdomain=mlapplications.com
 # ---- platform-required (managed by WeForAds) ----
 google.com, pub-9828813683935848, DIRECT, f08c47fec0942fa0
 richaudience.com, s8KgNWIoqh, RESELLER
