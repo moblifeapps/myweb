@@ -1,0 +1,17 @@
+{
+ "name": "DeckPersona",
+ "short_name": "DeckPersona",
+ "description": "Turn slides or an idea into a narrated video with an AI presenter, on your phone.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1117",
+ "theme_color": "#0e1117",
+ "icons": [
+  {
+   "src": "../pptxvideo/deckpersona-logo-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}
