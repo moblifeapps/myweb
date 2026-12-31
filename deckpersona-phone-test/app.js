@@ -2,10 +2,10 @@
 import { PptxRenderer } from '../pptxpackage/pptxsrc/index.js';
 import { GL_TRANSITIONS, TransitionGL, AUTO_MULTI, autoMulti, multiMs, sampleFrames } from '../pptxvideo/transitions.js';
 import { parseScript, buildPrompt, ASSISTANTS } from '../pptxvideo/dp-script.js';
-import { PhoneVideo } from './engine.js?v=3';
-import { Presenter } from './presenter.js?v=3';
-import * as V from './voice.js?v=3';
-import * as B from './backgrounds.js?v=3';
+import { PhoneVideo } from './engine.js?v=4';
+import { Presenter } from './presenter.js?v=4';
+import * as V from './voice.js?v=4';
+import * as B from './backgrounds.js?v=4';
 
 const AVATAR_ZIPS = './avatars/';   // avatar01.zip ... avatar14.zip
 const AVATARS = 'FFMMMFMFMFMFMM'.split('').map((g, i) => ({ id: 'avatar' + String(i + 1).padStart(2, '0'), g }));
@@ -44,7 +44,7 @@ let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow,
 function saveNow() {
   if (!deck) return;
   const p = { name: deck.name, file: deck.blob, avatarId, voiceChosen, avatarChosen, cur, slides: slides.map(s => ({ text: s.text, narrOn: s.narrOn, voice: s.voice, speed: s.speed, mode: s.mode, trans: s.trans, av: s.av,
-    own: s.own && { rate: s.own.sampleRate, pcm: s.own.getChannelData(0).slice() }, bg: s.bg && { ...s.bg, pos: undefined, progress: undefined } })) };
+    own: s.own && { rate: s.own.sampleRate, pcm: s.own.getChannelData(0).slice() }, bg: s.bg && { ...s.bg, pos: undefined, progress: undefined, blob: s.bg.dl ? null : s.bg.blob } })) };
   return store('readwrite', o => o.put(p, 'last')).catch(e => console.warn('not saved', e));
 }
 addEventListener('pagehide', () => { if (deck) saveNow(); });
@@ -77,6 +77,7 @@ async function openDeck(blob, name, { script, saved } = {}) {
     if (saved) {
       ({ avatarId, voiceChosen, avatarChosen } = saved); cur = Math.min(saved.cur || 0, slides.length - 1);
       saved.slides.forEach((p, i) => { if (!slides[i]) return; const own = p.own; Object.assign(slides[i], p, { own: null }); if (own) { const b = new AudioBuffer({ length: own.pcm.length, sampleRate: own.rate, numberOfChannels: 1 }); b.copyToChannel(own.pcm, 0); slides[i].own = b; } });
+      for (const s of slides) if (s.bg?.blob) try { s.bg.blob = new Blob([await s.bg.blob.arrayBuffer()], { type: 'video/mp4' }); } catch { s.bg = s.bg.dl ? { ...s.bg, blob: null } : null; }   // into memory: stored files are unreliable on iPhones
       slides.forEach((s, i) => { if (s.bg && !s.bg.blob) getClip(i); });
     }
     say1(''); go(2); save();
@@ -186,7 +187,7 @@ async function narrate(i, onStep) {
   else { const sig = [s.voice, s.speed, s.text].join('|'); if (sig !== s.sig) { const r = await V.speak(s.text, V.findVoice(s.voice), s.speed, (k, p) => onStep?.(k, p)); if (s.own || [s.voice, s.speed, s.text].join('|') !== sig) return narrate(i, onStep); s.clip = r.clip; s.marks = r.marks; s.faces = null; s.sig = sig; } }
   if (s.av.on && !s.faces) { onStep?.('lips', 0); const c = s.clip, f = await V.lipSync(c); if (s.clip === c) s.faces = f; }
 }
-const stepText = (k, p) => k === 'download' ? `Downloading the voice, first time only… ${Math.round(p * 100)}%` : k === 'lips' ? 'Matching the lips…' : 'Creating the voice…';
+const stepText = (k, p) => k === 'download' ? p >= .995 ? 'Starting the voice…' : `Downloading the voice, first time only… ${Math.round(p * 100)}%` : k === 'lips' ? 'Matching the lips…' : 'Creating the voice…';
 
 let ac = null, node = null;
 function sound() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); return ac; }

@@ -17,7 +17,7 @@ let worker = null, seq = 0; const jobs = new Map(); let loaded = null, base = nu
 /** Stop the voice engine and give its memory back. It starts again by itself when needed. */
 export function release() { worker?.terminate(); worker = null; loaded = null; for (const j of jobs.values()) j.no(new Error('Stopped')); jobs.clear(); }
 function post(msg, onProgress) {
-  worker ??= Object.assign(new Worker(new URL('./voice-worker.js?v=3&mb=' + mb, import.meta.url)), {
+  worker ??= Object.assign(new Worker(new URL('./voice-worker.js?v=4&mb=' + mb, import.meta.url)), {
     onmessage: e => { const m = e.data, j = jobs.get(m.id); if (!j) return; if (m.type === 'progress') return j.p?.(m); jobs.delete(m.id); m.type === 'error' ? j.no(new Error(m.message)) : j.ok(m); },
     onerror: e => { const all = [...jobs.values()]; jobs.clear(); worker?.terminate(); worker = null; loaded = null; for (const j of all) j.no(new Error(e.message || 'The voice engine could not start.')); },
   });
@@ -44,6 +44,7 @@ export const voiceSource = () => base === R2 ? 'voices.mlapplications.com' : bas
 export const speak = (...a) => roomy(() => speakOnce(...a));
 async function speakOnce(text, voice, speed, onProgress) {
   await loadVoice(voice[0], p => onProgress?.('download', p));
+  onProgress?.('speak', 0);
   const marks = []; let from = 0; const flat = text.replace(/\[(smile|happy|serious|surprised|neutral)\]/gi, m => ' '.repeat(m.length));
   const r = await post({ type: 'speak', text: flat, speed: speed || 1, speaker: voice[3] }, m => {
     if (m.label !== 'sentence-done') return;

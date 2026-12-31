@@ -31,7 +31,7 @@ export async function pick({ q, cat, alt }, used) {
 export function download(v, onProgress) {
   if (!files.has(v.id)) files.set(v.id, (async () => {
     let cache, r; try { cache = await caches.open(CACHE); r = await cache.match(v.dl); } catch {}
-    if (r) return new Blob([await r.blob()], { type: 'video/mp4' });
+    if (r) return new Blob([await r.arrayBuffer()], { type: 'video/mp4' });
     try { r = await fetch(v.dl, { credentials: 'omit' }); if (!r.ok) throw 0; } catch { r = await fetch(`${PROXY}/file?u=${encodeURIComponent(v.dl)}`, { credentials: 'omit' }); if (!r.ok) throw new Error('This clip could not be downloaded. Try another one.'); }
     const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let n = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (total) onProgress?.(n / total); }

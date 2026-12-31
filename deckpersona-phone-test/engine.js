@@ -24,6 +24,33 @@ class Clip {
   async close() { try { await this.it?.return?.(); } catch {} try { this.input?.dispose?.(); } catch {} }
 }
 
+/** A background clip playing in the preview. It is decoded like in the export, because iPhones often give no
+ *  pictures from a <video> element that is not visible on the page. */
+class LiveClip {
+  constructor(blob, W, H) { Object.assign(this, { blob, W, H, frame: null, on: false, errors: 0 }); }
+  play(pos) { this.t0 = performance.now() - pos * 1000; if (this.on) return; this.on = true; this.run = this._run(); }
+  async _run() {
+    while (this.on && !this.gone) {
+      const began = performance.now();
+      try {
+        this.clip ??= await new Clip(await import('mediabunny'), this.blob, this.W, this.H).open();
+        if (document.hidden) { await sleep(200); continue; }
+        const c = await this.clip.at(Math.max(0, performance.now() - this.t0) / 1000);
+        if (c) { this.frame = c; this.errors = 0; }
+        if (performance.now() - began > 700) this.t0 += performance.now() - began;      // too slow or just back: carry on from here
+      } catch (e) {                          // the phone closes decoders of a page in the background: open it again
+        const old = this.clip; this.clip = null; await old?.close(); if (++this.errors > 3) { console.warn('background preview', e); this.bad = true; break; } await sleep(300);
+      }
+      await sleep(Math.max(4, 38 - (performance.now() - began)));
+    }
+    this.on = false;
+  }
+  /** Resolves when there is a picture (or none will come). */
+  async first() { const t = performance.now(); while (!this.frame && !this.bad && !this.gone && performance.now() - t < 5000) await sleep(20); }
+  pause() { this.on = false; }
+  async close() { this.gone = true; this.on = false; await this.run; await this.clip?.close(); this.clip = null; }
+}
+
 export class PhoneVideo extends PptxVideo {
   /** settings.presenter = { place(i) -> { place, size } | null, face(i, ms) -> shapes, stage: Presenter } */
   _compose(seg, t, bgs = {}) { this._now = this.live != null ? null : seg.t0 + Math.min(t, seg.ms); super._compose(seg, t, bgs); }
@@ -35,9 +62,17 @@ export class PhoneVideo extends PptxVideo {
     const s = this.H * cfg.size / 100, m = this.W * .015, x = cfg.place === 'left' ? m : cfg.place === 'center' ? (this.W - s) / 2 : this.W - s - m;
     ctx.drawImage(c, x, this.H - s, s, s);
   }
-  /** Phones only show a <video>'s frames reliably when the element is on the page. */
-  _video(src) { const v = super._video(src); if (!v.isConnected) { v.setAttribute('playsinline', ''); v.className = 'offscreen'; document.body.append(v); } return v; }
-  dispose() { const all = [...this.videos.values()]; super.dispose(); for (const v of all) v.remove(); }
+  /* background clips in the preview (these replace the desktop engine's <video> elements) */
+  async _syncVideos(indices, tg, play) {
+    this.clips ??= new Map(); const want = new Map(); for (const i of indices) if (this.bgs[i]) want.set(this.bgs[i].source, i);
+    for (const [src, c] of this.clips) if (!want.has(src)) c.pause();
+    for (const [src, i] of want) { let c = this.clips.get(src); if (!c) this.clips.set(src, c = new LiveClip(src, this.W, this.H)); if (!c.on) await c.run; if (this.gone) return; c.play(this.bgTime(i, tg)); }
+    await Promise.all([...want.keys()].map(src => this.clips.get(src).first()));
+    if (!play) for (const src of want.keys()) this.clips.get(src).pause();
+  }
+  _videoFrames(indices) { const o = {}; for (const i of indices) { const c = this.bgs[i] && this.clips?.get(this.bgs[i].source)?.frame; if (c) o[i] = { src: c, w: c.width, h: c.height }; } return o; }
+  pauseVideos() { for (const c of this.clips?.values() || []) c.pause(); }
+  dispose() { this.gone = true; for (const c of this.clips?.values() || []) c.close(); this.clips?.clear(); super.dispose(); }
 
   /** Make the MP4. o = { signal, onProgress(done, total), onPause(bool) } */
   async exportPhone({ signal, onProgress, onPause } = {}) {
