@@ -2,10 +2,10 @@
 import { PptxRenderer } from '../pptxpackage/pptxsrc/index.js';
 import { GL_TRANSITIONS, TransitionGL, AUTO_MULTI, autoMulti, multiMs, sampleFrames } from '../pptxvideo/transitions.js';
 import { parseScript, buildPrompt, ASSISTANTS } from '../pptxvideo/dp-script.js';
-import { PhoneVideo } from './engine.js';
-import { Presenter } from './presenter.js';
-import * as V from './voice.js';
-import * as B from './backgrounds.js';
+import { PhoneVideo } from './engine.js?v=3';
+import { Presenter } from './presenter.js?v=3';
+import * as V from './voice.js?v=3';
+import * as B from './backgrounds.js?v=3';
 
 const AVATAR_ZIPS = './avatars/';   // avatar01.zip ... avatar14.zip
 const AVATARS = 'FFMMMFMFMFMFMM'.split('').map((g, i) => ({ id: 'avatar' + String(i + 1).padStart(2, '0'), g }));
@@ -349,6 +349,7 @@ async function create() {
   try {
     await saveNow(); const n = slides.length;
     for (let i = 0; i < n; i++) { stop(); say(`Voice, slide ${i + 1} of ${n}`, .3 * i / n); await narrate(i, (k, p) => say(k === 'download' ? stepText(k, p) : `Voice, slide ${i + 1} of ${n}`)); }
+    V.release();                             // the drawing needs the memory more
     stop(); if (slides.some(s => s.bg && !s.bg.blob)) { say('Downloading the background videos…', .3); await Promise.all(slides.map((s, i) => getClip(i))); }
     stop(); if (slides.some(s => s.av.on)) { say('Preparing the avatar…', .32); await presenter.load(new URL(AVATAR_ZIPS + avatarId + '.zip', location.href).href); }
     stop(); pvx = new PhoneVideo(renderer, settings(VIDEO_W)); $('mkCanvas').replaceChildren(pvx.out); const t = performance.now(); let done0 = null;
